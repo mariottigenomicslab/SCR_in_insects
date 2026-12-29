@@ -2,3 +2,5 @@
 SCR_insects_paper/config/local.env
 # R packages of route B
 SCR_insects_paper/R_library/
+# output of the RNAz test
+rnaz_smoke_test/
