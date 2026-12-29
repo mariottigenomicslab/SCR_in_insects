@@ -6,6 +6,22 @@ holds the code and the processed data behind the figures, the supplementary tabl
 The input data are on Zenodo: [10.5281/zenodo.25559985](https://doi.org/10.5281/zenodo.25559985). What was tested, and what
 cannot be reproduced, is listed in [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md).
 
+## The analysis: steps, input files and result files
+
+Read each row from left to right: the files that go in, what is done, the files that come out. The numbers are the step
+numbers of the folders in `SCR_insects_paper/`. The colour of an input file shows where it comes from.
+
+[![Table-like drawing of steps 0 to 8 with the input files, the analysis and the result files of each step](docs/images/steps_and_files.png)](docs/images/steps_and_files.png)
+
+The drawing shows the main files. Every input file is listed in [`data_manifest.tsv`](data_manifest.tsv). Some file names
+keep earlier table numbers; the drawing gives the table number of the paper in brackets.
+
+**How a readthrough gene is found (steps 2 and 3).** Most ribosomes stop at the stop codon. When some read through it, their
+footprints lie after it, in the extension. For each gene, the ribosome positions of 67 libraries are averaged and described with
+32 numbers (features). Three classifiers learn from known readthrough genes and from "ultrastop" genes, which end with two
+stop codons close together. They then judge every gene. Each candidate gets a score from 0 to 15; tier 1 has the strongest evidence.
+Technical words are explained in the [glossary](SCR_insects_paper/docs/GLOSSARY.md).
+
 ## What do you want to do?
 
 | | Route A: redraw a figure | Route B: rerun the analysis |

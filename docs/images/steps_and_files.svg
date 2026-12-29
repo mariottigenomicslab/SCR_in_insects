@@ -1,0 +1,310 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1350 1956" width="1350" height="1956" role="img" font-family="Arial, Helvetica, sans-serif">
+<title>Steps, input files and result files</title><desc>For each step of the pipeline: the input files, what is done, and the result files</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#555555"/></marker></defs>
+<rect width="1350" height="1956" fill="#ffffff"/>
+<text x="20" y="34" font-size="19" fill="#222222" text-anchor="start" font-weight="bold">Where the input files come from:</text>
+<rect x="330" y="16" width="26" height="26" rx="5" fill="#e3e3e3" stroke="#6b6b6b" stroke-width="2.5"/>
+<text x="366" y="36" font-size="19" fill="#222222" text-anchor="start">public databases</text>
+<rect x="555" y="16" width="26" height="26" rx="5" fill="#dbe9f6" stroke="#2f6ca3" stroke-width="2.5"/>
+<text x="591" y="36" font-size="19" fill="#222222" text-anchor="start">Zenodo download</text>
+<rect x="775" y="16" width="26" height="26" rx="5" fill="#dcefe4" stroke="#2e7d5b" stroke-width="2.5"/>
+<text x="811" y="36" font-size="19" fill="#222222" text-anchor="start">in this repository</text>
+<rect x="995" y="16" width="26" height="26" rx="5" fill="#e6dff2" stroke="#5e3c99" stroke-width="2.5"/>
+<text x="1031" y="36" font-size="19" fill="#222222" text-anchor="start">made by an earlier step</text>
+<rect x="20" y="72" width="400" height="50" rx="8" fill="#333333" stroke="none" stroke-width="2"/>
+<text x="220.0" y="105" font-size="23" fill="#ffffff" text-anchor="middle" font-weight="bold">INPUT FILES</text>
+<rect x="470" y="72" width="410" height="50" rx="8" fill="#333333" stroke="none" stroke-width="2"/>
+<text x="675.0" y="105" font-size="23" fill="#ffffff" text-anchor="middle" font-weight="bold">WHAT IS DONE</text>
+<rect x="930" y="72" width="400" height="50" rx="8" fill="#333333" stroke="none" stroke-width="2"/>
+<text x="1130.0" y="105" font-size="23" fill="#ffffff" text-anchor="middle" font-weight="bold">RESULT FILES</text>
+<rect x="470" y="150" width="410" height="181" rx="12" fill="#ffffff" stroke="#777777" stroke-width="2.5" stroke-dasharray="9 6"/>
+<circle cx="502" cy="182" r="20" fill="#777777" stroke="none" stroke-width="2"/>
+<text x="502" y="190" font-size="23" fill="#ffffff" text-anchor="middle" font-weight="bold">0</text>
+<text x="532" y="189" font-size="19" fill="#222222" text-anchor="start" font-weight="bold">From raw reads to aligned reads</text>
+<text x="494" y="218" font-size="17" fill="#555555" text-anchor="start" font-style="italic">optional: run_all.sh does not include it</text>
+<circle cx="500" cy="240" r="4" fill="#777777" stroke="none" stroke-width="2"/>
+<text x="514" y="246" font-size="18.5" fill="#222222" text-anchor="start">Cut off adapters, drop short reads</text>
+<circle cx="500" cy="267" r="4" fill="#777777" stroke="none" stroke-width="2"/>
+<text x="514" y="273" font-size="18.5" fill="#222222" text-anchor="start">Place the reads on the genome</text>
+<circle cx="500" cy="294" r="4" fill="#777777" stroke="none" stroke-width="2"/>
+<text x="514" y="300" font-size="18.5" fill="#222222" text-anchor="start">Find the P-site offset of each library</text>
+<rect x="20" y="186.5" width="400" height="50" rx="8" fill="#e3e3e3" stroke="#6b6b6b" stroke-width="2"/>
+<path d="M32 195.5h15l8 8v24h-23z" fill="#ffffff" stroke="#6b6b6b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 210.5h13M37 217.5h13" fill="none" stroke="#6b6b6b" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="207.5" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Raw Ribo-seq reads</text>
+<text x="66" y="227.5" font-size="15.5" fill="#444444" text-anchor="start">SRA run numbers in data_manifest.tsv</text>
+<rect x="20" y="244.5" width="400" height="50" rx="8" fill="#e3e3e3" stroke="#6b6b6b" stroke-width="2"/>
+<path d="M32 253.5h15l8 8v24h-23z" fill="#ffffff" stroke="#6b6b6b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 268.5h13M37 275.5h13" fill="none" stroke="#6b6b6b" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="265.5" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Genome and annotation</text>
+<text x="66" y="285.5" font-size="15.5" fill="#444444" text-anchor="start">FlyBase r5.57 (FASTA, GFF)</text>
+<rect x="930" y="186.5" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
+<path d="M942 195.5h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M947 210.5h13M947 217.5h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<text x="976" y="207.5" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Aligned reads</text>
+<text x="976" y="227.5" font-size="15.5" fill="#444444" text-anchor="start">&lt;sample&gt;.bam</text>
+<rect x="930" y="244.5" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
+<path d="M942 253.5h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M947 268.5h13M947 275.5h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<text x="976" y="265.5" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">P-site offsets</text>
+<text x="976" y="285.5" font-size="15.5" fill="#444444" text-anchor="start">p_offsets/</text>
+<path d="M426 240.5H462" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M886 240.5H922" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M20 346.0H1330" fill="none" stroke="#dcdcdc" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="470" y="361" width="410" height="184" rx="12" fill="#f6f3fb" stroke="#5e3c99" stroke-width="2.5"/>
+<circle cx="502" cy="393" r="20" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="502" y="401" font-size="23" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+<text x="532" y="400" font-size="19" fill="#222222" text-anchor="start" font-weight="bold">Where are the ribosomes?</text>
+<circle cx="500" cy="429" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="435" font-size="18.5" fill="#222222" text-anchor="start">Average 67 libraries at each position</text>
+<circle cx="500" cy="456" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="462" font-size="18.5" fill="#222222" text-anchor="start">Remove artefact peaks</text>
+<circle cx="500" cy="483" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="489" font-size="18.5" fill="#222222" text-anchor="start">Compute 32 features for each gene</text>
+<circle cx="500" cy="510" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="516" font-size="18.5" fill="#222222" text-anchor="start">Find ribosomes at both stop codons</text>
+<rect x="20" y="399.0" width="400" height="50" rx="8" fill="#dbe9f6" stroke="#2f6ca3" stroke-width="2"/>
+<path d="M32 408.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 423.0h13M37 430.0h13" fill="none" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="420.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Ribosome counts per library</text>
+<text x="66" y="440.0" font-size="15.5" fill="#444444" text-anchor="start">riboseq_unique_counts.tar.gz</text>
+<rect x="20" y="457.0" width="400" height="50" rx="8" fill="#dbe9f6" stroke="#2f6ca3" stroke-width="2"/>
+<path d="M32 466.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 481.0h13M37 488.0h13" fill="none" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="478.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Known readthrough genes</text>
+<text x="66" y="498.0" font-size="15.5" fill="#444444" text-anchor="start">flybase_scr_genes_converted...tsv</text>
+<rect x="930" y="370.0" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
+<path d="M942 379.0h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M947 394.0h13M947 401.0h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<text x="976" y="391.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">32 features per gene</text>
+<text x="976" y="411.0" font-size="15.5" fill="#444444" text-anchor="start">features.tsv</text>
+<rect x="930" y="428.0" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
+<path d="M942 437.0h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M947 452.0h13M947 459.0h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<text x="976" y="449.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Reads crossing the stop codon</text>
+<text x="976" y="469.0" font-size="15.5" fill="#444444" text-anchor="start">SCR_supported_reads_all_genes.tsv</text>
+<rect x="930" y="486.0" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
+<path d="M942 495.0h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M947 510.0h13M947 517.0h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<text x="976" y="507.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Peak at the second stop</text>
+<text x="976" y="527.0" font-size="15.5" fill="#444444" text-anchor="start">peak_at_second_stop.txt</text>
+<path d="M426 453.0H462" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M886 453.0H922" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M20 560.0H1330" fill="none" stroke="#dcdcdc" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="470" y="575" width="410" height="238" rx="12" fill="#f6f3fb" stroke="#5e3c99" stroke-width="2.5"/>
+<circle cx="502" cy="607" r="20" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="502" y="615" font-size="23" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="532" y="614" font-size="19" fill="#222222" text-anchor="start" font-weight="bold">Which genes show readthrough?</text>
+<circle cx="500" cy="643" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="649" font-size="18.5" fill="#222222" text-anchor="start">Train three classifiers on known genes</text>
+<circle cx="500" cy="670" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="676" font-size="18.5" fill="#222222" text-anchor="start">Test them on genes they have not seen</text>
+<circle cx="500" cy="697" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="703" font-size="18.5" fill="#222222" text-anchor="start">Judge every gene</text>
+<circle cx="500" cy="724" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="730" font-size="18.5" fill="#222222" text-anchor="start">Score each candidate (0 to 15), set tiers</text>
+<rect x="20" y="582.0" width="400" height="50" rx="8" fill="#e6dff2" stroke="#5e3c99" stroke-width="2"/>
+<path d="M32 591.0h15l8 8v24h-23z" fill="#ffffff" stroke="#5e3c99" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 606.0h13M37 613.0h13" fill="none" stroke="#5e3c99" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="603.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Results of step 2</text>
+<text x="66" y="623.0" font-size="15.5" fill="#444444" text-anchor="start">features.tsv and two other files</text>
+<rect x="20" y="640.0" width="400" height="50" rx="8" fill="#dbe9f6" stroke="#2f6ca3" stroke-width="2"/>
+<path d="M32 649.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 664.0h13M37 671.0h13" fill="none" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="661.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Known readthrough genes</text>
+<text x="66" y="681.0" font-size="15.5" fill="#444444" text-anchor="start">flybase_scr_genes_converted...tsv</text>
+<rect x="20" y="698.0" width="400" height="50" rx="8" fill="#dbe9f6" stroke="#2f6ca3" stroke-width="2"/>
+<path d="M32 707.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 722.0h13M37 729.0h13" fill="none" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="719.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Conservation of each gene</text>
+<text x="66" y="739.0" font-size="15.5" fill="#444444" text-anchor="start">info_about_positions_*.tsv</text>
+<rect x="20" y="756.0" width="400" height="50" rx="8" fill="#dbe9f6" stroke="#2f6ca3" stroke-width="2"/>
+<path d="M32 765.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 780.0h13M37 787.0h13" fill="none" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="777.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Codon usage and other score data</text>
+<text x="66" y="797.0" font-size="15.5" fill="#444444" text-anchor="start">score_components.tar.gz</text>
+<rect x="930" y="640.0" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
+<path d="M942 649.0h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M947 664.0h13M947 671.0h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<text x="976" y="661.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Catalogue: 2,377 genes in 4 tiers</text>
+<text x="976" y="681.0" font-size="15.5" fill="#444444" text-anchor="start">scored_candidates_T3.tsv  (Table T13)</text>
+<rect x="930" y="698.0" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
+<path d="M942 707.0h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M947 722.0h13M947 729.0h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<text x="976" y="719.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Accuracy of the classifiers</text>
+<text x="976" y="739.0" font-size="15.5" fill="#444444" text-anchor="start">performance/  (Table T2)</text>
+<path d="M426 694.0H462" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M886 694.0H922" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M20 828.0H1330" fill="none" stroke="#dcdcdc" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="470" y="843" width="410" height="157" rx="12" fill="#f6f3fb" stroke="#5e3c99" stroke-width="2.5"/>
+<circle cx="502" cy="875" r="20" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="502" y="883" font-size="23" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<text x="532" y="882" font-size="19" fill="#222222" text-anchor="start" font-weight="bold">How reliable is each tier?</text>
+<circle cx="500" cy="911" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="917" font-size="18.5" fill="#222222" text-anchor="start">Estimate the share of real readthrough</text>
+<text x="514" y="944" font-size="18.5" fill="#222222" text-anchor="start">genes expected in each tier</text>
+<circle cx="500" cy="965" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="971" font-size="18.5" fill="#222222" text-anchor="start">Count control genes in each tier</text>
+<rect x="20" y="867.5" width="400" height="50" rx="8" fill="#e6dff2" stroke="#5e3c99" stroke-width="2"/>
+<path d="M32 876.5h15l8 8v24h-23z" fill="#ffffff" stroke="#5e3c99" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 891.5h13M37 898.5h13" fill="none" stroke="#5e3c99" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="888.5" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Catalogue and test results of step 3</text>
+<text x="66" y="908.5" font-size="15.5" fill="#444444" text-anchor="start">scored_candidates_T3.tsv, cross_validation/</text>
+<rect x="20" y="925.5" width="400" height="50" rx="8" fill="#dcefe4" stroke="#2e7d5b" stroke-width="2"/>
+<path d="M32 934.5h15l8 8v24h-23z" fill="#ffffff" stroke="#2e7d5b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 949.5h13M37 956.5h13" fill="none" stroke="#2e7d5b" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="946.5" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Score values of the control genes</text>
+<text x="66" y="966.5" font-size="15.5" fill="#444444" text-anchor="start">labelled_gene_score_components.tsv</text>
+<rect x="930" y="867.5" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
+<path d="M942 876.5h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M947 891.5h13M947 898.5h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<text x="976" y="888.5" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Precision of each tier</text>
+<text x="976" y="908.5" font-size="15.5" fill="#444444" text-anchor="start">tier_precision_T5.tsv  (Table T15)</text>
+<rect x="930" y="925.5" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
+<path d="M942 934.5h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M947 949.5h13M947 956.5h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<text x="976" y="946.5" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Control genes in each tier</text>
+<text x="976" y="966.5" font-size="15.5" fill="#444444" text-anchor="start">heldout_controls_by_tier.tsv  (Table T15)</text>
+<path d="M426 921.5H462" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M886 921.5H922" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M20 1015.0H1330" fill="none" stroke="#dcdcdc" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="470" y="1030" width="410" height="238" rx="12" fill="#f6f3fb" stroke="#5e3c99" stroke-width="2.5"/>
+<circle cx="502" cy="1062" r="20" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="502" y="1070" font-size="23" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
+<text x="532" y="1069" font-size="19" fill="#222222" text-anchor="start" font-weight="bold">What do our experiments show?</text>
+<circle cx="500" cy="1098" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="1104" font-size="18.5" fill="#222222" text-anchor="start">Screen: which sequences are active?</text>
+<circle cx="500" cy="1125" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="1131" font-size="18.5" fill="#222222" text-anchor="start">Luciferase: how much readthrough?</text>
+<circle cx="500" cy="1152" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="1158" font-size="18.5" fill="#222222" text-anchor="start">RT-qPCR: does the mRNA level change?</text>
+<rect x="20" y="1037.0" width="400" height="50" rx="8" fill="#dcefe4" stroke="#2e7d5b" stroke-width="2"/>
+<path d="M32 1046.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2e7d5b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 1061.0h13M37 1068.0h13" fill="none" stroke="#2e7d5b" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="1058.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Read counts of the reporter screen</text>
+<text x="66" y="1078.0" font-size="15.5" fill="#444444" text-anchor="start">T9_inputs.tsv.gz</text>
+<rect x="20" y="1095.0" width="400" height="50" rx="8" fill="#dcefe4" stroke="#2e7d5b" stroke-width="2"/>
+<path d="M32 1104.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2e7d5b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 1119.0h13M37 1126.0h13" fill="none" stroke="#2e7d5b" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="1116.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Luciferase readings</text>
+<text x="66" y="1136.0" font-size="15.5" fill="#444444" text-anchor="start">T12.tsv</text>
+<rect x="20" y="1153.0" width="400" height="50" rx="8" fill="#dbe9f6" stroke="#2f6ca3" stroke-width="2"/>
+<path d="M32 1162.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 1177.0h13M37 1184.0h13" fill="none" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="1174.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">RT-qPCR measurements</text>
+<text x="66" y="1194.0" font-size="15.5" fill="#444444" text-anchor="start">HEK_vs_S2_per_replicate.csv</text>
+<rect x="20" y="1211.0" width="400" height="50" rx="8" fill="#e6dff2" stroke="#5e3c99" stroke-width="2"/>
+<path d="M32 1220.0h15l8 8v24h-23z" fill="#ffffff" stroke="#5e3c99" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 1235.0h13M37 1242.0h13" fill="none" stroke="#5e3c99" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="1232.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Catalogue of step 3</text>
+<text x="66" y="1252.0" font-size="15.5" fill="#444444" text-anchor="start">scored_candidates_T3.tsv</text>
+<rect x="930" y="1095.0" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
+<path d="M942 1104.0h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M947 1119.0h13M947 1126.0h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<text x="976" y="1116.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Screen results and hits</text>
+<text x="976" y="1136.0" font-size="15.5" fill="#444444" text-anchor="start">T9_screen, T7_hits  (Tables T5, T6)</text>
+<rect x="930" y="1153.0" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
+<path d="M942 1162.0h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M947 1177.0h13M947 1184.0h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<text x="976" y="1174.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Figures 3 and 6</text>
+<text x="976" y="1194.0" font-size="15.5" fill="#444444" text-anchor="start">Figure3.pdf, Figure_boosting.pdf</text>
+<path d="M426 1149.0H462" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M886 1149.0H922" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M20 1283.0H1330" fill="none" stroke="#dcdcdc" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="470" y="1298" width="410" height="180" rx="12" fill="#f6f3fb" stroke="#5e3c99" stroke-width="2.5"/>
+<circle cx="502" cy="1330" r="20" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="502" y="1338" font-size="23" fill="#ffffff" text-anchor="middle" font-weight="bold">6</text>
+<text x="532" y="1337" font-size="19" fill="#222222" text-anchor="start" font-weight="bold">Do the results hold?</text>
+<circle cx="500" cy="1366" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="1372" font-size="18.5" fill="#222222" text-anchor="start">Leave out parts of the score</text>
+<circle cx="500" cy="1393" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="1399" font-size="18.5" fill="#222222" text-anchor="start">Add the data set GSE99920</text>
+<circle cx="500" cy="1420" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="1426" font-size="18.5" fill="#222222" text-anchor="start">Use fewer reads</text>
+<rect x="20" y="1305.0" width="400" height="50" rx="8" fill="#e6dff2" stroke="#5e3c99" stroke-width="2"/>
+<path d="M32 1314.0h15l8 8v24h-23z" fill="#ffffff" stroke="#5e3c99" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 1329.0h13M37 1336.0h13" fill="none" stroke="#5e3c99" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="1326.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Results of steps 2 and 3</text>
+<text x="66" y="1346.0" font-size="15.5" fill="#444444" text-anchor="start">features, classifiers, catalogue</text>
+<rect x="20" y="1363.0" width="400" height="50" rx="8" fill="#dbe9f6" stroke="#2f6ca3" stroke-width="2"/>
+<path d="M32 1372.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 1387.0h13M37 1394.0h13" fill="none" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="1384.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Same analysis with GSE99920</text>
+<text x="66" y="1404.0" font-size="15.5" fill="#444444" text-anchor="start">with_GSE99920.tar.gz</text>
+<rect x="20" y="1421.0" width="400" height="50" rx="8" fill="#dbe9f6" stroke="#2f6ca3" stroke-width="2"/>
+<path d="M32 1430.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 1445.0h13M37 1452.0h13" fill="none" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="1442.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Ribosome profiles of all genes</text>
+<text x="66" y="1462.0" font-size="15.5" fill="#444444" text-anchor="start">riboseq_gene_profiles.tar.gz</text>
+<rect x="930" y="1363.0" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
+<path d="M942 1372.0h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M947 1387.0h13M947 1394.0h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<text x="976" y="1384.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Robustness figures</text>
+<text x="976" y="1404.0" font-size="15.5" fill="#444444" text-anchor="start">Suppl. Figures S3, S5-S7, S9, S10</text>
+<path d="M426 1388.0H462" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M886 1388.0H922" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M20 1493.0H1330" fill="none" stroke="#dcdcdc" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="470" y="1508" width="410" height="238" rx="12" fill="#f6f3fb" stroke="#5e3c99" stroke-width="2.5"/>
+<circle cx="502" cy="1540" r="20" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="502" y="1548" font-size="23" fill="#ffffff" text-anchor="middle" font-weight="bold">7</text>
+<text x="532" y="1547" font-size="19" fill="#222222" text-anchor="start" font-weight="bold">Draw the figures</text>
+<circle cx="500" cy="1576" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="1582" font-size="18.5" fill="#222222" text-anchor="start">Sequence, conservation and structure</text>
+<circle cx="500" cy="1603" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="1609" font-size="18.5" fill="#222222" text-anchor="start">Peptides from proteomics</text>
+<circle cx="500" cy="1630" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="1636" font-size="18.5" fill="#222222" text-anchor="start">Readthrough in each sample</text>
+<rect x="20" y="1515.0" width="400" height="50" rx="8" fill="#e6dff2" stroke="#5e3c99" stroke-width="2"/>
+<path d="M32 1524.0h15l8 8v24h-23z" fill="#ffffff" stroke="#5e3c99" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 1539.0h13M37 1546.0h13" fill="none" stroke="#5e3c99" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="1546.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Results of steps 2 to 6</text>
+<rect x="20" y="1573.0" width="400" height="50" rx="8" fill="#dbe9f6" stroke="#2f6ca3" stroke-width="2"/>
+<path d="M32 1582.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 1597.0h13M37 1604.0h13" fill="none" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="1594.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Peptides found by proteomics</text>
+<text x="66" y="1614.0" font-size="15.5" fill="#444444" text-anchor="start">fig4_proteomics_cache.tar.gz</text>
+<rect x="20" y="1631.0" width="400" height="50" rx="8" fill="#dbe9f6" stroke="#2f6ca3" stroke-width="2"/>
+<path d="M32 1640.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 1655.0h13M37 1662.0h13" fill="none" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="1652.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Readthrough and mRNA per sample</text>
+<text x="66" y="1672.0" font-size="15.5" fill="#444444" text-anchor="start">figure5_inputs, figure5_calls</text>
+<rect x="20" y="1689.0" width="400" height="50" rx="8" fill="#dbe9f6" stroke="#2f6ca3" stroke-width="2"/>
+<path d="M32 1698.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 1713.0h13M37 1720.0h13" fill="none" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="1710.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Sequence and structure tables</text>
+<text x="66" y="1730.0" font-size="15.5" fill="#444444" text-anchor="start">author_inputs_source.tar.gz</text>
+<rect x="930" y="1602.0" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
+<path d="M942 1611.0h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M947 1626.0h13M947 1633.0h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<text x="976" y="1623.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">All 58 figures of the paper</text>
+<text x="976" y="1643.0" font-size="15.5" fill="#444444" text-anchor="start">results/7_figures/paper/</text>
+<path d="M426 1627.0H462" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M886 1627.0H922" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M20 1761.0H1330" fill="none" stroke="#dcdcdc" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="470" y="1776" width="410" height="130" rx="12" fill="#f6f3fb" stroke="#5e3c99" stroke-width="2.5"/>
+<circle cx="502" cy="1808" r="20" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="502" y="1816" font-size="23" fill="#ffffff" text-anchor="middle" font-weight="bold">8</text>
+<text x="532" y="1815" font-size="19" fill="#222222" text-anchor="start" font-weight="bold">Build the tables</text>
+<circle cx="500" cy="1844" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="1850" font-size="18.5" fill="#222222" text-anchor="start">Collect the results</text>
+<circle cx="500" cy="1871" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="1877" font-size="18.5" fill="#222222" text-anchor="start">Add the fixed tables (data sets, primers)</text>
+<rect x="20" y="1787.0" width="400" height="50" rx="8" fill="#e6dff2" stroke="#5e3c99" stroke-width="2"/>
+<path d="M32 1796.0h15l8 8v24h-23z" fill="#ffffff" stroke="#5e3c99" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 1811.0h13M37 1818.0h13" fill="none" stroke="#5e3c99" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="1818.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Results of steps 3 to 7</text>
+<rect x="20" y="1845.0" width="400" height="50" rx="8" fill="#dcefe4" stroke="#2e7d5b" stroke-width="2"/>
+<path d="M32 1854.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2e7d5b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 1869.0h13M37 1876.0h13" fill="none" stroke="#2e7d5b" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="1866.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Fixed tables</text>
+<text x="66" y="1886.0" font-size="15.5" fill="#444444" text-anchor="start">1_input_data/metadata/</text>
+<rect x="930" y="1816.0" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
+<path d="M942 1825.0h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M947 1840.0h13M947 1847.0h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<text x="976" y="1837.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">All supplementary tables but T16</text>
+<text x="976" y="1857.0" font-size="15.5" fill="#444444" text-anchor="start">Supplementary_Tables.xlsx</text>
+<path d="M426 1841.0H462" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M886 1841.0H922" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="20" y="329.0" width="400" height="34" rx="17" fill="#333333" stroke="none" stroke-width="2"/>
+<text x="220.0" y="352.0" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="bold">Step 1: download, then run_all.sh</text>
+</svg>

@@ -14,7 +14,7 @@ threshold, the threshold is the one used for the paper. The script named in brac
 | **Stop codon context** | The nucleotides just before and after the stop codon. Some contexts (e.g. a C right after the stop) favour readthrough. |
 | **Conserved SCR genes** | Genes in which readthrough is supported by evolutionary conservation of the extension across *Drosophila* species (Jungreis et al.). Used as positive examples to train the models. |
 | **Ultrastop genes** | Genes that end with two in-frame stop codons separated by at most one sense codon. Readthrough of the first stop cannot give a real extension, so they serve as negative examples. In the models they get a "pseudo-extension" of the same kind as real genes. |
-| **Ultrastop control (figures)** | In Suppl. Figs S6-S8 the ultrastop group keeps only genes with footprints in both the CDS and the extension, as in the original analysis. |
+| **Ultrastop control (figures)** | In Suppl. Figs S19-S21 the ultrastop group keeps only genes with footprints in both the CDS and the extension, as in the original analysis. |
 | **Stop-to-sense variant** | A genomic or RNA-editing change that turns the stop codon into a sense codon in the studied flies. The "readthrough" of such genes is not real readthrough, so they are removed. |
 | **One transcript per gene** | Every analysis uses a single, fixed transcript (isoform) for each gene, so that the CDS, extension and stop codon are unambiguous. |
 
@@ -30,7 +30,7 @@ threshold, the threshold is the one used for the paper. The script named in brac
 | **Uniquely mapped reads** | Reads that align to exactly one place in the genome. Only these are used, so reads from similar genes (paralogs) are not counted twice. |
 | **P-site / P-site offset** | The P-site is the ribosome position whose codon is being decoded. The offset is the distance from the 5′ end of a read to its P-site, set per library and read length. |
 | **Library-size normalisation** | Counts are divided by the library's number of (uniquely mapped) reads, so libraries of different depth can be averaged. |
-| **Metagene profile** | The average footprint density of many genes, aligned on one landmark (start codon, stop codon or second stop). It shows typical patterns that are too weak to see in single genes (Fig. 1F, S9, S11-S15). |
+| **Metagene profile** | The average footprint density of many genes, aligned on one landmark (start codon, stop codon or second stop). It shows typical patterns that are too weak to see in single genes (Fig. 1F, S22, S24-S28). |
 | **CDS density** | Mean footprint coverage of the coding sequence; a proxy for how strongly the gene is translated. New candidates need a CDS density ≥ 0.001 (`4_final_catalogue.R`). |
 | **Stop-spanning reads** | Footprints that overlap the canonical stop codon (all reads, and those in the reading frame), averaged over libraries: direct traces of ribosomes reading through. |
 | **Peak at the second stop** | A local accumulation of footprints at the second stop, expected when ribosomes that read through terminate there. |
@@ -62,6 +62,6 @@ threshold, the threshold is the one used for the paper. The script named in brac
 | **RNAz** | Predicts conserved RNA secondary structures from multi-species alignments (Fig. 2). |
 | **DeepLoc** | Predicts the subcellular localisation of a protein from its sequence. Comparing the canonical and the extended protein shows readthrough that may change localisation (Suppl. Fig. S32, Table T4). |
 | **AIUPred** | Predicts intrinsically disordered regions of proteins (Fig. 2). |
-| **GO enrichment** | Tests whether genes of a group (here tiers 1-2) are over-represented among genes with a given biological-process annotation, compared with a background of expressed genes (Suppl. Fig. S10). |
+| **GO enrichment** | Tests whether genes of a group (here tiers 1-2) are over-represented among genes with a given biological-process annotation, compared with a background of expressed genes (Suppl. Fig. S23). |
 | **Reporter screen / dual-luciferase assay** | Wet-lab tests of whether a sequence makes ribosomes read through a stop codon in cells (Fig. 3; step 5). |
 | **Proteomics evidence** | Peptides from public mass-spectrometry data that span a stop codon or lie in an extension: protein-level proof of readthrough (Fig. 4). |

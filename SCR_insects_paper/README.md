@@ -16,7 +16,19 @@ Every figure panel, supplementary table and number in the text that comes from a
 > All inputs are read from `1_input_data/` (see `1_input_data/MANIFEST.tsv`); see `1_input_data/README.md` for how to
 > download them from Zenodo. How each result was checked: each step's README and `../REPRODUCIBILITY.md`.
 
-## What the analysis does, in five steps
+## What the analysis does, step by step
+
+[![Steps 0 to 8 with the input files, the analysis and the result files of each step](../docs/images/steps_and_files.png)](../docs/images/steps_and_files.png)
+
+**Where the files are:**
+
+| In the drawing | Folder (in `SCR_insects_paper/`) |
+|---|---|
+| Zenodo download, `*.tar.gz` | `1_input_data/computed/`, unpacked in `1_input_data/computed_unpacked/` |
+| Zenodo download, other files | `1_input_data/source/` (from `author_inputs_source.tar.gz`) |
+| In this repository | `1_input_data/metadata/` |
+| P-site offsets | `0_upstream_processing/p_offsets/` |
+| Result files | `results/<step>/` |
 
 | Step | Folder | Question | Main output |
 |---|---|---|---|
