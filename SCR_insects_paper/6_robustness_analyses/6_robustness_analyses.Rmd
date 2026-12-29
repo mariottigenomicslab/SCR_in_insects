@@ -39,7 +39,7 @@ bash 6_robustness_analyses/run_robustness_analyses.sh
 Rscript --vanilla -e 'rmarkdown::render("6_robustness_analyses/6_robustness_analyses.Rmd")'
 ```
 
-The "with GSE99920" run is read from the working project (paths at the top of the runner), as for Table T2.
+The "with GSE99920" run is shipped as data (`with_GSE99920`, in `1_input_data/computed/`), as for Table T2.
 
 # Code
 

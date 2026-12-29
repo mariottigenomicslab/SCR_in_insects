@@ -50,17 +50,17 @@ threshold, the threshold is the one used for the paper. The script named in brac
 | **Evidence score (0-15)** | Number of models that call the gene (0-3) plus 12 yes/no evidence components: extension length, conservation of the stop codon and of the extension, stop-spanning reads, codon usage (GC3, CAI), peak at the second stop. A component counts 1 when the gene's value is at least the 25th percentile of the conserved SCR genes called by all three models (`3_score_candidates.R`). |
 | **GC3, CAI** | GC content at the third codon position and codon adaptation index (how similar codon usage is to that of highly expressed genes). |
 | **Tier** | Class of the evidence score: tier 1 = 12-15, tier 2 = 9-11, tier 3 = 6-8, tier 4 = below 6. Tier 1 is the strongest evidence. |
-| **Atlas / catalogue** | All candidates that pass the expression filter, with score and tier: Suppl. Table T3. |
-| **Tier precision** | Estimated share of real readthrough genes in each tier (Suppl. Table T5). |
+| **Atlas / catalogue** | All candidates that pass the expression filter, with score and tier: Suppl. Table T13. |
+| **Tier precision** | Estimated share of real readthrough genes in each tier (Suppl. Table T15). |
 | **Non-SCR genes** | Genes not called by any model; a comparison group in the figures. |
 
 ## Other analyses
 
 | Term | Meaning |
 |---|---|
-| **PhyloCSF** | Score of whether a sequence evolves like protein-coding sequence across species. High values in an extension suggest that it is translated and under selection (Suppl. Fig. S17). |
+| **PhyloCSF** | Score of whether a sequence evolves like protein-coding sequence across species. High values in an extension suggest that it is translated and under selection (Suppl. Fig. S31). |
 | **RNAz** | Predicts conserved RNA secondary structures from multi-species alignments (Fig. 2). |
-| **DeepLoc** | Predicts the subcellular localisation of a protein from its sequence. Comparing the canonical and the extended protein shows readthrough that may change localisation (Suppl. Fig. S18, Table T6). |
+| **DeepLoc** | Predicts the subcellular localisation of a protein from its sequence. Comparing the canonical and the extended protein shows readthrough that may change localisation (Suppl. Fig. S32, Table T4). |
 | **AIUPred** | Predicts intrinsically disordered regions of proteins (Fig. 2). |
 | **GO enrichment** | Tests whether genes of a group (here tiers 1-2) are over-represented among genes with a given biological-process annotation, compared with a background of expressed genes (Suppl. Fig. S10). |
 | **Reporter screen / dual-luciferase assay** | Wet-lab tests of whether a sequence makes ribosomes read through a stop codon in cells (Fig. 3; step 5). |

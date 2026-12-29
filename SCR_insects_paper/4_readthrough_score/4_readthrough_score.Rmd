@@ -1,6 +1,6 @@
 ---
 title: "Step 4 - How reliable is each tier?"
-subtitle: "Estimated share of genuine readthrough genes per tier (Suppl. Table T5; labels in Fig. 1B)"
+subtitle: "Estimated share of genuine readthrough genes per tier (Suppl. Table T15; labels in Fig. 1B)"
 output:
   html_document:
     toc: true
@@ -27,7 +27,7 @@ of a tier is the average of those precisions, weighted by how many genes of each
 
 precision(tier) = sum over k of [ n~k~(tier) x precision~k~ ] / n(tier),  k = number of models that call the gene.
 
-**Caveat (important when reading T5).** Precision is measured on *labelled* genes, about half of which are known
+**Caveat (important when reading T15).** Precision is measured on *labelled* genes, about half of which are known
 readthrough genes. Among unlabelled genes the true share of readthrough genes is unknown and probably lower, so these
 values are **estimates for ranking tiers**, not genome-wide error rates.
 
@@ -59,7 +59,7 @@ if (file.exists(out)) {
 
 ```{r agreement}
 agree <- read.delim(file.path(RES, "3_readthrough_prediction", "catalogue", "validation_agreement.tsv"))
-cat("Precision by number of agreeing models, measured on held-out labelled genes (Suppl. Table T4):\n")
+cat("Precision by number of agreeing models, measured on held-out labelled genes (Suppl. Table T14):\n")
 agree
 ```
 

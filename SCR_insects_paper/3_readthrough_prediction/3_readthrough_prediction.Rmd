@@ -1,6 +1,6 @@
 ---
 title: "Step 3 - Readthrough prediction"
-subtitle: "From per-gene Ribo-seq features to the SCR atlas (Suppl. Table T3)"
+subtitle: "From per-gene Ribo-seq features to the SCR atlas (Suppl. Table T13)"
 output:
   html_document:
     toc: true
@@ -53,7 +53,7 @@ the score defines four **tiers**.
 | 3.1 | `1_cross_validation.R` | `cross_validation/` | 5-10 min (8 cores) |
 | 3.2 | `2_final_model.R` | `final_model/` | ~1 min |
 | 3.3 | `3_score_candidates.R` | `candidates/` | < 1 min |
-| 3.4 | `4_final_catalogue.R` | `catalogue/` (**Suppl. Table T3**) | seconds |
+| 3.4 | `4_final_catalogue.R` | `catalogue/` (**Suppl. Table T13**) | seconds |
 | 3.5 | `5_heldout_performance.R` | `performance/` (**Suppl. Table T2**) | ~1 min |
 
 Shared functions (the three models, their weights): `lib_prediction.R`. Input files: `config/paths.R`.
@@ -145,7 +145,7 @@ peak at the second stop, reporter-screen hits). The 12 thresholds are in `candid
 run_step("3_readthrough_prediction/3_score_candidates.R", file.path(P, "candidates", "scored_candidates_unfiltered.tsv"))
 ```
 
-# 3.4 The catalogue (Suppl. Table T3)
+# 3.4 The catalogue (Suppl. Table T13)
 
 **What happens.** New candidates (not conserved SCR genes) need a minimum CDS footprint density of 10^-3^; below it
 the Ribo-seq evidence is too thin. Conserved SCR genes are exempt. Tiers: tier 1 = score >= 12, tier 2 >= 9,

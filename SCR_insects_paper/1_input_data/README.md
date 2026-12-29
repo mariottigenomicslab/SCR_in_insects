@@ -21,7 +21,7 @@ The code is on GitHub; the large input data will be on Zenodo (DOI: 10.5281/zeno
 
    **For the exact published numbers** use the versions in `config/python_plastid.yml` (Python 3.9, NumPy 1.22.3,
    SciPy 1.8.0). With newer versions the neural network differs slightly (held-out accuracy and estimated tier
-   precision change by less than 0.5 percentage points); genes, scores and tiers in Suppl. Table T3 stay the same.
+   precision change by less than 0.5 percentage points); genes, scores and tiers in Suppl. Table T13 stay the same.
 5. Run `bash run_all.sh 4` (4 = CPU cores).
 
 About 3 GB of free disk space is needed, plus room for the results.
@@ -72,7 +72,7 @@ in `generators/`): `fig1F_metagene_aggregate_SELML`, `riboseq_gene_profiles` (Fi
 | `release_duplicate` | 5 | 66 MB | the release now makes the same file itself: switch to the release output (no data needed) |
 
 `release_duplicate` rows: four step-2 fallbacks in `config/paths.R` (used only if release step 2 has not been run), and
-the T6 input `S18_r1/S18_changed_localizations.tsv`, which is byte-identical to the release's own
+the T4 input `S18_r1/S18_changed_localizations.tsv`, which is byte-identical to the release's own
 `results/7_figures/supplementary/S32/S32_changed_localizations.tsv`. Pointing `config/paths.R` at the release output
 would make step 8 depend on step 7 (not done yet: `config/paths.R` is shared with other sessions).
 

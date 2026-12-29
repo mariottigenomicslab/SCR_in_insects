@@ -51,14 +51,14 @@ LABEL=${SCR_ANALYSIS:-V06}
 [ -e "$O" ] && { echo "STOP: $O already exists (nothing is overwritten)"; exit 1; }
 for f in "$METADATA/T9_inputs.tsv.gz" "$METADATA/T7_curation.tsv" "$METADATA/T12.tsv" "$SCREEN_ASRUN_TABLE" "$GENE_SYMBOLS" "$CONSTRUCTS" "$T3" "$CONFIDENCE" "$AMINO_ACIDS" "$FIG4_PEPTIDE_CACHE" "$FIG3_PAGE"; do
   [ -s "$f" ] || { echo "STOP: input not found: $f"; exit 1; }; done
-command -v "${RNAFOLD:-RNAfold}" >/dev/null || { echo "STOP: RNAfold (ViennaRNA) not found: install it or set RNAFOLD (needed for Suppl. Fig. S49)"; exit 1; }
+command -v "${RNAFOLD:-RNAfold}" >/dev/null || { echo "STOP: RNAfold (ViennaRNA) not found: install it or set RNAFOLD (needed for Suppl. Fig. S37)"; exit 1; }
 mkdir -p "$O/data" "$O/stats" "$L"
 step() { echo "[$(date +%T)] $*"; }
 run()  { local log=$1; shift; "$@" >> "$L/5_$log.log" 2>&1 || { step "FAILED: see $L/5_$log.log"; exit 1; }; }
 
 step "screen and luciferase inputs";        run tables     $RS $D/1_build_screen_inputs.R "$METADATA" "$O/data"
 step "screen statistics (~1.5 min)";        run screen     $RS $D/2_screen_statistics.R "$O/data" "$O/stats" "$SCREEN_ASRUN_TABLE" "$METADATA/T9_published_statistics.tsv.gz"
-step "Suppl. Tables T9, T7";               run screen     $RS $D/2b_assemble_screen_tables.R "$O/data" "$O/stats"
+step "Suppl. Tables T5, T6";               run screen     $RS $D/2b_assemble_screen_tables.R "$O/data" "$O/stats"
 step "screen panel data (D-G)";             run screen     $RS $D/3_screen_panel_data.R "$O/data" "$O/stats" "$GENE_SYMBOLS"
 step "CARYY motif";                run motif      $RS $D/4_caryy_motif.R "$O/data" "$O/stats"
 step "luciferase statistics (H-J)";         run luciferase $RS $D/5_luciferase_statistics.R "$O/data" "$O/stats"

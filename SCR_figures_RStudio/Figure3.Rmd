@@ -43,6 +43,10 @@ cells, human HEK293 and mouse C2C12 cells.
 
 ## What this notebook does
 
+**Old numbers in file and object names.** Files and variables here keep the table numbers of the preprint. In the paper, `T9` (screen) is
+Table T5, `T7` (selected hits) is T6, `T12` (luciferase readings) is T11 and `T3` (readthrough catalogue) is T13. The text
+of this notebook uses the old numbers too. "Panel D" here (location of the elements) is panel C of the paper; panels E-J have the same letters.
+
 | Step | Production script (release `SCR_insects_paper/5_experiments/`) | What it computes |
 |---|---|---|
 | 1 | `1_build_screen_inputs.R` | counts per million (CPM) and fold changes from the raw counts (Suppl. Table T9), luciferase table (T12) |
@@ -55,7 +59,7 @@ cells, human HEK293 and mouse C2C12 cells.
 Each production script is itself a copy of a script of the working project (`workflow/fig3_screen_luciferase/00-30_*.R`),
 with only the file paths changed. The code here is the same, split into smaller chunks.
 
-**Not computed:** panels A-C (schemes of the reporter, the library and the workflow) are drawings. The published page is
+**Not computed:** the schemes of the reporter, the library and the workflow (panels A, B and D of the paper) are drawings. The published page is
 the authors' own page (they drew D-J from the same numbers); the production pipeline only re-stamps the tier digits of
 panel I on it. The panels below are drawn by the reconstructed panel code of `6_figure3_panels.R` (the original plotting
 code of the screen panels was not available; the luciferase panels follow the authors' script). Their numbers are those

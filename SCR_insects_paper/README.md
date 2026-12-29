@@ -23,9 +23,9 @@ Every figure panel, supplementary table and number in the text that comes from a
 | 0 | `0_upstream_processing/` | How were the BAM files made from raw reads? (documentation; one library re-run from raw reads) | trimming, alignment and counting commands; P-site offsets |
 | 1 | `1_input_data/` | What data go in? (public Ribo-seq/RNA-seq, genome annotation, alignments) | download list, checksums |
 | 2 | `2_riboseq_processing/` | Where are the ribosomes on each transcript? Reads → P-sites → per-gene features (uniquely mapped reads only) | per-gene feature tables |
-| 3 | `3_readthrough_prediction/` | Which genes show readthrough? Three classifiers + the 0–15 evidence score | **Suppl. Table T3** (the atlas) |
-| 4 | `4_readthrough_score/` | How reliable is each tier? | **Suppl. Table T5** |
-| 5 | `5_experiments/` | Wet-lab data: reporter screen, dual-luciferase assays, proteomics | Fig. 3 D–K, CARYY motif, Suppl. Figs S22, S23, S25–S31, S33, S37, S39 (in release; S39 = authors' drawing) |
+| 3 | `3_readthrough_prediction/` | Which genes show readthrough? Three classifiers + the 0–15 evidence score | **Suppl. Table T13** (the atlas) |
+| 4 | `4_readthrough_score/` | How reliable is each tier? | **Suppl. Table T15** |
+| 5 | `5_experiments/` | Wet-lab data: reporter screen, dual-luciferase assays, RT-qPCR, proteomics | Figs 3 and 6, CARYY motif, Suppl. Figs S35–S45, S47, S49, S51 (S51 = authors' drawing) |
 | 6 | `6_robustness_analyses/` | Robustness analyses (score components, training classes, dataset GSE99920) | Supplementary Figures S3, S5-S7, S9, S10; Table T2 second block |
 | 7 | `7_figures/` | Main and supplementary figures | Figs 1, 2, 4, 5; Suppl. Figs |
 | 8 | `8_tables/` | Supplementary tables T1–T15, T17 and T18 (T16 is given only in the paper), also as one Excel file | `Supplementary_Tables.xlsx` |
@@ -42,6 +42,8 @@ score from 0 to 15, which combines Ribo-seq, conservation and codon usage. Genes
 (tier 1 ≥ 12, tier 2 ≥ 9, tier 3 ≥ 6, tier 4 below 6). New candidates need a minimum CDS footprint density of 10⁻³.
 
 ## How to run
+
+The notebooks also need pandoc. RStudio includes it; outside RStudio, install it. Step 5 needs `RNAfold` (ViennaRNA).
 
 Requirements: R 4.5 with the packages and versions in `config/R_packages.tsv`, and Python 3 with plastid for step 2 (versions: `config/python_plastid.yml`; not yet tested on a fresh install). S16 also needs `pdftocairo` (poppler) and `inkscape`. Collecting the paper figures also needs `pdftk`, `pdftoppm` and Pillow (frameless, cropped PDFs).
 
@@ -73,7 +75,7 @@ All results go to `results/` (not part of the repository).
 
 Each step was compared with the working project that produced the paper (`../verification/`). Step 3 reproduces the
 tables of the earlier final analysis **identically** (22/22 outputs) and those of the final analysis **identically**
-(19/19 outputs, from the per-gene features to Suppl. Table T3; `../verification/verification_step3_V06_run4.tsv`).
+(19/19 outputs, from the per-gene features to Suppl. Table T13; `../verification/verification_step3_V06_run4.tsv`).
 The analyses of step 6 equal the working project's outputs.
 
 

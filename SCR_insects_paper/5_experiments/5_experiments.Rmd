@@ -1,5 +1,5 @@
 ---
-title: "Step 5 - Wet-lab experiments: reporter screen, dual-luciferase assays, proteomics (Figure 3 D-J; Suppl. Figs S22-S39)"
+title: "Step 5 - Wet-lab experiments: reporter screen, dual-luciferase assays, proteomics (Figure 3 C, E-J; Suppl. Figs S35-S51)"
 output:
   html_document:
     toc: true
@@ -34,21 +34,24 @@ FDR < 0.1 and a positive median fold change in both sorting replicates.
 **Dual-luciferase assays (panels H-J).** Individual readthrough contexts were cloned between two luciferases. The
 readthrough rate is the downstream / upstream luciferase signal, normalised to a construct without a stop codon.
 
-**Input.** Static files in `1_input_data/metadata/`: raw screen read counts with the library design (T9), the
-authors' record of the selected hits (T7) and raw luciferase readings (T12). The T9 counts per million, fold changes
+**Input.** Static files in `1_input_data/metadata/`: raw screen read counts with the library design (Suppl. Table T5), the
+authors' record of the selected hits (T6) and raw luciferase readings (T11). The T5 counts per million, fold changes
 and statistics are recomputed here. The published Excel file is not read. The collaborator's as-run screen output is read only to
 check the recomputation.
 
 | Panel | Shows | Numbers in `results/5_experiments/stats/` |
 |---|---|---|
-| D | where the screened elements sit (around the stop, CDS, 3'UTR), library vs hits | `panelD_composition.tsv` |
+| C | where the screened elements sit (around the stop, CDS, 3'UTR), library vs hits | `panelD_composition.tsv` |
 | E, F | control constructs; the *Dark* element | `panelE_controls.tsv`, `panelF_dark.tsv` |
 | G | replicate 1 vs replicate 2 fold change; hits in blue | `panelG_replicates.tsv` |
 | H | basal readthrough of the three stop codons in five cell lines | `panelH_basal.tsv` |
 | I | readthrough of selected genes vs mutated controls; one-sided t-tests | `panelI_values.tsv`, `panelI_ttests.tsv` |
 | J | readthrough in fly S2 cells vs human HEK293 cells | `panelJ_correlation.tsv` |
 
-Panels A-C are drawings (constructs, screen design) and are not drawn here.
+Panel letters are those of the paper; the file of panel C is still called `panelD_composition.tsv`. Panels A, B and D (reporter
+scheme, library composition, screen workflow) are not computed here: they come from the authors' page.
+
+**Old table numbers in file names.** Input files keep the preprint numbers: `T7` is Table T6 of the paper, `T9` is T5, `T12` is T11.
 
 # Code
 
@@ -134,7 +137,7 @@ Layout differences from the published figure (values unchanged): panel I has no 
 
 # Reporter screen
 
-**Are the statistics those of the paper?** The re-run model is compared with the p-values published in T9
+**Are the statistics those of the paper?** The re-run model is compared with the p-values published in Suppl. Table T5
 (number of elements that agree within 1e-6) and with the collaborator's as-run output table.
 
 ```{r screen-check}
@@ -181,25 +184,25 @@ show(rd("stats/panelI_ttests.tsv"))
 - *Confirmed.* Panel J: the published R = 0.9, p = 3.14e-7 is obtained when **all** CG6282 constructs and the *Dark*
   frameshift construct are excluded; the legend mentions only "CG6282 UAG" (that exclusion gives R = 0.917, p = 3.3e-8).
   With all constructs: R = 0.703, p = 3.8e-4 (published p = 0.00039).
-- *Uncertain.* Panel I pairs replicates in the paired t-tests by their row order in T12, which has no pairing column.
+- *Uncertain.* Panel I pairs replicates in the paired t-tests by their row order in Suppl. Table T11, which has no pairing column.
 - *Confirmed.* The screen statistics are reproduced only with the as-run model (two bins per fit, likelihood-ratio
   test with a fixed dispersion, median fold change); the Methods text alone gives a different number of hits.
 
 # Supplementary figures of the experiments
 
-Drawn from the same published tables (T9 screen, T12 luciferase) and, for S33, from the proteomics peptide table of
+Drawn from the same published tables (T5 screen, T11 luciferase) and, for S47, from the proteomics peptide table of
 Figure 4 (step 7). Numbers behind each figure: `results/5_experiments/supplementary/`; pages:
-`results/5_experiments/supplementary_figures/`. S39 (RNA folds) is the authors' drawing (their figure file, copied
+`results/5_experiments/supplementary_figures/`. S51 (RNA folds) is the authors' drawing (their figure file, copied
 as PDF + PNG preview, not redrawn); script 13 writes the sequences of the elements it shows.
 
 ```{r suppl-figs, results = "asis"}
 SF <- file.path(O, "supplementary_figures")
-what <- c(S22 = "screen: correlations between fractions / replicates", S23 = "screen: sequence logos around the stop codon",
-          S25 = "luciferase: readthrough per construct (absolute values)", S26 = "luciferase: Fluc and Rluc per construct (1)",
-          S27 = "screen: elements of the tested genes (1)", S28 = "screen: elements of the tested genes (2)",
-          S29 = "luciferase: Fluc and Rluc per construct (2)", S30 = "luciferase: readthrough correlations between cell lines",
-          S31 = "luciferase: reporter without insert (Fluc, Rluc)", S33 = "proteomics: amino acids found at the stop codon position",
-          S37 = "luciferase: upstream luciferase (Rluc), stop / sense ratios", S39 = "screen: RNA folds of selected elements (authors' drawing)")
+what <- c(S35 = "screen: correlations between fractions / replicates", S36 = "screen: sequence logos around the stop codon",
+          S38 = "luciferase: readthrough per construct (absolute values)", S39 = "luciferase: Fluc and Rluc per construct (1)",
+          S40 = "screen: elements of the tested genes (1)", S41 = "screen: elements of the tested genes (2)",
+          S42 = "luciferase: Fluc and Rluc per construct (2)", S44 = "luciferase: readthrough correlations between cell lines",
+          S45 = "luciferase: reporter without insert (Fluc, Rluc)", S47 = "proteomics: amino acids found at the stop codon position",
+          S49 = "luciferase: upstream luciferase (Rluc), stop / sense ratios", S51 = "screen: RNA folds of selected elements (authors' drawing)")
 for (f in names(what)) { png <- file.path(SF, paste0(f, ".png"))
   if (file.exists(png)) cat("\n\n### ", f, " - ", what[[f]], "\n\n![](", normalizePath(png), ")\n", sep = "")
   else cat("\n\n### ", f, " - ", what[[f]], "\n\nnot drawn in this run (see above).\n", sep = "") }
@@ -209,24 +212,24 @@ Key numbers:
 
 ```{r suppl-tabs}
 S <- file.path(O, "supplementary")
-show(read.delim(file.path(S, "luciferase/S30_correlations.tsv")))
-show(read.delim(file.path(S, "luciferase/S37_correlations.tsv")))
-show(read.delim(file.path(S, "luciferase/S37B_wilcoxon.tsv")))
-show(read.delim(file.path(S, "screen/S22A_correlations.tsv")))
-show(read.delim(file.path(S, "screen/S22BC_correlations.tsv")))
+show(read.delim(file.path(S, "luciferase/S44_correlations.tsv")))
+show(read.delim(file.path(S, "luciferase/S49_correlations.tsv")))
+show(read.delim(file.path(S, "luciferase/S49B_wilcoxon.tsv")))
+show(read.delim(file.path(S, "screen/S35A_correlations.tsv")))
+show(read.delim(file.path(S, "screen/S35BC_correlations.tsv")))
 ```
 
 **Points to know (labelled).**
 
-- *Confirmed (code).* The S26/S29 t-tests are all **unpaired**, while the legends of S25/S26/S29 say "paired when
-  both groups contain three matched observations"; only the S25 block uses paired tests.
-- *Confirmed (code).* The "not reliable" cut on upstream luciferase differs between blocks: < 300,000 (S26, S29) vs
-  < 90,000 (S25, Fig. 3I).
-- *Likely.* S37F: the legend gives R = 0.404; the data give R = 0.045 with the published p = 0.869 (typo for 0.04).
-- *Partial.* S22A "all inserts": T9 lacks 115 of the 10,052 inserts, so the correlations differ slightly.
-- *Likely.* The S27/S28 confidence icons are an author annotation; they are transcribed, not computed.
-- S22, S23, S27, S28 and S39 are reconstructed from the legends (no original plotting code); the luciferase figures
-  and S33 are ports of the authors' scripts. Labels and jittered points are drawn with fixed seeds.
+- *Confirmed (code).* The S39/S42 t-tests are all **unpaired**, while the legends of S38/S39/S42 say "paired when
+  both groups contain three matched observations"; only the S38 block uses paired tests.
+- *Confirmed (code).* The "not reliable" cut on upstream luciferase differs between blocks: < 300,000 (S39, S42) vs
+  < 90,000 (S38, Fig. 3I).
+- *Likely.* S49F: the legend gives R = 0.404; the data give R = 0.045 with the published p = 0.869 (typo for 0.04).
+- *Partial.* S35A "all inserts": T5 lacks 115 of the 10,052 inserts, so the correlations differ slightly.
+- *Likely.* The S40/S41 confidence icons are an author annotation; they are transcribed, not computed.
+- S35, S36, S40, S41 and S51 are reconstructed from the legends (no original plotting code); the luciferase figures
+  and S47 are ports of the authors' scripts. Labels and jittered points are drawn with fixed seeds.
 
 # Verification
 
@@ -239,7 +242,7 @@ by `../verification/compare_step5_with_working_project.R`):
 - run with the final catalogue, they are identical to the working project's unchanged script on V06 (the release
   run prints the short label "V06" in the caption of panel I, the only difference);
 - the numbers behind the supplementary figures are byte-identical to the working project's, and the pages equal its
-  renders (r5 for the luciferase figures, r4 for the others); the S39 page equals the authors' drawing;
+  renders (r5 for the luciferase figures, r4 for the others); the S51 page equals the authors' drawing;
 - the published-page Figure 3 equals the working project's page for both catalogues (V05, V06), with the same tier
   digits;
 - two complete fresh runs give identical outputs (PDF files excepted: they store their creation time).

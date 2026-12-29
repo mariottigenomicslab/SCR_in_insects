@@ -438,7 +438,7 @@ display: none;
 
 <h1 class="title toc-ignore">Step 4 - How reliable is each tier?</h1>
 <h3 class="subtitle">Estimated share of genuine readthrough genes per
-tier (Suppl. Table T5; labels in Fig. 1B)</h3>
+tier (Suppl. Table T15; labels in Fig. 1B)</h3>
 
 </div>
 
@@ -463,7 +463,7 @@ precisions, weighted by how many genes of each kind the tier holds:</p>
 <p>precision(tier) = sum over k of [ n<sub>k</sub>(tier) x
 precision<sub>k</sub> ] / n(tier), k = number of models that call the
 gene.</p>
-<p><strong>Caveat (important when reading T5).</strong> Precision is
+<p><strong>Caveat (important when reading T15).</strong> Precision is
 measured on <em>labelled</em> genes, about half of which are known
 readthrough genes. Among unlabelled genes the true share of readthrough
 genes is unknown and probably lower, so these values are
@@ -478,7 +478,7 @@ to run</strong> (from <code>SCR_insects_paper/</code>):</p>
 <h1>Code</h1>
 <pre class="r"><code>#!/usr/bin/env Rscript
 # =============================================================================
-# Step 4.1  Estimated fraction of genuine readthrough genes per tier (Suppl. Table T5; labels in Fig. 1B).
+# Step 4.1  Estimated fraction of genuine readthrough genes per tier (Suppl. Table T15; labels in Fig. 1B).
 #
 #   From cross-validation (step 3.4) we know how often a gene called by 1, 2 or 3 models is a true readthrough gene
 #   (&quot;precision_k&quot;). Each tier mixes genes called by 1, 2 or 3 models, so its expected precision is the weighted mean:
@@ -529,8 +529,8 @@ if (file.exists(out)) {
 <div id="results" class="section level1">
 <h1>Results</h1>
 <pre class="r"><code>agree &lt;- read.delim(file.path(RES, &quot;3_readthrough_prediction&quot;, &quot;catalogue&quot;, &quot;validation_agreement.tsv&quot;))
-cat(&quot;Precision by number of agreeing models, measured on held-out labelled genes (Suppl. Table T4):\n&quot;)</code></pre>
-<pre><code>## Precision by number of agreeing models, measured on held-out labelled genes (Suppl. Table T4):</code></pre>
+cat(&quot;Precision by number of agreeing models, measured on held-out labelled genes (Suppl. Table T14):\n&quot;)</code></pre>
+<pre><code>## Precision by number of agreeing models, measured on held-out labelled genes (Suppl. Table T14):</code></pre>
 <pre class="r"><code>agree</code></pre>
 <div class="kable-table">
 <table>

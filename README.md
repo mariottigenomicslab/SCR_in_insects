@@ -68,7 +68,7 @@ The server has an 8-core Intel i7-10700K processor and 125 GB of memory. The mem
 |---|---|---|
 | R | 4.5.1 | `renv.lock` in each of the two folders |
 | Python (route B) | 3.9.18, NumPy 1.22.3, SciPy 1.8.0 | `SCR_insects_paper/config/python_plastid.yml` |
-| Other programs (route B) | ghostscript, pdftk, poppler, inkscape, md5sum | |
+| Other programs (route B) | ghostscript, pdftk, poppler, inkscape, RNAfold (ViennaRNA), md5sum; pandoc for the notebooks (included in RStudio) | |
 | Font | Arial | without it only the look of the text changes |
 
 To install the R packages of route B: open R in `SCR_insects_paper/` and run `renv::restore()`. To tell the pipeline

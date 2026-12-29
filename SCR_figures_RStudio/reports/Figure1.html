@@ -3746,7 +3746,7 @@ save_table(agreement, &quot;validation_agreement.tsv&quot;, raw = TRUE); check_t
 </div>
 <div id="estimated-precision-of-each-tier-suppl.-table-t5-labels-of-panel-b" class="section level3" number="3.6.3">
 <h3><span class="header-section-number">3.6.3</span> Estimated precision
-of each tier (Suppl. Table T5; labels of panel B)</h3>
+of each tier (Suppl. Table T15; labels of panel B)</h3>
 <pre class="r"><code>agree &lt;- read.delim(file.path(OUT, &quot;validation_agreement.tsv&quot;))   # read back from text, as the original (last-digit rounding)
 agree$estimated_error &lt;- agree$negatives / agree$n
 catalogue &lt;- read.delim(file.path(OUT, &quot;scored_candidates_T3.tsv&quot;), stringsAsFactors = FALSE)

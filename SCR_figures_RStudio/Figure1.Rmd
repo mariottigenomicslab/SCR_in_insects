@@ -513,7 +513,7 @@ save_table(agreement, "validation_agreement.tsv", raw = TRUE); check_table("vali
 agreement
 ```
 
-### Estimated precision of each tier (Suppl. Table T5; labels of panel B)
+### Estimated precision of each tier (Suppl. Table T15; labels of panel B)
 
 ```{r s5-precision}
 agree <- read.delim(file.path(OUT, "validation_agreement.tsv"))   # read back from text, as the original (last-digit rounding)

@@ -178,28 +178,16 @@ knitr::include_graphics(normalizePath(file.path(O, "Figure4.png")), rel_path = F
 
 Each figure is in `results/7_figures/supplementary/<figure>/` as PDF (the page), PNG (preview) and the plotted numbers.
 
-## Figure S2
+## Figure S17
 
-```{r s2, echo = FALSE, out.width = "100%"}
-knitr::include_graphics(normalizePath(file.path(SO, "S02", "S02_paper.png")), rel_path = FALSE)
+```{r s17, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S17", "S17_paper.png")), rel_path = FALSE)
 ```
 
 Number of training genes per group (conserved / non-conserved) and number of models calling them.
 
-```{r s2-numbers}
-read.delim(file.path(SO, "S02", "S02_numbers.tsv"), check.names = FALSE)
-```
-
-## Figure S3A
-
-```{r s3a, echo = FALSE, out.width = "100%"}
-knitr::include_graphics(normalizePath(file.path(SO, "S03", "S03A_paper.png")), rel_path = FALSE)
-```
-
-Feature importance (the S6/S7 feature order is taken from this table).
-
-```{r s3a-numbers}
-read.delim(file.path(SO, "S03", "S03_importance_sorted.tsv"), check.names = FALSE)
+```{r s17-numbers}
+read.delim(file.path(SO, "S17", "S17_numbers.tsv"), check.names = FALSE)
 ```
 
 ## Figure S4
@@ -208,40 +196,10 @@ read.delim(file.path(SO, "S03", "S03_importance_sorted.tsv"), check.names = FALS
 knitr::include_graphics(normalizePath(file.path(SO, "S04", "S04_paper.png")), rel_path = FALSE)
 ```
 
-Set sizes and overlaps of every Venn diagram.
+Feature importance (the S19/S20 feature order is taken from this table).
 
 ```{r s4-numbers}
-read.delim(file.path(SO, "S04", "S04_numbers.tsv"), check.names = FALSE)
-```
-
-## Figure S5
-
-```{r s5, echo = FALSE, out.width = "100%"}
-knitr::include_graphics(normalizePath(file.path(SO, "S05", "S05_paper.png")), rel_path = FALSE)
-```
-
-Tier sizes and the numbers printed on the panels.
-
-```{r s5-numbers}
-read.delim(file.path(SO, "S05", "S05_numbers.tsv"), check.names = FALSE)
-```
-
-## Figure S6
-
-```{r s6, echo = FALSE, out.width = "100%"}
-knitr::include_graphics(normalizePath(file.path(SO, "S06_S07", "S06_paper.png")), rel_path = FALSE)
-```
-
-Genes per confidence group (S6 and S7).
-
-```{r s6-numbers}
-read.delim(file.path(SO, "S06_S07", "S06_S07_group_sizes.tsv"), check.names = FALSE)
-```
-
-## Figure S7
-
-```{r s7, echo = FALSE, out.width = "100%"}
-knitr::include_graphics(normalizePath(file.path(SO, "S06_S07", "S07_paper.png")), rel_path = FALSE)
+read.delim(file.path(SO, "S04", "S04_importance_sorted.tsv"), check.names = FALSE)
 ```
 
 ## Figure S8
@@ -250,46 +208,10 @@ knitr::include_graphics(normalizePath(file.path(SO, "S06_S07", "S07_paper.png"))
 knitr::include_graphics(normalizePath(file.path(SO, "S08", "S08_paper.png")), rel_path = FALSE)
 ```
 
-Tier boundaries, group sizes and test results printed on the panels.
+Set sizes and overlaps of every Venn diagram.
 
 ```{r s8-numbers}
 read.delim(file.path(SO, "S08", "S08_numbers.tsv"), check.names = FALSE)
-```
-
-## Figure S10
-
-```{r s10, echo = FALSE, out.width = "100%"}
-knitr::include_graphics(normalizePath(file.path(SO, "S10", "S10_paper.png")), rel_path = FALSE)
-```
-
-Genes tested and the background (universe). The enriched terms are in `S10_GO_BP_high_simplified.tsv`.
-
-```{r s10-numbers}
-read.delim(file.path(SO, "S10", "S10_numbers.tsv"), check.names = FALSE)
-```
-
-## Figure S16
-
-```{r s16, echo = FALSE, out.width = "100%"}
-knitr::include_graphics(normalizePath(file.path(SO, "S16", "S16_paper.png")), rel_path = FALSE)
-```
-
-Genes per tier and stop codon.
-
-```{r s16-numbers}
-read.delim(file.path(SO, "S16", "S16_numbers.tsv"), check.names = FALSE)
-```
-
-## Figure S17
-
-```{r s17, echo = FALSE, out.width = "100%"}
-knitr::include_graphics(normalizePath(file.path(SO, "S17", "S17_paper_min30codons.png")), rel_path = FALSE)
-```
-
-Filters applied and the numbers printed on the panels.
-
-```{r s17-numbers}
-read.delim(file.path(SO, "S17", "S17_paper_min30codons_numbers.tsv"), check.names = FALSE)
 ```
 
 ## Figure S18
@@ -298,10 +220,76 @@ read.delim(file.path(SO, "S17", "S17_paper_min30codons_numbers.tsv"), check.name
 knitr::include_graphics(normalizePath(file.path(SO, "S18", "S18_paper.png")), rel_path = FALSE)
 ```
 
-Genes whose predicted localisation changes, per tier group (also Suppl. Table T6).
+Tier sizes and the numbers printed on the panels.
 
 ```{r s18-numbers}
 read.delim(file.path(SO, "S18", "S18_numbers.tsv"), check.names = FALSE)
+```
+
+## Figure S19
+
+```{r s19, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S19_S20", "S19_paper.png")), rel_path = FALSE)
+```
+
+Genes per confidence group (S19 and S20).
+
+```{r s19-numbers}
+read.delim(file.path(SO, "S19_S20", "S19_S20_group_sizes.tsv"), check.names = FALSE)
+```
+
+## Figure S20
+
+```{r s20, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S19_S20", "S20_paper.png")), rel_path = FALSE)
+```
+
+## Figure S21
+
+```{r s21, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S21", "S21_paper.png")), rel_path = FALSE)
+```
+
+Tier boundaries, group sizes and test results printed on the panels.
+
+```{r s21-numbers}
+read.delim(file.path(SO, "S21", "S21_numbers.tsv"), check.names = FALSE)
+```
+
+## Figure S23
+
+```{r s23, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S23", "S23_paper.png")), rel_path = FALSE)
+```
+
+Genes tested and the background (universe). The enriched terms are in `S23_GO_BP_high_simplified.tsv`.
+
+```{r s23-numbers}
+read.delim(file.path(SO, "S23", "S23_numbers.tsv"), check.names = FALSE)
+```
+
+## Figure S30
+
+```{r s30, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S30", "S30_paper.png")), rel_path = FALSE)
+```
+
+Genes per tier and stop codon.
+
+```{r s30-numbers}
+read.delim(file.path(SO, "S30", "S30_numbers.tsv"), check.names = FALSE)
+```
+
+## Figure S31
+
+```{r s31, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S31", "S31_paper_min30codons.png")), rel_path = FALSE)
+```
+
+Filters applied and the numbers printed on the panels.
+
+```{r s31-numbers}
+read.delim(file.path(SO, "S31", "S31_paper_min30codons_numbers.tsv"), check.names = FALSE)
 ```
 
 ## Figure S32
@@ -310,10 +298,22 @@ read.delim(file.path(SO, "S18", "S18_numbers.tsv"), check.names = FALSE)
 knitr::include_graphics(normalizePath(file.path(SO, "S32", "S32_paper.png")), rel_path = FALSE)
 ```
 
-Genes and median extension length per proteomics-evidence group.
+Genes whose predicted localisation changes, per tier group (also Suppl. Table T4).
 
 ```{r s32-numbers}
 read.delim(file.path(SO, "S32", "S32_numbers.tsv"), check.names = FALSE)
+```
+
+## Figure S46
+
+```{r s46, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S46", "S46_paper.png")), rel_path = FALSE)
+```
+
+Genes and median extension length per proteomics-evidence group.
+
+```{r s46-numbers}
+read.delim(file.path(SO, "S46", "S46_numbers.tsv"), check.names = FALSE)
 ```
 
 # Where the numbers behind each panel are

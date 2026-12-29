@@ -4,6 +4,14 @@ Source: `media-2.xlsx` of the bioRxiv v1 submission (doi 10.64898/2026.06.10.731
 (the workbook itself is not shipped: download it from bioRxiv; no step reads it).
 Made by `export_from_published_xlsx.R`. Values are cell contents, not recomputed.
 
+**Table numbers.** File names here keep the table numbers of the preprint (bioRxiv v1). The paper uses new numbers:
+
+| Preprint (file names) | T3 | T4 | T5 | T6 | T7 | T8 | T9 | T10 | T11 | T12 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Paper | T13 | T14 | T15 | T4 | T6 | T8 | T5 | T9 | T10 | T11 |
+
+In this file, table numbers are those of the preprint, as in the file names.
+
 | File | Content | Kind |
 |---|---|---|
 | captions.tsv | table captions | manuscript text |
@@ -13,7 +21,6 @@ Made by `export_from_published_xlsx.R`. Values are cell contents, not recomputed
 | T11.tsv | primers | metadata |
 | T12.tsv | raw luciferase readings | measurement |
 | screen_gene_symbols.tsv | symbol of each FlyBase gene ID of the screen library (made by `make_screen_gene_symbols.py` from org.Dm.eg.db 3.21.0 and FlyBase r5.57, not from the workbook) | annotation |
-
 | T7_curation.tsv | selected screen hits with validation outcome (`Assay`, `Status`, `Cluster on heatmap`) | manual record of the authors |
 | T9_inputs.tsv.gz | per insert: raw read counts (4 sorted fractions x 2 replicates, unsorted, plasmid) and library design columns | measurement + design |
 | T9_published_statistics.tsv.gz | published p, FDR, log2 median fold change | published result; **used only to check** the recomputation |

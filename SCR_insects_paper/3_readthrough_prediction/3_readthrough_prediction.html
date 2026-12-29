@@ -1567,7 +1567,7 @@ border-radius: 0px;
 
 <h1 class="title toc-ignore">Step 3 - Readthrough prediction</h1>
 <h3 class="subtitle">From per-gene Ribo-seq features to the SCR atlas
-(Suppl. Table T3)</h3>
+(Suppl. Table T13)</h3>
 
 </div>
 
@@ -1632,7 +1632,7 @@ usage); the score defines four <strong>tiers</strong>.</p>
 <tr class="odd">
 <td>3.4</td>
 <td><code>4_final_catalogue.R</code></td>
-<td><code>catalogue/</code> (<strong>Suppl. Table T3</strong>)</td>
+<td><code>catalogue/</code> (<strong>Suppl. Table T13</strong>)</td>
 <td>seconds</td>
 </tr>
 <tr class="even">
@@ -2176,7 +2176,7 @@ log_msg(&quot;candidates: &quot;, nrow(t3), &quot;; published tiers 1-4: &quot;,
 <pre><code>## Already done (results/3_readthrough_prediction/candidates/scored_candidates_unfiltered.tsv exists): not rerun.</code></pre>
 </div>
 <div id="the-catalogue-suppl.-table-t3" class="section level1">
-<h1>3.4 The catalogue (Suppl. Table T3)</h1>
+<h1>3.4 The catalogue (Suppl. Table T13)</h1>
 <p><strong>What happens.</strong> New candidates (not conserved SCR
 genes) need a minimum CDS footprint density of 10<sup>-3</sup>; below it
 the Ribo-seq evidence is too thin. Conserved SCR genes are exempt.
@@ -2184,7 +2184,7 @@ Tiers: tier 1 = score &gt;= 12, tier 2 &gt;= 9, tier 3 &gt;= 6, tier 4
 below 6.</p>
 <pre class="r"><code>#!/usr/bin/env Rscript
 # =============================================================================
-# Step 3.4  Final readthrough catalogue (Suppl. Table T3) and model agreement (input of Suppl. Table T5).
+# Step 3.4  Final readthrough catalogue (Suppl. Table T13) and model agreement (input of Suppl. Table T5).
 #
 #   Expression filter  a NEW candidate (not a known conserved SCR gene) is kept only if its coding sequence has
 #                      enough ribosome footprints: CDS density (mean CDS coverage) &gt;= 0.001. Below this, the evidence
@@ -2196,7 +2196,7 @@ below 6.</p>
 #
 # Reads   results/3_readthrough_prediction/{candidates,cross_validation}/ + feature_table
 # Writes  results/3_readthrough_prediction/catalogue/
-#           scored_candidates_T3.tsv   the catalogue (Suppl. Table T3)
+#           scored_candidates_T3.tsv   the catalogue (Suppl. Table T13)
 #           novel_removed_lowCDS.tsv   new candidates removed by the expression filter
 #           validation_agreement.tsv   precision by number of agreeing models
 # Time    seconds.   Usage: Rscript --vanilla 3_readthrough_prediction/4_final_catalogue.R

@@ -21,11 +21,14 @@ check for each figure, table and main number.
 
 All tests: December 2026, authors' server, Linux, R 4.5.1, the R library of the project. "Identical" means that the
 output was compared with the authors' final result. The tables and the pages of Figures 1, 2, 4, 5 and of the
-supplementary figures were compared using output of the previous version of the pipeline; the comparison still has to be
-repeated when the run of the current version is finished.
+supplementary figures were compared using output of the previous version of the pipeline. The current version was then run
+twice, and the two runs were compared with each other (29 December, first rows of the table).
 
 | Test | Result |
 |---|---|
+| Whole pipeline, as an outside reader (29 December): code from GitHub, data from Zenodo, no personal settings, `run_all.sh 4` | finished without error, 100 min on a busy server; 2,377 genes; tiers 295, 704, 946 and 432; all 58 paper figures produced |
+| The same run compared with the run of 28 December | the numbers behind the figures are identical. Of the 57 page images, 48 are identical; the other 9 differ because Arial was not available, and contain the same text |
+| The seven step notebooks of `SCR_insects_paper/`, on the finished results (29 December) | all 7 run. Notebooks 5 and 7 had stopped with an error because of old figure numbers; corrected |
 | Whole pipeline from a fresh copy of the code (23 December, an earlier version) | finished without error, 57 min, 4 cores |
 | Whole pipeline, current version (28 December, steps 5-8 rerun on the results of steps 2-4 of the same day) | finished without error, 4 cores; all 58 paper figures produced |
 | One Ribo-seq library from raw reads to P-site counts (29 December; `0_upstream_processing/`) | 27,474 + 2,247 regions identical at every nucleotide |
@@ -45,7 +48,7 @@ repeated when the run of the current version is finished.
 - any computer other than the authors' server;
 - installing the R and Python packages from the lists in this release;
 - Windows and macOS;
-- starting from aligned reads (BAM files).
+- starting from raw or aligned reads (BAM files) for all libraries: only one library was tested.
 
 ## What cannot be regenerated from this release
 
