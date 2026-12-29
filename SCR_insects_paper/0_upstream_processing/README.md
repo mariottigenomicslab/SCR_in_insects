@@ -37,6 +37,7 @@ map to one place.
 | `upstream_samples.tsv` | one line per library (151: 85 Ribo-seq, 63 RNA-seq, 3 TRAP): adapter, cutadapt options, strand |
 | `p_offsets/` | P-site offsets per library: `<project>__<sample>_p_offsets.txt_28_35` |
 | `p_offset_corrections.tsv` | P-site offsets corrected or excluded by hand |
+| [`proteomics_database/`](proteomics_database/README.md) | a separate topic: how the protein database of the proteomics search (Figure 4) was built |
 | `upstream_tools.yml` | conda environment with the tool versions |
 
 In `upstream_samples.tsv` the `GEO_or_SRA` column is empty; the accessions of each library are in

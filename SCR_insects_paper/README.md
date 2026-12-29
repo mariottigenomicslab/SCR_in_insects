@@ -13,7 +13,7 @@ This folder holds the code that makes the figures, tables and numbers of the pap
 
 | Step | Folder | Question | Result |
 |---|---|---|---|
-| 0 | `0_upstream_processing/` | How do raw reads become aligned reads? (optional) | aligned reads, P-site offsets |
+| 0 | `0_upstream_processing/` | How do raw reads become aligned reads? How was the protein database built? (optional) | aligned reads, P-site offsets, protein database |
 | 1 | `1_input_data/` | Which data go in? | the downloaded files |
 | 2 | `2_riboseq_processing/` | Where are the ribosomes on each gene? | 32 features per gene |
 | 3 | `3_readthrough_prediction/` | Which genes show readthrough? | **Table T13**: candidate genes with score and tier |

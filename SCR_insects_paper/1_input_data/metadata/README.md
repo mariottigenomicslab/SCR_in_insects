@@ -26,8 +26,8 @@ In this file, table numbers are those of the preprint, as in the file names.
 | T9_published_statistics.tsv.gz | published p, FDR, log2 median fold change | published result; **used only to check** the recomputation |
 
 **T8** is the published proteomics result, shipped unchanged as a standalone table. It was
-computed by a deTELpy search against a database of July 2024 that is not part of this release; it is not recomputed and
-does not depend on the readthrough catalogue of this release.
+computed by a deTELpy search. The search is not repeated here. The script that builds the protein database is in
+[`0_upstream_processing/proteomics_database/`](../../0_upstream_processing/proteomics_database/README.md).
 
 T9 derived columns and statistics are recomputed in step 5; T2-T6 are rebuilt by step 8. Steps 5 and 8 read these
 files, not the workbook.
