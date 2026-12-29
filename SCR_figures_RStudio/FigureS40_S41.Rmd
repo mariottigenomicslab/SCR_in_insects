@@ -1,0 +1,182 @@
+---
+title: "Supplementary Figures S40 and S41 - activity of single screen elements across fractions"
+subtitle: "Each validated / known element and its stop-codon variants: CPM per fraction, species and replicate"
+date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start
+
+**What they show.** For one around-stop element per gene (validated genes in S40, further genes in S41), and for each
+stop-codon variant of the insert (UAA, UAG, UGA), the abundance of every insert (log10 CPM + 1) in each sorted
+fraction, unsorted cells and the plasmid, coloured by species (evolutionary replicates). The grey background marks the
+native stop codon. Each panel is labelled with log2FC = log2[ median(CPM medium + 1) / median(CPM ultralow, low + 1) ]
+over all inserts and both replicates, and with a confidence symbol (✔ yes, ? uncertain, ✖ no).
+
+**The paper:** "Although the absence of evolutionary replicates precluded formal statistics, these data enabled a
+qualitative assessment of stop codon specificity of validated SCR stimulators (Supplementary Figure S40,S41)".
+
+**Not computed:** the **confidence symbols** are the authors' judgement, transcribed from the published figures into
+`s27_s28_confidence.tsv` (with the published log2FC labels, used here as a check). The list of panels (element per gene)
+comes from the same file.
+
+**Code:** release `5_experiments/9_suppl_screen_data.R` (section S40/S41) and `10_suppl_screen_figures.R` (section S40/S41),
+copies of the working project's `workflow/figures/suppl_wetlab/l30_screen_suppl_data.R` and `l40_screen_suppl_plots.R`.
+The original plotting code of the screen supplementary figures was not found; the production scripts **reconstruct**
+them from the legends and Suppl. Table T9 (choices listed in the script headers).
+Level: counts given (T9); CPM, log2FC and plots **recomputed**; confidence symbols given (transcribed).
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(patchwork) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS40_S41"
+OUT <- make_output_dir(FIGURE)
+save_fig <- function(plot_object, name, width, height) {   # sizes in inches, as the production script; cairo PDF when available
+  pdf_device <- if (capabilities("cairo")) grDevices::cairo_pdf else grDevices::pdf
+  suppressMessages(suppressWarnings({
+    ggsave(file.path(OUT, paste0(name, ".pdf")), plot_object, width = width, height = height, device = pdf_device)
+    ggsave(file.path(OUT, paste0(name, ".png")), plot_object, width = width, height = height, dpi = 150, bg = "white")
+  }))
+}
+```
+
+# The screen table (Suppl. Table T9 with statistics)
+
+One row per insert, with its read counts, CPM (`norm_*`), fold changes over unsorted cells (`logFC_*`) and the statistics
+of its element (`p_`, `log2mfc_`, `fdr_` for replicates 1 and 2). As the accepted figure, this notebook reads the
+**published** T9 (`screen_T9_published.tsv`). The Figure 3 notebook recomputes the same table from the raw counts and
+shows that it agrees with the published one (CPM and fold changes to floating-point precision; P values within
+3.1 x 10^-5 relative; identical hits). To use your recomputed table instead, run `Figure3.Rmd` first and set
+`T9_SOURCE <- "recomputed"` below.
+
+```{r t9}
+T9_SOURCE <- "published"     # or "recomputed" (needs output/Figure3/T9_screen.tsv from Figure3.Rmd)
+t9_file <- if (T9_SOURCE == "published") input_file("screen_T9_published.tsv") else file.path("output", "Figure3", "T9_screen.tsv")
+cat("T9 read from:", t9_file, "\n")
+T9 <- read.delim(t9_file, colClasses = c(structure_id = "character"), stringsAsFactors = FALSE)
+names(T9)[names(T9) == "norm_high2"] <- "norm_high02"                     # T9 header typo
+gene_symbols <- read.delim(input_file("screen_gene_symbols.tsv"), header = FALSE)[, 1:2] %>%
+  distinct() %>% setNames(c("symbol", "gene_ID")) %>% distinct(gene_ID, .keep_all = TRUE)
+T9 <- T9 %>% left_join(gene_symbols, by = "gene_ID")
+# hits: FDR < 0.1 and log2 fold change > 0 in both replicates, medium vs low + ultralow (the paper's rule)
+hit_structures <- T9 %>% distinct(structure_id, .keep_all = TRUE) %>%
+  filter(!is.na(fdr_rep1_mediumVSlow2), !is.na(fdr_rep2_mediumVSlow2), fdr_rep1_mediumVSlow2 < 0.1, fdr_rep2_mediumVSlow2 < 0.1,
+         log2mfc_rep1_mediumVSlow2 > 0, log2mfc_rep2_mediumVSlow2 > 0) %>% pull(structure_id)
+stopifnot(length(hit_structures) == 27)
+cat(nrow(T9), "inserts;", length(hit_structures), "hit elements\n")
+```
+
+# Data (`9_suppl_screen_data.R`)
+
+```{r data}
+confidence_table <- read.delim(input_file("s27_s28_confidence.tsv"), comment.char = "#", colClasses = c(structure_id = "character"))
+head(confidence_table)
+fraction_labels <- c(ultralow = "Ultra low", Low = "Low", Medium = "Medium", high = "High", Unsorted = "Unsorted", plasmid = "Plasmid")
+cpm_long <- T9 %>% filter(structure_id %in% confidence_table$structure_id) %>%
+  select(structure_id, nt_seq_id, species, stop_codon, wt_dm6_stop, starts_with("norm_")) %>%
+  group_by(structure_id) %>% mutate(native = na.omit(wt_dm6_stop)[1]) %>% ungroup() %>%
+  pivot_longer(starts_with("norm_"), names_to = "col", values_to = "cpm") %>%
+  mutate(base = sub("^norm_(.*?)(0[12])?$", "\\1", col), rep = sub("^.*?(0[12])?$", "\\1", col),
+         fraction = factor(fraction_labels[base], fraction_labels), log10cpm = log10(cpm + 1),
+         species = ifelse(species == "dm6", "dmel", species)) %>%
+  left_join(confidence_table %>% select(figure, symbol, structure_id) %>% distinct(), by = "structure_id")
+save_table(cpm_long, "S40_S41_cpm.tsv", raw = TRUE)
+fold_changes <- cpm_long %>% group_by(figure, symbol, structure_id, stop_codon, native) %>%
+  summarise(n_inserts = n_distinct(nt_seq_id),
+            log2FC = log2(median(cpm[base == "Medium"] + 1) / median(cpm[base %in% c("ultralow", "Low")] + 1)), .groups = "drop") %>%
+  left_join(confidence_table, by = c("figure", "symbol", "structure_id", "stop_codon")) %>%
+  mutate(label_match = round(log2FC, 2) == round(published_log2FC, 2), diff = round(log2FC - published_log2FC, 3))
+save_table(fold_changes, "S40_S41_log2FC.tsv", raw = TRUE)
+check_table("S40_S41_cpm.tsv"); check_table("S40_S41_log2FC.tsv")
+cat("log2FC labels reproduced:", sum(fold_changes$label_match, na.rm = TRUE), "of", nrow(fold_changes), "; largest |difference|:", max(abs(fold_changes$diff), na.rm = TRUE), "\n")
+fold_changes %>% select(figure, symbol, stop_codon, native, n_inserts, log2FC, published_log2FC, confidence)
+```
+
+# Plots (`10_suppl_screen_figures.R`)
+
+```{r plot-function}
+cpm_long  <- read.delim(file.path(OUT, "S40_S41_cpm.tsv"), stringsAsFactors = FALSE, colClasses = c(structure_id = "character"))
+fold_changes <- read.delim(file.path(OUT, "S40_S41_log2FC.tsv"), stringsAsFactors = FALSE, colClasses = c(structure_id = "character"))
+fraction_levels <- c("Ultra low", "Low", "Medium", "High", "Unsorted", "Plasmid")
+stop_codon_labels <- c(TAA = "UAA", TAG = "UAG", TGA = "UGA")
+confidence_symbols <- c(yes = "\u2714", uncertain = "?", no = "\u2716")
+# one figure (S40 or S41): one row of panels per gene, one column per native or variant stop codon
+plot_activity <- function(figure_id) {
+  table_figure <- c(S40 = "S27", S41 = "S28")[[figure_id]]   # the input table labels the two figures with their earlier numbers
+  plot_data <- cpm_long %>% filter(figure == table_figure) %>% mutate(x = match(fraction, fraction_levels), stop = stop_codon_labels[stop_codon])
+  species_order <- c("dmel", sort(setdiff(unique(plot_data$species), "dmel"))); plot_data$species <- factor(plot_data$species, species_order)
+  panel_labels <- fold_changes %>% filter(figure == table_figure) %>% mutate(stop = stop_codon_labels[stop_codon])
+  native_panels <- panel_labels %>% filter(stop_codon == native)
+  ggplot(plot_data, aes(x, log10cpm)) +
+    geom_rect(data = native_panels, aes(xmin = -Inf, xmax = Inf, ymin = -Inf, ymax = Inf), fill = "grey80", inherit.aes = FALSE) +
+    geom_boxplot(aes(group = x), outlier.shape = NA, width = 0.6, linewidth = 0.3, fill = NA) +
+    geom_smooth(aes(colour = species, group = species), method = "loess", formula = y ~ x, span = 0.9,
+                fill = "grey50", alpha = 0.25, linewidth = 0.4) +
+    geom_point(aes(colour = species), size = 0.9, alpha = 0.85) +
+    geom_label(data = panel_labels, aes(x = 6.4, y = 4.2, label = sprintf("log2FC = %.2f", log2FC)), hjust = 1, size = 2.3,
+               label.size = 0.2, inherit.aes = FALSE) +
+    geom_text(data = panel_labels, aes(x = 0.9, y = 4.1, label = confidence_symbols[confidence]), size = 4, inherit.aes = FALSE) +
+    facet_grid(symbol ~ stop) + scale_x_continuous(breaks = 1:6, labels = fraction_levels) + coord_cartesian(ylim = c(0, 4.4)) +
+    labs(x = NULL, y = "log10(CPM + 1)", colour = "species") + theme_bw(base_size = 9) +
+    theme(axis.text.x = element_text(angle = 30, hjust = 1), panel.grid = element_blank(), legend.position = "bottom",
+          strip.background = element_rect(fill = "white")) + guides(colour = guide_legend(nrow = 3))
+}
+```
+
+## Supplementary Figure S40
+
+```{r S40, fig.width = 6.5, fig.height = 9}
+figure_plot <- plot_activity("S40"); figure_plot; save_fig(figure_plot, "S40", 6.5, 9)
+```
+
+## Supplementary Figure S41
+
+```{r S41, fig.width = 6.5, fig.height = 5.2}
+figure_plot <- plot_activity("S41"); figure_plot; save_fig(figure_plot, "S41", 6.5, 5.2)
+```
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+n_bad <- sum(summary_tbl$result == "DIFFERENT")
+if (n_bad == 0) cat("\u2714 All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+  cat("\u2718", n_bad, "table(s) differ: see the details above.\n")
+write.table(summary_tbl, file.path(OUT, paste0("CHECKS_", FIGURE, ".tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published page (for visual comparison)
+
+```{r published, out.width = "100%"}
+knitr::include_graphics(file.path("static", FIGURE, c("S40_published_V06.png", "S41_published_V06.png")))
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, paste0("sessionInfo_", FIGURE, ".txt")))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

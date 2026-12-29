@@ -1,0 +1,136 @@
+---
+title: "Step 0 - Set up this computer (run once)"
+subtitle: "Install the R packages, check that the data are intact, and test that everything works"
+date: "Notebook version 1 (2026-12-09)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    code_folding: show
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, comment = "")
+```
+
+# What you need
+
+- **R 4.5** (the figures were made with R 4.5.1). Download: <https://cran.r-project.org>.
+  Other recent R versions (4.3, 4.4) will probably work with option B below, but were not tested.
+- **RStudio Desktop** (free): <https://posit.co/download/rstudio-desktop/>. It includes pandoc, which is needed to make
+  the HTML reports ("Knit").
+- **Internet access** the first time, to download the R packages (about 300 MB, 10-30 minutes).
+- **Windows only, and only if a package must be compiled:** Rtools 4.5 (<https://cran.r-project.org/bin/windows/Rtools/>).
+  Often not needed: CRAN and Bioconductor provide ready-made packages for Windows and macOS.
+- About 1 GB of free disk space.
+
+All paths inside the notebooks are relative to the project folder. The notebooks were tested on Linux only; they should also
+run on Windows and macOS, but this has not been tested.
+
+# Open the project
+
+Double-click `SCR_figures_RStudio.Rproj`. RStudio opens with this folder as its working folder (shown at the top of
+the Console). Always open the project this way before running a notebook; otherwise R will not find `data/`.
+
+```{r where-am-i}
+getwd()                                   # should end with .../SCR_figures_RStudio
+stopifnot(file.exists("SCR_figures_RStudio.Rproj"))
+R.version.string
+```
+
+# Install the R packages (choose A or B; run the chunk by hand, once)
+
+The install chunks below are **not** run when you press Knit (`eval = FALSE`), so knitting never installs anything.
+Run them yourself with the green triangle.
+
+## Option A (recommended): exactly the package versions used for the paper
+
+`renv.lock` lists every package and its exact version. `renv` reads it and installs those versions into a private
+library inside this folder (`renv/library/`), so your other R projects are not affected.
+
+```{r install-renv, eval = FALSE}
+install.packages("renv")
+renv::restore()
+```
+
+`renv::restore()` will ask how to proceed because this project is not activated yet. Answer **1 ("Activate the project
+and use the project library")**. R then restarts; run `renv::restore()` once more if it asks, and answer `y` to install.
+From then on, opening the project automatically uses these package versions.
+
+If one package fails to install (this happens mainly with old versions on very new operating systems), use option B
+instead; results should still agree within the tolerance of the checks.
+
+## Option B: the current versions from CRAN and Bioconductor
+
+Faster and simpler, but the versions will be newer than those of the paper. Plots should look the same; in rare cases
+the last digits of a P value may differ (the checks report this as "equal (tolerance)").
+
+```{r install-latest, eval = FALSE}
+cran <- c("caret", "circlize", "colorspace", "cowplot", "data.table", "dendextend", "DGEobj.utils", "dplyr",
+          "gbm", "ggnewscale", "ggplot2", "ggrepel", "ggseqlogo", "ggsignif", "ggvenn", "gridExtra", "ivs",
+          "knitr", "MASS", "mgcv", "nnet", "patchwork", "purrr", "reshape2", "rmarkdown", "scales",
+          "stringr", "tibble", "tidyr",
+          "BiocManager")
+install.packages(setdiff(cran, rownames(installed.packages())))
+BiocManager::install(c("Biostrings", "clusterProfiler", "ComplexHeatmap", "edgeR", "org.Dm.eg.db"), update = FALSE, ask = FALSE)
+```
+
+## Check that every package is there
+
+```{r check-packages}
+# every package loaded by a notebook, with the version used for the paper (renv.lock has the complete list with dependencies)
+paper_versions <- c(Biostrings = "2.76.0", caret = "7.0.1", circlize = "0.4.16", clusterProfiler = "4.16.0",
+                    colorspace = "2.1.1", ComplexHeatmap = "2.24.1", cowplot = "1.2.0", data.table = "1.17.8",
+                    dendextend = "1.19.1", DGEobj.utils = "1.0.6", dplyr = "1.1.4", edgeR = "4.8.2", gbm = "2.2.2",
+                    ggnewscale = "0.5.2", ggplot2 = "4.0.2", ggrepel = "0.9.6", ggseqlogo = "0.2.2",
+                    ggsignif = "0.6.4", ggvenn = "0.1.10", gridExtra = "2.3", ivs = "0.2.0", knitr = "1.50",
+                    MASS = "7.3.65", mgcv = "1.9.3", nnet = "7.3.20", org.Dm.eg.db = "3.21.0", patchwork = "1.3.1",
+                    purrr = "1.1.0", reshape2 = "1.4.4", rmarkdown = "2.29", scales = "1.4.0", stringr = "1.5.1",
+                    tibble = "3.3.0", tidyr = "1.3.1")
+needed <- names(paper_versions)
+installed <- sapply(needed, function(p) tryCatch(as.character(packageVersion(p)), error = function(e) NA_character_))
+pkg_tbl <- data.frame(package = needed, installed = installed, used_for_paper = paper_versions[needed],
+                      same_version = installed == paper_versions[needed], row.names = NULL)
+pkg_tbl
+if (anyNA(installed)) stop("Missing package(s): ", paste(needed[is.na(installed)], collapse = ", "), " - run option A or B above.")
+cat("✔ all packages are installed\n")
+```
+
+# Check that the data files are intact
+
+Every file of `data/`, `expected/` and `static/` has a checksum (MD5) in `CHECKSUMS.md5`. If one byte of a file
+changed (incomplete download, accidental edit), its checksum changes. This chunk recomputes them all.
+
+```{r checksums}
+ck <- read.table("CHECKSUMS.md5", col.names = c("md5", "file"), stringsAsFactors = FALSE)
+ck$file <- sub("^\\*", "", ck$file)
+ck$present <- file.exists(ck$file)
+ck$md5_now <- NA_character_
+ck$md5_now[ck$present] <- unname(tools::md5sum(ck$file[ck$present]))
+ck$ok <- ck$present & ck$md5_now == ck$md5
+cat(sum(ck$ok), "of", nrow(ck), "files are intact\n")
+if (!all(ck$ok)) { print(ck[!ck$ok, c("file", "present")]); stop("Some files are missing or changed: download the package again.") }
+cat("✔ all data files are intact\n")
+```
+
+The original files (uncompressed) and their checksums are listed in `data/README.md`, so the copies can be traced back
+to the files used for the paper.
+
+# Quick test
+
+Read one input table and count the readthrough tiers. Expected: 295, 704, 946 and 432 genes.
+
+```{r quick-test}
+sc <- read.delim(file.path("data", "processed", "scored_candidates_T3.tsv.gz"))
+table(sc$tier_group)
+stopifnot(identical(as.vector(table(sc$tier_group)), c(295L, 704L, 946L, 432L)))
+cat("✔ the data can be read and the tiers are those of the paper\n")
+```
+
+```{r pandoc}
+# needed only to make HTML reports with "Knit" (RStudio includes pandoc)
+rmarkdown::pandoc_available()
+```
+
+You are ready. Open `Figure2.Rmd` next.

@@ -1,0 +1,269 @@
+---
+title: "Figure 6 - Readthrough is associated with more of the first reporter protein"
+subtitle: "Rluc of stop vs frameshift constructs (A), Rluc protein and reporter mRNA (B, C), western blot (D)"
+date: "Notebook version 1 (2026-12-28) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start
+
+**The question.** Renilla luciferase (Rluc) is made *before* the stop codon under test, so its amount should not depend
+on readthrough. Is there nevertheless more Rluc when the stop codon can be read through than when the frame is shifted
+(FS control, UAAA)? And is a difference in protein accompanied by a difference in the amount of reporter mRNA?
+
+**What is compared.** Every reading is divided by the mean of the **sense** version (no stop codon) of the same construct:
+1 = as much as sense, 1/2 = half. Ratios are compared on a log2 scale.
+
+| Panel | Shows | Test |
+|---|---|---|
+| A | Rluc activity, dual-luciferase assay: every well (small points) and one stop and one FS value per construct pair (large points, joined) | exact paired Wilcoxon signed-rank test on log2 ratios, n = 8 construct pairs |
+| B | Rluc activity and reporter mRNA (RT-qPCR) measured in one separate experiment | the same test, n = 9 replicate pairs (3 construct pairs x 3 replicates) |
+| C | Rluc activity against reporter mRNA, mean +- SE per construct | none on the figure (Pearson r in a table) |
+| D | western blot of Rluc and GFP in S2 cells | image, not computed |
+
+**How to read the P values.** In A the unit is the construct pair. In B the unit is the replicate pair: the nine pairs come
+from only three construct pairs, so B describes these constructs and says less about constructs in general.
+
+**Code:** `SCR_insects_paper/5_experiments/14_boost_panelA_wells.R`, `15_boost_rtqpcr.R` and `16_figure_boosting.R`.
+Level: luminescence readings and qPCR cycles given; ratios, means, tests and plots **recomputed**; the blot is an image.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(stringr); library(ggplot2); library(ggrepel) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "Figure6"
+OUT <- make_output_dir(FIGURE)
+codon_colours <- c(UAA = "#5a388d", FS = "#c22b08", UAG = "#f98015", UGA = "#2177b3")
+codon_labels  <- c(TAA = "UAA", TAAA = "FS", TAG = "UAG", TGA = "UGA")
+panel_theme <- theme_classic(base_size = 13) + theme(axis.text = element_text(colour = "black"), legend.position = "right")
+ratio_axis <- function(limits) scale_y_continuous(trans = "log2", limits = limits, breaks = c(1/8, 1/4, 1/2, 1, 2), labels = c("1/8", "1/4", "1/2", "1", "2"))
+```
+
+# Panel A - Rluc activity, stop vs frameshift
+
+## Data: the wells
+
+`luciferase_T12.tsv` = the luciferase readings of the paper. One row = one well: gene (`symbol`), `stop_codon` (CGA / CAG =
+sense, TAAA = frameshift), `ATG_mutated` (downstream AUG codons mutated or not, "AUG mut" in the figure), `experiment`, `Rluc`. The choice of experiments (8-9 in
+S2 cells, 4-6 in HEK293 cells) and of genes is that of the original analysis.
+
+```{r A-data}
+luciferase <- read.delim(input_file("luciferase_T12.tsv")) %>%
+  mutate(g = toupper(symbol), g = ifelse(grepl("^NACHR", g), "NACHRALPHA1", ifelse(grepl("INSERT", g), "NO_INSERT", g)))
+readings <- luciferase %>% filter((cells == "S2" & experiment %in% 8:9) | (cells == "HEK293" & experiment %in% 4:6),
+                                  g %in% c("ADGF-A", "BI", "DARK", "NACHRALPHA1", "YEM", "NO_INSERT"))
+readings %>% count(cells, g, stop_codon) %>% pivot_wider(names_from = stop_codon, values_from = n, values_fill = 0)
+```
+
+## Calculation 1: stop / sense ratio of every well
+
+Each well is divided by the mean Rluc of the sense wells of the same gene **in the same experiment**.
+
+```{r A-ratios}
+sense_mean <- readings %>% filter(stop_codon %in% c("CGA", "CAG")) %>% group_by(cells, g, experiment) %>% summarise(s = mean(Rluc), .groups = "drop")
+wells <- readings %>% filter(stop_codon %in% c("TGA", "TAG", "TAA", "TAAA")) %>% inner_join(sense_mean, by = c("cells", "g", "experiment")) %>%
+  mutate(ratio = Rluc / s, cat = factor(ifelse(stop_codon == "TAAA", "FS", "stop"), c("stop", "FS")),
+         codon = factor(codon_labels[stop_codon], names(codon_colours)),
+         cells = factor(cells, c("HEK293", "S2")), pair = paste(g, ATG_mutated))      # pair = the same insert, stop and FS version
+gene_wells <- filter(wells, g != "NO_INSERT"); no_insert_wells <- filter(wells, g == "NO_INSERT")   # no insert: shown, not tested
+save_table(wells %>% select(cells, g, condition_pair = pair, cat, stop_codon, experiment, Rluc, ratio), "panelA_wells.tsv")
+check_table("panelA_wells.tsv")
+gene_wells %>% count(cells, name = "wells shown")
+```
+
+## Calculation 2: one stop and one FS value per construct pair
+
+Wells are not independent: several wells belong to the same construct and experiment. So wells are first averaged (on the
+log2 scale) per construct version and experiment. Only experiments with both the stop and the FS version are used, so that
+the two are compared under the same conditions. The experiments are then averaged.
+
+```{r A-pairs}
+construct_values <- gene_wells %>% group_by(cells, pair, experiment, cat) %>% summarise(v = mean(log2(ratio)), .groups = "drop") %>%
+  group_by(cells, pair, experiment) %>% filter(n() == 2) %>% group_by(cells, pair, cat) %>% summarise(v = mean(v), .groups = "drop") %>%
+  left_join(gene_wells %>% distinct(cells, pair, cat, codon, ATG_mutated), by = c("cells", "pair", "cat")) %>% mutate(ratio = 2^v, assay = "Rluc")
+stopifnot(!anyDuplicated(construct_values[c("cells", "pair", "cat")]))
+save_table(construct_values %>% select(cells, pair, cat, codon, ATG_mutated, ratio), "panelA_construct_values.tsv")
+check_table("panelA_construct_values.tsv")
+```
+
+## Test: exact paired Wilcoxon signed-rank test
+
+```{r A-test}
+panel_a_tests <- construct_values %>% select(cells, pair, cat, v) %>% pivot_wider(names_from = cat, values_from = v) %>% group_by(cells) %>%
+  summarise(n_pairs = n(), n_stop_higher = sum(stop > FS), median_stop_over_FS = 2^median(stop - FS),
+            p_wilcoxon_signed_rank = wilcox.test(stop - FS, exact = TRUE)$p.value, .groups = "drop") %>% mutate(assay = "Rluc")
+save_table(panel_a_tests, "panelA_construct_tests.tsv"); check_table("panelA_construct_tests.tsv")
+panel_a_tests
+```
+
+## Plot
+
+```{r A-plot, fig.width = 8, fig.height = 5}
+y_limits <- c(1/16, 5.2)
+panel_a <- ggplot(gene_wells, aes(cat, ratio)) + geom_hline(yintercept = 1, linetype = 2, linewidth = 0.3) +
+  geom_boxplot(data = construct_values, outlier.shape = NA, width = 0.6, linewidth = 0.3, colour = "grey30", fill = NA) +
+  geom_point(aes(colour = codon, shape = ATG_mutated), position = position_jitter(width = 0.13, height = 0, seed = 1), size = 1, alpha = 0.4) +
+  geom_line(data = construct_values, aes(group = pair), colour = "grey55", linewidth = 0.3) +
+  geom_point(data = construct_values, aes(colour = codon, shape = ATG_mutated), size = 2.6) +
+  geom_point(data = mutate(no_insert_wells, cat = "no insert"), aes(colour = codon), size = 1.6, position = position_jitter(width = 0.12, height = 0, seed = 1)) +
+  geom_text(data = panel_a_tests, aes(x = 2.5, y = 4, label = sprintf("n = %d\np = %s", n_pairs, signif(p_wilcoxon_signed_rank, 2))), size = 4, lineheight = 0.9) +
+  facet_wrap(~cells) + scale_x_discrete(limits = c("no insert", "stop", "FS")) + ratio_axis(y_limits) +
+  scale_colour_manual(values = codon_colours, name = NULL, drop = FALSE) + scale_shape_manual(values = c(NO = 16, YES = 17), name = "AUG mut") +
+  labs(x = NULL, y = "Rluc activity, stop / sense (log2 scale)") + panel_theme
+panel_a
+save_panel(panel_a, "fig6_A", 8, 5)
+```
+
+# Panel B - Rluc protein and reporter mRNA
+
+## Data: one experiment with both measurements
+
+`HEK_vs_S2_per_replicate.csv`: one row = one transfection. `construct` = codon and AUG state (`M+` AUG intact, `M-` AUG
+mutated; for the no-insert reporter 1 = CGA sense, 2 = UAA, 3 = UGA, 4 = UAG), `rluc` = luminescence, `Cq_Rluc` and `Cq_GFP` = qPCR
+cycles of the reporter and of GFP from a co-transfected plasmid.
+
+```{r B-data}
+rtqpcr <- read.csv(input_file("HEK_vs_S2_per_replicate.csv"), colClasses = c(construct = "character")) %>%
+  mutate(cells = factor(cell, levels = c("HEK293", "S2")), symbol = ifelse(set == "no insert", "NO_INSERT", set),
+         stop_codon = case_when(set == "no insert" & construct == "1" ~ "CGA", set == "no insert" & construct == "2" ~ "TAA",
+                                set == "no insert" & construct == "3" ~ "TGA", set == "no insert" & construct == "4" ~ "TAG",
+                                TRUE ~ str_extract(construct, "^[A-Z]+")),
+         ATG_mutated = if_else(str_detect(construct, "M-$"), "YES", "NO"),
+         sense = stop_codon %in% c("CGA", "CAG"), cat = if_else(stop_codon == "TAAA", "FS", "stop"))
+head(rtqpcr %>% select(cells, symbol, construct, stop_codon, ATG_mutated, rep, rluc, Cq_Rluc, Cq_GFP))
+```
+
+## Calculation: ratios to sense
+
+- mRNA = 2^(Cq GFP - Cq Rluc): one cycle fewer means twice as much; dividing by GFP corrects for transfection.
+- Each replicate is divided by the **arithmetic mean** of the sense replicates, as in panel A.
+- A stop replicate is paired with the FS replicate of the same gene, AUG state and replicate number. This assumes that
+  replicate *k* of both constructs was transfected and collected together.
+
+```{r B-ratios}
+replicate_ratios <- rtqpcr %>% mutate(mrna = 2^(Cq_GFP - Cq_Rluc)) %>% group_by(cells, symbol) %>%
+  mutate(Rluc = rluc / mean(rluc[sense]), mRNA = mrna / mean(mrna[sense])) %>% ungroup() %>% filter(!sense) %>%
+  pivot_longer(c(Rluc, mRNA), names_to = "assay", values_to = "ratio") %>% filter(is.finite(ratio)) %>%
+  mutate(assay = factor(assay, c("Rluc", "mRNA"), c("Rluc protein", "mRNA")), cat = factor(cat, c("stop", "FS")),
+         pair_id = paste(symbol, ATG_mutated, rep, sep = "_"),
+         point_type = case_when(symbol == "NO_INSERT" ~ "no insert (not in stats)", ATG_mutated == "YES" ~ "ATG mutated", TRUE ~ "ATG intact"),
+         codon = factor(codon_labels[stop_codon], names(codon_colours))) %>%
+  select(cells, assay, symbol, ATG_mutated, rep, pair_id, construct, stop_codon, cat, point_type, ratio, codon)
+save_table(replicate_ratios, "panelB_replicate_ratios.tsv"); check_table("panelB_replicate_ratios.tsv")
+gene_replicates <- filter(replicate_ratios, symbol != "NO_INSERT"); no_insert_replicates <- filter(replicate_ratios, symbol == "NO_INSERT")
+```
+
+## Test: exact paired Wilcoxon signed-rank test on log2 ratios
+
+```{r B-test}
+panel_b_tests <- gene_replicates %>% select(cells, assay, pair_id, cat, ratio) %>% pivot_wider(names_from = cat, values_from = ratio) %>%
+  filter(!is.na(stop), !is.na(FS)) %>% group_by(cells, assay) %>%
+  summarise(n_pairs = n(), median_stop = median(stop), median_FS = median(FS), median_log2_FS_over_stop = median(log2(FS / stop)), n_FS_lower = sum(FS < stop),
+            p_wilcoxon_signed_rank = wilcox.test(log2(FS), log2(stop), paired = TRUE, exact = TRUE)$p.value,
+            p_paired_t_log2 = t.test(log2(FS), log2(stop), paired = TRUE)$p.value, .groups = "drop")
+save_table(panel_b_tests, "panelB_tests.tsv"); check_table("panelB_tests.tsv")
+panel_b_tests
+```
+
+## Plot
+
+```{r B-plot, fig.width = 11, fig.height = 5}
+panel_b <- ggplot(gene_replicates, aes(cat, ratio)) + geom_hline(yintercept = 1, linetype = 2, linewidth = 0.3) +
+  geom_boxplot(outlier.shape = NA, width = 0.6, linewidth = 0.3, colour = "grey30", fill = NA) +
+  geom_line(aes(group = pair_id), colour = "grey65", linewidth = 0.3) + geom_point(aes(colour = codon, shape = ATG_mutated), size = 2.2) +
+  geom_point(data = mutate(no_insert_replicates, cat = "no insert"), aes(colour = codon), size = 1.6, position = position_jitter(width = 0.12, height = 0, seed = 1)) +
+  geom_text(data = panel_b_tests, aes(x = 2.5, y = 4, label = sprintf("n = %d\np = %s", n_pairs, signif(p_wilcoxon_signed_rank, 2))), size = 4, lineheight = 0.9) +
+  facet_wrap(~ cells + assay, nrow = 1) + scale_x_discrete(limits = c("no insert", "stop", "FS")) + ratio_axis(y_limits) +
+  scale_colour_manual(values = codon_colours, name = NULL, drop = FALSE) + scale_shape_manual(values = c(NO = 16, YES = 17), name = "AUG mut") +
+  labs(x = NULL, y = "Stop / sense ratio (log2 scale)") + panel_theme
+panel_b
+save_panel(panel_b, "fig6_B", 11, 5)
+```
+
+# Panel C - protein against mRNA, per construct
+
+If a construct has more Rluc only because it has more mRNA, its point lies on the dashed line (equal change in both).
+Points = mean of the log2 ratios of the replicates of panel B, bars = standard error; 0 = as sense.
+
+```{r C-calc}
+construct_means <- replicate_ratios %>% group_by(cells, symbol, construct, codon, ATG_mutated, assay) %>%
+  summarise(m = mean(log2(ratio)), se = sd(log2(ratio)) / sqrt(n()), .groups = "drop") %>%
+  pivot_wider(names_from = assay, values_from = c(m, se)) %>% rename(m_Rluc = `m_Rluc protein`, se_Rluc = `se_Rluc protein`) %>%
+  mutate(ins = symbol != "NO_INSERT", lab = ifelse(ins, c(ADGF = "Adgf-A", yem = "yem")[symbol], ""))
+save_table(construct_means, "panelC_construct_means.tsv"); check_table("panelC_construct_means.tsv")
+correlate <- function(d) d %>% group_by(cells) %>% summarise(r = cor(m_mRNA, m_Rluc), p = cor.test(m_mRNA, m_Rluc)$p.value, .groups = "drop")
+panel_c_correlations <- left_join(correlate(construct_means), correlate(filter(construct_means, ins)), by = "cells", suffix = c("_all", "_ins"))
+save_table(panel_c_correlations, "panelC_correlations.tsv"); check_table("panelC_correlations.tsv")
+panel_c_correlations        # Pearson r: all constructs, and only those with an insert
+```
+
+```{r C-plot, fig.width = 8, fig.height = 5.5}
+panel_c <- ggplot(construct_means, aes(m_mRNA, m_Rluc)) + geom_hline(yintercept = 0, colour = "grey60", linewidth = 0.25) +
+  geom_vline(xintercept = 0, colour = "grey60", linewidth = 0.25) + geom_abline(linetype = 2, colour = "grey50", linewidth = 0.3) +
+  geom_errorbar(aes(ymin = m_Rluc - se_Rluc, ymax = m_Rluc + se_Rluc, colour = codon), width = 0, linewidth = 0.3) +
+  geom_errorbar(aes(xmin = m_mRNA - se_mRNA, xmax = m_mRNA + se_mRNA, colour = codon), width = 0, linewidth = 0.3, orientation = "y") +
+  geom_point(aes(colour = codon, shape = interaction(ins, ATG_mutated)), size = 2.4) +
+  geom_text_repel(data = filter(construct_means, ins), aes(label = lab), fontface = "italic", size = 3.5, seed = 1) +
+  scale_colour_manual(values = codon_colours, name = NULL) +
+  scale_shape_manual(values = c(FALSE.NO = 1, TRUE.NO = 16, FALSE.YES = 2, TRUE.YES = 17),
+                     labels = c(FALSE.NO = "no insert", TRUE.NO = "insert, AUG intact", TRUE.YES = "insert, AUG mutated"), name = NULL) +
+  facet_wrap(~cells) + coord_cartesian(xlim = c(-2.25, 0.5), ylim = c(-3.35, 1)) +
+  labs(x = expression("reporter mRNA, log"[2] * " FC vs sense"), y = expression("Renilla, log"[2] * " FC vs sense")) + panel_theme
+panel_c
+save_panel(panel_c, "fig6_C", 8, 5.5)
+```
+
+# Panel D - western blot (image)
+
+S2 cells. Lanes, left to right: no insert - CGA (sense), UAA, UGA, UAG; *yem* - CGA (sense), UGA, UAAA (frameshift). Top: Rluc;
+bottom: GFP from the co-transfected plasmid (transfection control). The images are shown as they are in the
+paper; nothing is measured on them here.
+
+```{r D-Rluc, out.width = "70%"}
+knitr::include_graphics("static/Figure6/western_blot_Rluc.png")
+```
+
+```{r D-GFP, out.width = "70%"}
+knitr::include_graphics("static/Figure6/western_blot_GFP.png")
+```
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+write.table(summary_tbl, file.path(OUT, "CHECKS_Figure6.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published page (for visual comparison)
+
+Labels, box sizes and positions of the page were set by hand by the authors; the values are those computed above.
+
+```{r published-page, out.width = "100%"}
+knitr::include_graphics("static/Figure6/Figure6_published_layout_V06.png")
+```
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, "sessionInfo_Figure6.txt"))
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

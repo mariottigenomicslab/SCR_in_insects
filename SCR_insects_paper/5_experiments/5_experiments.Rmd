@@ -1,0 +1,254 @@
+---
+title: "Step 5 - Wet-lab experiments: reporter screen, dual-luciferase assays, proteomics (Figure 3 D-J; Suppl. Figs S22-S39)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+params:
+  results: "results"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+RES <- params$results; O <- file.path(RES, "5_experiments")
+rd <- function(...) read.delim(file.path(O, ...), check.names = FALSE, stringsAsFactors = FALSE)
+show <- function(x, n = 10) knitr::kable(head(x, n), row.names = FALSE, digits = 4)
+fig <- function(f) knitr::include_graphics(normalizePath(file.path(O, "figure3", f)), rel_path = FALSE)
+```
+
+# What this step does
+
+Steps 2-4 predict readthrough from sequencing data. This step analyses the two experiments that test the
+predictions in cells. Nothing here depends on the Ribo-seq data, except the tier numbers printed under panel I.
+
+**Reporter screen (panels D-G).** A pooled library of fluorescent reporters, each carrying a short *Drosophila*
+sequence around a stop codon (the "element"; several species and mutants per element), was expressed in cells. The
+cells were sorted by reporter signal into low, medium and high bins, and the inserts in each bin were counted by
+sequencing. An element "reads through" when its inserts are enriched in the medium (or high) bin compared with the
+low bin. The statistics are those run for the paper: for each element, a negative-binomial model
+(counts ~ species + bin) on two bins at a time, a likelihood-ratio test, and Benjamini-Hochberg correction. A hit has
+FDR < 0.1 and a positive median fold change in both sorting replicates.
+
+**Dual-luciferase assays (panels H-J).** Individual readthrough contexts were cloned between two luciferases. The
+readthrough rate is the downstream / upstream luciferase signal, normalised to a construct without a stop codon.
+
+**Input.** Static files in `1_input_data/metadata/`: raw screen read counts with the library design (T9), the
+authors' record of the selected hits (T7) and raw luciferase readings (T12). The T9 counts per million, fold changes
+and statistics are recomputed here. The published Excel file is not read. The collaborator's as-run screen output is read only to
+check the recomputation.
+
+| Panel | Shows | Numbers in `results/5_experiments/stats/` |
+|---|---|---|
+| D | where the screened elements sit (around the stop, CDS, 3'UTR), library vs hits | `panelD_composition.tsv` |
+| E, F | control constructs; the *Dark* element | `panelE_controls.tsv`, `panelF_dark.tsv` |
+| G | replicate 1 vs replicate 2 fold change; hits in blue | `panelG_replicates.tsv` |
+| H | basal readthrough of the three stop codons in five cell lines | `panelH_basal.tsv` |
+| I | readthrough of selected genes vs mutated controls; one-sided t-tests | `panelI_values.tsv`, `panelI_ttests.tsv` |
+| J | readthrough in fly S2 cells vs human HEK293 cells | `panelJ_correlation.tsv` |
+
+Panels A-C are drawings (constructs, screen design) and are not drawn here.
+
+# Code
+
+```{r code-run, eval = FALSE, code = readLines("5_experiments/run_experiments.sh")}
+```
+
+```{r code-1, eval = FALSE, code = readLines("5_experiments/1_build_screen_inputs.R")}
+```
+
+```{r code-2b, eval = FALSE, code = readLines("5_experiments/2b_assemble_screen_tables.R")}
+```
+
+```{r code-2, eval = FALSE, code = readLines("5_experiments/2_screen_statistics.R")}
+```
+
+```{r code-3, eval = FALSE, code = readLines("5_experiments/3_screen_panel_data.R")}
+```
+
+```{r code-4, eval = FALSE, code = readLines("5_experiments/4_caryy_motif.R")}
+```
+
+```{r code-5, eval = FALSE, code = readLines("5_experiments/5_luciferase_statistics.R")}
+```
+
+```{r code-6, eval = FALSE, code = readLines("5_experiments/6_figure3_panels.R")}
+```
+
+```{r code-6b, eval = FALSE, code = readLines("5_experiments/6b_figure3_published_page.R")}
+```
+
+```{r code-7, eval = FALSE, code = readLines("5_experiments/7_suppl_luciferase_data.R")}
+```
+
+```{r code-8, eval = FALSE, code = readLines("5_experiments/8_suppl_luciferase_figures.R")}
+```
+
+```{r code-9, eval = FALSE, code = readLines("5_experiments/9_suppl_screen_data.R")}
+```
+
+```{r code-10, eval = FALSE, code = readLines("5_experiments/10_suppl_screen_figures.R")}
+```
+
+```{r code-11, eval = FALSE, code = readLines("5_experiments/11_suppl_proteomics_mismatch_data.R")}
+```
+
+```{r code-12, eval = FALSE, code = readLines("5_experiments/12_suppl_proteomics_mismatch_figure.R")}
+```
+
+```{r code-13, eval = FALSE, code = readLines("5_experiments/13_suppl_s51_sequences.R")}
+```
+
+# Run
+
+```{r run}
+if (dir.exists(O)) {
+  cat("Already done (", O, " exists): not rerun.\n", sep = "")
+} else {
+  st <- system2("bash", "5_experiments/run_experiments.sh", stdout = TRUE, stderr = TRUE, env = paste0("SCR_RESULTS=", RES))
+  cat(st, sep = "\n"); if (!is.null(attr(st, "status"))) stop("step 5 failed (see ", RES, "/logs/5_*.log)")
+}
+```
+
+# Figure 3 as published
+
+The paper's Figure 3 is the authors' page (panels A-K) with one version-dependent element: the tier digit under each
+gene in panel I, taken from this run's catalogue (changed digits are redrawn; a dagger marks a gene without a tier).
+
+```{r fig3-page, out.width = "70%"}
+fig("Figure3.png")
+show(rd("figure3/Figure3_marks_used.tsv"))
+```
+
+The redrawn digits and footnote use the font R finds for Arial; on a computer without Arial a similar font is used.
+
+# Figure 3, panels D-J rebuilt from the data (check)
+
+```{r fig3, out.width = "100%"}
+fig(list.files(file.path(O, "figure3"), pattern = "^Figure3_DJ_.*\\.png$")[1])
+```
+
+Layout differences from the published figure (values unchanged): panel I has no broken y axis and no shading for
+"readthrough not confirmed"; the gene labels in G are placed automatically.
+
+# Reporter screen
+
+**Are the statistics those of the paper?** The re-run model is compared with the p-values published in T9
+(number of elements that agree within 1e-6) and with the collaborator's as-run output table.
+
+```{r screen-check}
+show(rd("stats/screen_asrun_vs_published.tsv"))
+show(rd("stats/screen_asrun_vs_DGM_table.tsv"))
+```
+
+**Hits.** 27 elements in 21 genes pass FDR < 0.1 with a positive median fold change in both replicates.
+
+```{r hits}
+h <- rd("stats/screen_hits_asrun.tsv")
+h <- h[h$comp == "mediumVSlow2" & h$p_form == "fdr_theta_fixed", ]
+c(elements = length(unique(h$structure_id)), genes = length(unique(h$gene_ID)))
+```
+
+**Panel D: where the elements sit.**
+
+```{r panel-d}
+show(rd("stats/panelD_composition.tsv"))
+```
+
+**CARYY motif after the stop codon.** Genes with at least one screen hit ("active") vs the other
+tested genes: how many carry C-A-[AG]-[CT]-[CT] at positions +4 to +8 after the stop codon (Fisher's exact test).
+
+```{r caryy}
+show(rd("stats/motif_caryy_gene_counts.tsv"))
+```
+
+# Dual-luciferase assays
+
+```{r luciferase}
+show(rd("stats/panelH_basal.tsv"), 15)
+show(rd("stats/panelJ_correlation.tsv"))
+```
+
+Panel I, one-sided t-tests (first rows; `r nrow(rd("stats/panelI_ttests.tsv"))` comparisons in total):
+
+```{r panel-i}
+show(rd("stats/panelI_ttests.tsv"))
+```
+
+**Points to know (labelled).**
+
+- *Confirmed.* Panel J: the published R = 0.9, p = 3.14e-7 is obtained when **all** CG6282 constructs and the *Dark*
+  frameshift construct are excluded; the legend mentions only "CG6282 UAG" (that exclusion gives R = 0.917, p = 3.3e-8).
+  With all constructs: R = 0.703, p = 3.8e-4 (published p = 0.00039).
+- *Uncertain.* Panel I pairs replicates in the paired t-tests by their row order in T12, which has no pairing column.
+- *Confirmed.* The screen statistics are reproduced only with the as-run model (two bins per fit, likelihood-ratio
+  test with a fixed dispersion, median fold change); the Methods text alone gives a different number of hits.
+
+# Supplementary figures of the experiments
+
+Drawn from the same published tables (T9 screen, T12 luciferase) and, for S33, from the proteomics peptide table of
+Figure 4 (step 7). Numbers behind each figure: `results/5_experiments/supplementary/`; pages:
+`results/5_experiments/supplementary_figures/`. S39 (RNA folds) is the authors' drawing (their figure file, copied
+as PDF + PNG preview, not redrawn); script 13 writes the sequences of the elements it shows.
+
+```{r suppl-figs, results = "asis"}
+SF <- file.path(O, "supplementary_figures")
+what <- c(S22 = "screen: correlations between fractions / replicates", S23 = "screen: sequence logos around the stop codon",
+          S25 = "luciferase: readthrough per construct (absolute values)", S26 = "luciferase: Fluc and Rluc per construct (1)",
+          S27 = "screen: elements of the tested genes (1)", S28 = "screen: elements of the tested genes (2)",
+          S29 = "luciferase: Fluc and Rluc per construct (2)", S30 = "luciferase: readthrough correlations between cell lines",
+          S31 = "luciferase: reporter without insert (Fluc, Rluc)", S33 = "proteomics: amino acids found at the stop codon position",
+          S37 = "luciferase: upstream luciferase (Rluc), stop / sense ratios", S39 = "screen: RNA folds of selected elements (authors' drawing)")
+for (f in names(what)) { png <- file.path(SF, paste0(f, ".png"))
+  if (file.exists(png)) cat("\n\n### ", f, " - ", what[[f]], "\n\n![](", normalizePath(png), ")\n", sep = "")
+  else cat("\n\n### ", f, " - ", what[[f]], "\n\nnot drawn in this run (see above).\n", sep = "") }
+```
+
+Key numbers:
+
+```{r suppl-tabs}
+S <- file.path(O, "supplementary")
+show(read.delim(file.path(S, "luciferase/S30_correlations.tsv")))
+show(read.delim(file.path(S, "luciferase/S37_correlations.tsv")))
+show(read.delim(file.path(S, "luciferase/S37B_wilcoxon.tsv")))
+show(read.delim(file.path(S, "screen/S22A_correlations.tsv")))
+show(read.delim(file.path(S, "screen/S22BC_correlations.tsv")))
+```
+
+**Points to know (labelled).**
+
+- *Confirmed (code).* The S26/S29 t-tests are all **unpaired**, while the legends of S25/S26/S29 say "paired when
+  both groups contain three matched observations"; only the S25 block uses paired tests.
+- *Confirmed (code).* The "not reliable" cut on upstream luciferase differs between blocks: < 300,000 (S26, S29) vs
+  < 90,000 (S25, Fig. 3I).
+- *Likely.* S37F: the legend gives R = 0.404; the data give R = 0.045 with the published p = 0.869 (typo for 0.04).
+- *Partial.* S22A "all inserts": T9 lacks 115 of the 10,052 inserts, so the correlations differ slightly.
+- *Likely.* The S27/S28 confidence icons are an author annotation; they are transcribed, not computed.
+- S22, S23, S27, S28 and S39 are reconstructed from the legends (no original plotting code); the luciferase figures
+  and S33 are ports of the authors' scripts. Labels and jittered points are drawn with fixed seeds.
+
+# Verification
+
+Every output was compared with the working project (`../verification/verification_step5_experiments_V06_r6.tsv`, made
+by `../verification/compare_step5_with_working_project.R`):
+
+- the published tables and every statistics table are byte-identical to those of the working project's scripts
+  (the 3 tables of an experimental re-fit from the Methods text alone are not part of the release);
+- run with the earlier catalogue (V05), the panels and the page are identical to the working project's V05 Figure 3;
+- run with the final catalogue, they are identical to the working project's unchanged script on V06 (the release
+  run prints the short label "V06" in the caption of panel I, the only difference);
+- the numbers behind the supplementary figures are byte-identical to the working project's, and the pages equal its
+  renders (r5 for the luciferase figures, r4 for the others); the S39 page equals the authors' drawing;
+- the published-page Figure 3 equals the working project's page for both catalogues (V05, V06), with the same tier
+  digits;
+- two complete fresh runs give identical outputs (PDF files excepted: they store their creation time).
+
+```{r verification}
+v <- read.delim("../verification/verification_step5_experiments_V06_r6.tsv", check.names = FALSE)
+table(v$status)
+```
+
+```{r session}
+sessionInfo()
+```

@@ -1,0 +1,204 @@
+---
+title: "Supplementary Figures S19 and S20 - The 32 Ribo-seq features across readthrough confidence groups"
+subtitle: "Features 1-16 (S19) and 17-32 (S20), in the order of their importance to the models (S4A)"
+date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start
+
+## What the figures show
+
+Each small panel is one of the 32 Ribo-seq features the models use (see `FigureS04.Rmd`), shown for seven groups of
+genes:
+
+| Group | Meaning | Colour |
+|---|---|---|
+| conserved SCR | genes with readthrough known from evolutionary conservation (positive training examples) | dark green |
+| Tier 1 ... Tier 4 | the other catalogue genes, by tier of the readthrough score | purple ... orange |
+| ultrastop | genes with a strong double stop (negative training examples) | dark red |
+| non-SCR | all other genes with Ribo-seq data (not called by any model) | grey |
+
+S19 shows the 16 most important features, S20 the next 16. The expectation: features that separate conserved SCR genes
+from ultrastop genes should show the tiers in between, with tier 1 closest to the conserved genes.
+
+## How to run
+
+Open `SCR_figures_RStudio.Rproj`, run `00_setup.Rmd` once, then run the chunks top to bottom (about 30 s).
+The feature order comes from `FigureS04.Rmd` if you ran it, otherwise from the paper's S3A table. Results go to
+`output/FigureS19_S20/`.
+
+## Levels of reproduction
+
+| Step | Level here |
+|---|---|
+| Feature table, catalogue, model calls (inputs) | from `Figure1.Rmd` (`output/Figure1/`) if you ran it, otherwise the paper's tables |
+| Feature order (importance ranking) | from `FigureS04.Rmd` (`output/FigureS04/`) if you ran it, otherwise the paper's S3A table |
+| Group assignment, outlier removal, medians, plots | **recomputed here** |
+| Ribo-seq features themselves | processed input (release step 2, from the BAM files) |
+
+## Source of the code
+
+`SCR_insects_paper/7_figures/supplementary/s19_s20_feature_distributions_page.R` (copy of the working project's
+`workflow/figures/suppl/s19_s20_feature_distributions_page.R`; port of the authors' `ML_final_version_very_final.R`
+l.1381-1619), run with `ULTRA_RULE=v1_nonzero` (authors' decision 2026-12-03, see below). Only file paths and chunk
+boundaries differ. The bottom key was a page edit; the production script draws it in R with the published wording.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(stringr) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS19_S20"
+OUT <- make_output_dir(FIGURE)
+read_table_from <- function(figure_name, name) {     # a table made by another notebook if you ran it, otherwise the paper's
+  table_file <- file.path("output", figure_name, name)
+  if (file.exists(table_file)) { cat("reading", table_file, "(recomputed by", paste0(figure_name, ".Rmd)"), "\n"); read.delim(table_file, stringsAsFactors = FALSE) }
+  else { cat("reading the paper's", name, paste0("(expected/", figure_name, "/)"), "\n"); read.delim(expected_file(figure_name, name), stringsAsFactors = FALSE) }
+}
+ULTRA_RULE <- "v1_nonzero"
+```
+
+# Data
+
+```{r data}
+catalogue <- read_table_from("Figure1", "scored_candidates_T3.tsv")          # catalogue (tier_group)
+predictions <- read_table_from("Figure1", "predictions.tsv")                   # model calls (to find the positive training genes)
+feature_table <- read_table_from("Figure1", "feature_table.tsv")                 # the 32 features of every gene
+importance <- read_table_from("FigureS04", "S04_importance_sorted.tsv")      # feature order (S4A)
+ultrastop_table <- read.delim(input_file("ultrastop_features.tsv"), stringsAsFactors = FALSE)
+stopifnot("score_max" %in% names(catalogue))                           # V06: tiers 12/9/6 stored in the table
+```
+
+# Groups
+
+Order of assignment (as in the original script): conserved SCR first (the positive training genes, plus any catalogue
+gene flagged `Jungreis_predicted`), then ultrastop, then the tiers of the catalogue, everything else = non-SCR.
+Ultrastop rule (authors' decision 2026-12-03): ultrastop transcripts that are themselves conserved SCR genes are not
+used, and only transcripts with footprints in both CDS and extension are kept (as in the preprint, whose ML script
+removed zero-coverage genes before any figure). Failing ultrastop transcripts are left out, not moved to non-SCR.
+
+```{r groups}
+conserved_genes <- union(predictions$gene_ID[predictions$role == "training_in_sample" & predictions$label == "YES"], catalogue$gene_ID[as.character(catalogue$Jungreis_predicted) == "TRUE"])
+ultrastop_tids <- unique(ultrastop_table$transcript_id)
+ultrastop_tids <- setdiff(ultrastop_tids, ultrastop_table$transcript_id[ultrastop_table$SCR_status == "YES"])   # exclude known conserved SCR
+importance <- importance %>% filter(!grepl("imputed", feature)) %>% arrange(order)
+feature_names <- importance$feature; stopifnot(length(feature_names) == 32, all(feature_names %in% names(feature_table)))
+gene_features <- feature_table[, c("gene_ID", "transcript_id", feature_names)]
+nonzero_coverage <- (feature_table$mean_coverage_main > 0 & feature_table$mean_coverage_second > 0) %in% TRUE   # evaluated before NA -> 0
+gene_features[feature_names][is.na(gene_features[feature_names])] <- 0                                            # missing feature values -> 0, as in the script
+gene_features <- gene_features %>% left_join(catalogue[, c("gene_ID", "tier_group")], by = "gene_ID") %>%
+  mutate(tier_group = case_when(gene_ID %in% conserved_genes ~ "conserved", transcript_id %in% ultrastop_tids ~ "ultra\nstop",
+                                is.na(tier_group) ~ "non\nSCR", TRUE ~ tier_group))
+GROUP_LEVELS <- c("conserved", "tier1", "tier2", "tier3", "tier4", "ultra\nstop", "non\nSCR")
+ultrastop_fails <- gene_features$tier_group == "ultra\nstop" & !nonzero_coverage
+cat("ultrastop rule", ULTRA_RULE, ":", sum(ultrastop_fails), "ultrastop transcripts fail the non-zero rule and are left out\n")
+gene_features <- gene_features[!ultrastop_fails, ]
+gene_features$tier_group <- factor(gene_features$tier_group, levels = GROUP_LEVELS)
+group_sizes <- gene_features %>% count(tier_group) %>% mutate(tier_group = sub("\n", " ", tier_group))
+group_sizes
+```
+
+# Outlier removal (for display) and medians
+
+Per feature and group, values outside Q1 - 1.5 x IQR .. Q3 + 1.5 x IQR are removed before plotting.
+
+```{r long}
+long_table <- gene_features %>% pivot_longer(all_of(feature_names), names_to = "metric", values_to = "value") %>%
+  group_by(metric, tier_group) %>%
+  mutate(Q1 = quantile(value, 0.25, na.rm = TRUE), Q3 = quantile(value, 0.75, na.rm = TRUE), IQR = Q3 - Q1) %>%
+  filter(value >= Q1 - 1.5 * IQR, value <= Q3 + 1.5 * IQR) %>% ungroup() %>%
+  mutate(feature_new = factor(str_replace(importance$feature_new[match(metric, importance$feature)], "^percentage", "%"),
+                              levels = str_replace(importance$feature_new, "^percentage", "%")))
+medians <- long_table %>% group_by(feature_new, tier_group) %>% summarise(n = n(), median = signif(median(value), 4), .groups = "drop") %>%
+  mutate(tier_group = sub("\n", " ", tier_group))
+medians %>% filter(feature_new == levels(long_table$feature_new)[1])     # example: the most important feature
+```
+
+# Plots
+
+```{r plot-function}
+group_colours <- c("darkgreen", "#5e3c99", "#b2abd2", "#fdb863", "#e66101", "#AB0202", "grey")
+key_labels <- c("conserved SCR", "Tier 1", "Tier 2", "Tier 3", "Tier 4", "ultrastop", "nonSCR")
+wrap_strip_label <- function(strip_names) vapply(strip_names, function(strip_name) { if (nchar(strip_name) <= 16) return(strip_name)   # two-line strip labels
+  underscore_positions <- gregexpr("_", strip_name)[[1]]; split_at <- underscore_positions[which.min(abs(underscore_positions - nchar(strip_name) / 2))]; paste0(substr(strip_name, 1, split_at), "\n", substr(strip_name, split_at + 1, nchar(strip_name))) }, "")
+make_feature_page <- function(features_shown) {
+  ggplot(long_table %>% filter(feature_new %in% features_shown), aes(x = tier_group, y = value, fill = tier_group)) +
+    geom_violin(trim = TRUE, scale = "width", alpha = 0.7, key_glyph = "rect") + geom_boxplot(width = 0.3, outlier.shape = NA, show.legend = FALSE) +
+    facet_wrap(~feature_new, scales = "free", ncol = 4, labeller = as_labeller(wrap_strip_label)) +
+    scale_y_continuous(labels = function(x) format(x, scientific = FALSE, drop0trailing = TRUE, trim = TRUE)) +
+    scale_fill_manual(values = group_colours, labels = key_labels, name = NULL) +
+    theme_classic(base_size = 12) + labs(x = "", y = "") +
+    theme(axis.text.x = element_blank(), legend.position = "bottom", strip.text = element_text(face = "bold", size = 12),
+          axis.text = element_text(size = 12, colour = "black"), legend.text = element_text(size = 12),
+          legend.box.background = element_rect(colour = "black"), legend.key.size = unit(10, "pt")) +
+    guides(fill = guide_legend(nrow = 1))
+}
+feature_levels <- levels(long_table$feature_new)
+```
+
+## Supplementary Figure S19 (features 1-16)
+
+```{r S19, fig.width = 10, fig.height = 8}
+page_s6 <- make_feature_page(feature_levels[1:16]); page_s6
+```
+
+## Supplementary Figure S20 (features 17-32)
+
+```{r S20, fig.width = 10, fig.height = 8}
+page_s7 <- make_feature_page(feature_levels[17:32]); page_s7
+```
+
+# Save and check
+
+```{r check}
+save_panel(page_s6, "S19", 10, 8); save_panel(page_s7, "S20", 10, 8)
+save_table(group_sizes, "S19_S20_group_sizes.tsv", raw = TRUE); save_table(medians, "S19_S20_medians.tsv", raw = TRUE)
+check_table("S19_S20_group_sizes.tsv"); check_table("S19_S20_medians.tsv")
+```
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+if (all(summary_tbl$result != "DIFFERENT")) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+  cat("✘ some tables differ: see above.\n")
+write.table(summary_tbl, file.path(OUT, "CHECKS_FigureS19_S20.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published pages
+
+```{r published-S19, out.width = "100%"}
+knitr::include_graphics("static/FigureS19_S20/S19_published_layout_V06.png")
+```
+
+```{r published-S20, out.width = "100%"}
+knitr::include_graphics("static/FigureS19_S20/S20_published_layout_V06.png")
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, "sessionInfo_FigureS19_S20.txt"))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

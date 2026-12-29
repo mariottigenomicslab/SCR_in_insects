@@ -1,0 +1,246 @@
+---
+title: "Supplementary Figure S49 - readthrough increases the amount of the first protein"
+subtitle: "Renilla luciferase of stop and frameshift constructs relative to the sense construct, in three cell lines"
+date: "Notebook version 2 (2026-12-23; panel B as in Fig. 6A) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start
+
+**What it shows.** Rluc (Renilla luciferase) is made *before* the stop codon, so it should not depend on readthrough.
+Yet the authors noticed that Rluc is higher in constructs with a stop (which can be read through) than in frameshift
+(FS) controls. For each construct, Rluc is divided by the Rluc of the sense version of the same gene (ratio 1 = same as
+sense). Panel B compares stop vs FS constructs in each cell line, with the test of Figure 6A (paired Wilcoxon signed-rank
+test on log2 ratios, stop vs FS within experiments, one value per construct pair); panels A, C-F compare the
+ratios between cell lines (Pearson correlation).
+
+**The paper:** "the first luciferase signal was consistently higher in SCR constructs than in frameshift controls
+(Figure 6A, Supplementary Figure S49B)"; "in mammalian cells, frameshift constructs were largely indistinguishable from
+sense controls, while SCR constructs showed similar (C2C12) or slightly elevated (HEK293) signal".
+
+**Choices kept from the original analysis:** nAChRalpha1 is left out in C2C12 for panel B (authors' script l.3346) and
+for panels C and D (legend; this exclusion was done outside the saved script and is applied by the port).
+
+**Code:** release `5_experiments/7_suppl_luciferase_data.R` (section S49) and `8_suppl_luciferase_figures.R` (section
+S49) = working project `workflow/figures/suppl_wetlab/l10_*`, `l20_*` (ports of the authors' script, l.2725-3400).
+Level: readings given (T12); ratios, tests and plot **recomputed**.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(patchwork); library(ggrepel) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS49"
+OUT <- make_output_dir(FIGURE)
+save_fig <- function(plot_object, name, width, height) {   # sizes in inches, as the production script; cairo PDF when available
+  pdf_device <- if (capabilities("cairo")) grDevices::cairo_pdf else grDevices::pdf
+  suppressMessages(suppressWarnings({
+    ggsave(file.path(OUT, paste0(name, ".pdf")), plot_object, width = width, height = height, device = pdf_device)
+    ggsave(file.path(OUT, paste0(name, ".png")), plot_object, width = width, height = height, dpi = 300, bg = "white")
+  }))
+}
+```
+
+# The luciferase table (Suppl. Table T12)
+
+One row per reading: `symbol` (gene of the insert; NO_INSERT = empty plasmid), `stop_codon` (TGA / TAG / TAA; CGA or
+CAG = sense version; TAAA = frameshift version), `ATG_mutated`, `cells`, `experiment`, `Fluc`, `Rluc` (luminescence
+counts), `SCR_rate_normalised_to_sense` (Fluc/Rluc as % of the sense version of the same construct and experiment).
+The reading code is the same as in the S38/S39/S42 notebook (`1_build_screen_inputs.R` T12 part +
+`7_suppl_luciferase_data.R` lines 1-50), repeated so that this notebook runs on its own.
+
+```{r t12}
+# turn a column into numbers if no entry is lost by doing so; the columns named in text_columns stay text
+convert_numeric_columns <- function(readings, text_columns) { for (column_name in setdiff(names(readings), text_columns)) {
+    numeric_values <- suppressWarnings(as.numeric(readings[[column_name]]))
+    if (all(is.na(numeric_values) == is.na(readings[[column_name]]))) readings[[column_name]] <- numeric_values }; readings }
+t12_raw <- read.delim(input_file("luciferase_T12.tsv"), quote = "", colClasses = "character")
+save_table(convert_numeric_columns(t12_raw, c("symbol", "stop_codon", "ATG_mutated", "cells")), "T12_luciferase.tsv", raw = TRUE)   # as step 5.1
+# luciferase_table: the T12 readings with tidied names and the version ("condition") of each construct
+luciferase_table <- read.delim(file.path(OUT, "T12_luciferase.tsv"), stringsAsFactors = FALSE) %>%
+  mutate(row = row_number(),
+         symbol = toupper(symbol), symbol = ifelse(grepl("^NACHR", symbol), "NACHRALPHA1", symbol),
+         stop_codon = toupper(stop_codon), ATG_mutated = toupper(ATG_mutated), cells = toupper(cells),
+         new_RT_rate = SCR_rate_normalised_to_sense, RT_rate = Fluc / Rluc * 1000,
+         condition = case_when(stop_codon %in% c("CAG", "CGA") ~ "sense",
+                               stop_codon %in% c("TGA", "TAA", "TAG") & ATG_mutated == "NO"  ~ "stop",
+                               stop_codon %in% c("TGA", "TAA", "TAG") & ATG_mutated == "YES" ~ "stop_ATGmut",
+                               stop_codon == "TAAA" & ATG_mutated == "NO"  ~ "TAAA",
+                               stop_codon == "TAAA" & ATG_mutated == "YES" ~ "TAAA_ATGmut"),
+         construct = paste(symbol, condition, sep = "_"))
+experiments_by_cell_line <- list(S2 = c(8, 9), HEK293 = c(4, 5, 6), C2C12 = 2)           # experiments used per cell line
+in_cell_experiments <- function(readings, cell_line) readings$cells == cell_line & readings$experiment %in% experiments_by_cell_line[[cell_line]]
+cat(nrow(luciferase_table), "readings\n")
+```
+
+# Ratios and tests
+
+```{r ratios}
+readings <- luciferase_table[in_cell_experiments(luciferase_table, "S2") | in_cell_experiments(luciferase_table, "HEK293") | in_cell_experiments(luciferase_table, "C2C12"), ] %>%
+  filter(stop_codon %in% c("CGA", "TAAA", "TGA", "TAG", "TAA", "CAG"))
+sense_rluc <- readings %>% filter(condition == "sense") %>% group_by(cells, symbol) %>% summarise(mean_rluc_sense = mean(Rluc), .groups = "drop")
+ratio_table <- readings %>% filter(stop_codon %in% c("TGA", "TAG", "TAA", "TAAA")) %>% left_join(sense_rluc, by = c("cells", "symbol")) %>%
+  group_by(cells, symbol, condition, construct, stop_codon, ATG_mutated) %>%
+  summarise(ratio = mean(Rluc) / dplyr::first(mean_rluc_sense), mean_rt = mean(new_RT_rate), n = n(), .groups = "drop") %>%
+  filter(is.finite(ratio)) %>% mutate(cat = factor(ifelse(stop_codon == "TAAA", "FS", "stop"), c("stop", "FS")))
+save_table(ratio_table, "S49_ratios_long.tsv", raw = TRUE)
+ratios_wide <- ratio_table %>% select(cells, symbol, condition, construct, stop_codon, ATG_mutated, ratio) %>%
+  pivot_wider(names_from = cells, values_from = ratio)
+save_table(ratios_wide, "S49_ratios_wide.tsv", raw = TRUE)
+check_table("S49_ratios_long.tsv"); check_table("S49_ratios_wide.tsv")
+```
+
+```{r correlations}
+correlation_row <- function(x, y, set, pair) { test_result <- cor.test(x, y)
+  tibble(pair = pair, set = set, n = length(x), r = unname(test_result$estimate), p = test_result$p.value) }
+both_finite <- function(x, y) is.finite(x) & is.finite(y)
+is_nachralpha1 <- ratios_wide$symbol == "NACHRALPHA1"
+panel_cells <- list(A = c("S2", "HEK293", FALSE), C = c("S2", "C2C12", TRUE), D = c("HEK293", "C2C12", TRUE),
+             E = c("S2", "C2C12", FALSE), F = c("HEK293", "C2C12", FALSE))       # panel: x cells, y cells, drop nAChRalpha1
+correlations <- bind_rows(lapply(names(panel_cells), function(panel) { panel_spec <- panel_cells[[panel]]; x <- ratios_wide[[panel_spec[1]]]; y <- ratios_wide[[panel_spec[2]]]
+  keep_rows <- both_finite(x, y) & !(as.logical(panel_spec[3]) & is_nachralpha1)
+  correlation_row(x[keep_rows], y[keep_rows], ifelse(as.logical(panel_spec[3]), "excl. nAChRalpha1", "all"),
+          paste0("panel ", panel, ": ", panel_spec[1], " vs ", panel_spec[2]))
+}))
+save_table(correlations, "S49_correlations.tsv", raw = TRUE); check_table("S49_correlations.tsv")
+correlations
+```
+
+```{r panelB-test}
+# panel B, tested as Fig. 6A: wells / mean sense Rluc; per experiment, wells of a variant are averaged on log2 and stop is
+# compared with FS; experiments lacking either are dropped; contrasts are averaged per construct pair (gene x AUG mutated);
+# paired Wilcoxon signed-rank test on one value per pair. HEK293 / S2 wells are those of Fig. 6A (given as a table);
+# C2C12 (one experiment, not in Fig. 6A) leaves out nAChRalpha1.
+wells_fig6A <- read.delim(input_file("fig6A_wells.tsv")) %>%
+  transmute(cells, symbol = g, ATG_mutated = sub(".* ", "", condition_pair), stop_codon, cat, experiment, ratio)
+wells_C2C12 <- readings %>%
+  filter(cells == "C2C12", !symbol %in% c("NO_INSERT", "NACHRALPHA1"), stop_codon %in% c("TGA", "TAG", "TAA", "TAAA")) %>%
+  inner_join(sense_rluc, by = c("cells", "symbol")) %>%
+  transmute(cells, symbol, ATG_mutated, stop_codon, cat = ifelse(stop_codon == "TAAA", "FS", "stop"), experiment, ratio = Rluc / mean_rluc_sense)
+wells <- bind_rows(wells_fig6A, wells_C2C12)
+save_table(wells, "S49B_wells.tsv", raw = TRUE)
+experiment_means <- wells %>% group_by(cells, symbol, ATG_mutated, experiment, cat) %>% summarise(v = mean(log2(ratio)), .groups = "drop")
+stop_fs_pairs <- experiment_means %>% filter(symbol != "NO_INSERT") %>%
+  group_by(cells, symbol, ATG_mutated, experiment) %>% filter(n() == 2) %>%
+  group_by(cells, symbol, ATG_mutated, cat) %>% summarise(v = mean(v), .groups = "drop") %>%
+  pivot_wider(names_from = cat, values_from = v) %>% transmute(cells, symbol, ATG_mutated, stop = 2^stop, FS = 2^FS)
+save_table(stop_fs_pairs, "S49B_pairs.tsv", raw = TRUE)
+no_insert <- wells %>% filter(symbol == "NO_INSERT") %>% group_by(cells, stop_codon) %>% summarise(ratio = 2^mean(log2(ratio)), .groups = "drop")
+save_table(no_insert, "S49B_noinsert.tsv", raw = TRUE)
+wilcoxon_table <- stop_fs_pairs %>% group_by(cells) %>%
+  summarise(n_pairs = n(), n_stop_higher = sum(stop > FS), median_stop_over_FS = 2^median(log2(stop / FS)),
+            p = wilcox.test(log2(stop) - log2(FS), exact = TRUE)$p.value, .groups = "drop")
+save_table(wilcoxon_table, "S49B_wilcoxon.tsv", raw = TRUE)
+check_table("S49B_wells.tsv"); check_table("S49B_pairs.tsv"); check_table("S49B_noinsert.tsv"); check_table("S49B_wilcoxon.tsv")
+wilcoxon_table
+```
+
+# Plot (`8_suppl_luciferase_figures.R`)
+
+```{r plot, fig.width = 8, fig.height = 9}
+stop_colors <- c(TGA = "#1f77b4", TAA = "#58388F", TAG = "#ff7f0e", TAAA = "#BF2B0D", FS = "#BF2B0D",
+                 ATG_mut = "black", sense = "#2ca02c")
+gene_labels   <- c("ADGF-A" = "Adgf-A", BI = "Bi", YEM = "Yem", DARK = "Dark", CG6282 = "CG6282", NACHRALPHA1 = "nAChRa1",
+                UNC80 = "Unc80", LCP65AG2 = "Lcp65Ag2", REB = "Reb", CG31140 = "CG31140")
+read_output <- function(file_name) read.delim(file.path(OUT, file_name), stringsAsFactors = FALSE)
+ratios_wide <- read_output("S49_ratios_wide.tsv") %>% mutate(col = ifelse(stop_codon == "TAAA", "FS", stop_codon), lab = c(gene_labels[c("ADGF-A", "DARK", "NACHRALPHA1")], BI = "bi", YEM = "yem")[symbol],
+                                         lab = ifelse(symbol == "NO_INSERT", "no insert", lab))
+correlations <- read_output("S49_correlations.tsv")
+theme_s37 <- theme_classic(base_size = 10) + theme(axis.text = element_text(size = 9, colour = "black"),
+  axis.title = element_text(size = 10), plot.tag = element_text(size = 13, face = "bold"))
+# scatter plot of the Rluc ratios: one cell line against another (panels A, C-F)
+ratio_scatter <- function(x_cells, y_cells, drop_nachralpha1, panel) {
+  plot_data <- ratios_wide %>% filter(is.finite(.data[[x_cells]]), is.finite(.data[[y_cells]]), !(drop_nachralpha1 & symbol == "NACHRALPHA1")) %>%
+    mutate(x = .data[[x_cells]], y = .data[[y_cells]])
+  ggplot(plot_data, aes(x, y, colour = col, shape = ATG_mutated)) + geom_point(size = 2.6, alpha = 0.85) +
+    geom_text_repel(aes(label = lab), size = 3, show.legend = FALSE, max.overlaps = Inf, seed = 20261204, box.padding = 0.3, force = 3,
+                    max.time = 3, max.iter = 1e5, min.segment.length = 0.25, segment.size = 0.3) +
+    geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+    geom_smooth(aes(x, y), method = "lm", formula = y ~ x, se = FALSE, inherit.aes = FALSE, colour = "black", linewidth = 0.6) +
+    scale_colour_manual(values = stop_colors, limits = c("TAA", "FS", "TAG", "TGA"), labels = c("UAA", "FS", "UAG", "UGA"), name = NULL) +
+    scale_shape_manual(values = c(NO = 16, YES = 17), name = "ATG mut") + expand_limits(x = 0, y = 0) +
+    labs(x = sprintf("Rluc Stop / Sense ratio (%s)", x_cells), y = sprintf("Rluc Stop / Sense ratio (%s)", y_cells), tag = panel) +
+    theme_s37 +
+    (if (panel == "A") list(        # both keys inside panel A only, as on the published page
+       guides(shape = guide_legend(order = 1, position = "inside", theme = theme(legend.justification.inside = c(0, 1),
+                                   legend.position.inside = c(0.02, 0.91))),
+              colour = guide_legend(order = 2, position = "inside", theme = theme(legend.justification.inside = c(1, 0),
+                                    legend.position.inside = c(0.99, 0.02)))),
+       theme(legend.box.background = element_blank(), legend.background = element_rect(colour = "black", linewidth = 0.4),
+             legend.key.size = unit(3.8, "mm"), legend.margin = margin(2, 3, 2, 2), legend.title = element_text(size = 10),
+             legend.text = element_text(size = 9)))
+     else theme(legend.position = "none"))
+}
+# panel B: one point per construct pair (geometric means); no-insert controls are unpaired points
+panel_b_points <- read_output("S49B_pairs.tsv") %>% pivot_longer(c(stop, FS), names_to = "cat", values_to = "ratio") %>%
+  left_join(read_output("S49B_wells.tsv") %>% distinct(cells, symbol, ATG_mutated, cat, stop_codon), by = c("cells", "symbol", "ATG_mutated", "cat")) %>%
+  mutate(cat = factor(cat, c("stop", "FS")), col = ifelse(cat == "FS", "FS", stop_codon))
+no_insert_points <- read_output("S49B_noinsert.tsv") %>% mutate(cat = factor("stop", c("stop", "FS")))
+wilcoxon_labels <- read_output("S49B_wilcoxon.tsv") %>%
+  left_join(panel_b_points %>% group_by(cells) %>% summarise(y = max(ratio), .groups = "drop"), by = "cells") %>%
+  mutate(lab = sprintf("n = %d\np = %s", n_pairs, ifelse(p < 0.1, sprintf("%.3f", p), sprintf("%.2f", p))),
+         y = ifelse(cells == "S2", 1.3, y))   # S2: label position only, above the line label
+panel_b <- ggplot(panel_b_points, aes(cat, ratio)) + geom_hline(yintercept = 1, linetype = "dashed", linewidth = 0.35) +
+  geom_boxplot(outlier.shape = NA, width = 0.7, linewidth = 0.4) +
+  geom_line(aes(group = interaction(symbol, ATG_mutated)), alpha = 0.5) +
+  geom_point(aes(shape = ATG_mutated, colour = col), size = 2.3) +
+  geom_point(data = no_insert_points, aes(colour = stop_codon), size = 2.3) +
+  geom_text(data = wilcoxon_labels, aes(x = 1.5, y = y + 0.08, label = lab), size = 9.5 / .pt, vjust = 0, lineheight = 0.95) +
+  geom_label(data = data.frame(cells = "S2"), aes(x = 1.5, y = 1.13, label = "stop / sense = 1"), size = 8 / .pt, label.size = 0.2,
+             inherit.aes = FALSE) +
+  facet_wrap(~ cells) + scale_colour_manual(values = stop_colors, limits = c("TAA", "FS", "TAG", "TGA"), guide = "none") +
+  scale_shape_manual(values = c(NO = 16, YES = 17), guide = "none") +
+  scale_y_continuous(breaks = seq(0, 2.5, 0.5), limits = c(0, NA), expand = expansion(mult = c(0.02, 0.2))) +
+  labs(x = NULL, y = "Rluc Stop / Sense ratio", tag = "B") + theme_s37 +
+  theme(strip.text = element_text(size = 10), axis.text.x = element_text(size = 10), panel.spacing = unit(2, "mm"))
+figure_plot <- (ratio_scatter("S2", "HEK293", FALSE, "A") | panel_b) + plot_layout(widths = c(0.85, 1))
+figure_plot <- figure_plot / (ratio_scatter("S2", "C2C12", TRUE, "C") | ratio_scatter("HEK293", "C2C12", TRUE, "D")) /
+       (ratio_scatter("S2", "C2C12", FALSE, "E") | ratio_scatter("HEK293", "C2C12", FALSE, "F"))
+figure_plot; save_fig(figure_plot, "S49", 8, 9)
+```
+
+Note: the panels follow the production script (A-F). Layout only.
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+n_bad <- sum(summary_tbl$result == "DIFFERENT")
+if (n_bad == 0) cat("\u2714 All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+  cat("\u2718", n_bad, "table(s) differ: see the details above.\n")
+write.table(summary_tbl, file.path(OUT, paste0("CHECKS_", FIGURE, ".tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published page (for visual comparison)
+
+```{r published, out.width = "100%"}
+knitr::include_graphics(file.path("static", FIGURE, "S49_published_V06.png"))
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, paste0("sessionInfo_", FIGURE, ".txt")))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

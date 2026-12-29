@@ -1,0 +1,185 @@
+---
+title: "Supplementary Figure S13 - Expression change in samples with readthrough, per Figure 5 cluster"
+subtitle: "Ribo-seq vs RNA-seq log2 fold change (SCR+ vs SCR- samples), samples per gene, UTR lengths, basal expression"
+date: "Notebook version 3 (2026-12-10) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    code_folding: show
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# What this figure shows
+
+The full version of the right panel of Figure 5. For each gene, samples where SCR is detected (SCR+) are compared with
+expressed samples without SCR (SCR-): log2 fold change of the mean log2 FPKM, for Ribo-seq (blue) and RNA-seq (red).
+If ribosome density rises more than mRNA level, translation increases in SCR+ samples.
+
+- Top: the log2FC distributions for all genes ("ALL") and for each gene cluster; % labels = median change
+  ((2^median - 1) x 100; Ribo-seq above, RNA-seq below); stars = paired one-sided Wilcoxon test (Ribo > RNA-seq),
+  Benjamini-Hochberg adjusted; grey background = clusters with < 12 genes (not interpreted).
+- Below: number of SCR+ and SCR- samples per gene (dotted line = the minimum of 3), then median 3'UTR / 5'UTR length
+  and median expression in SCR- samples per cluster.
+
+Rules: only samples with at least 3 expected extension reads are compared, in both groups (otherwise SCR+ samples are
+simply those with more sequencing evidence); genes need >= 3 SCR+ and >= 3 SCR- samples; within each cluster and metric,
+the 5 % lowest and highest log2FC are removed **before** the test (so the pairs tested are the genes surviving both trims).
+Clusters are the eight of the two-block Figure 5.
+
+**Run `Figure5.Rmd` first** (its Part 6 writes the table used here).
+
+**Code:** the production script `workflow/figures/suppl/s13_expression_change_page.R` with minimum samples = 3.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(cowplot) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS13"
+OUT <- make_output_dir(FIGURE)
+te_file <- file.path("output", "Figure5", "TE_with_SCR_two_block.tsv")
+if (!file.exists(te_file)) stop("Run Figure5.Rmd first: it writes ", te_file)
+TE_with_SCR <- read.delim(te_file)
+cluster_ids <- sort(unique(TE_with_SCR$all_clusters_table))
+min_samples <- 3
+top_cols <- c(Ribo = "#4C78A8", RNAseq = "#B65A5A")
+cluster_ids
+```
+
+# Per-gene log2 fold change, SCR+ vs SCR-
+
+```{r per-gene}
+pairwise_gene_effect <- TE_with_SCR %>% filter(SCR_group %in% c("SCR", "nSCR")) %>%
+  mutate(ribo_log = log2(ribo_expr + 0.1), rna_log = log2(rna_expr + 0.1))
+gene_effect_mean <- pairwise_gene_effect %>%
+  group_by(gene_ID, transcript_id, orf, tier_group, all_clusters_table, SCR_group, length_three_utr, length_five_utr) %>%
+  summarise(ribo = mean(ribo_log, na.rm = TRUE), rna = mean(rna_log, na.rm = TRUE), n = n(), .groups = "drop") %>%
+  pivot_wider(names_from = SCR_group, values_from = c(ribo, rna, n)) %>%
+  mutate(ribo_logFC = ribo_SCR - ribo_nSCR, rna_logFC = rna_SCR - rna_nSCR, n_scr_samples = n_SCR, n_nscr_samples = n_nSCR)
+analysis_base <- gene_effect_mean %>%
+  filter(orf == "main_orf", n_scr_samples >= min_samples, n_nscr_samples >= min_samples, !is.na(ribo_logFC), !is.na(rna_logFC)) %>%
+  mutate(all_clusters_table = factor(all_clusters_table, levels = cluster_ids))
+cat(nrow(analysis_base), "genes with >= 3 SCR+ and >= 3 SCR- samples\n")
+```
+
+# Trimming, statistics and labels
+
+```{r stats}
+plot_df <- analysis_base %>% pivot_longer(cols = c(ribo_logFC, rna_logFC), names_to = "metric", values_to = "logFC") %>%
+  mutate(metric = recode(metric, ribo_logFC = "Ribo", rna_logFC = "RNAseq")) %>%
+  group_by(metric, all_clusters_table) %>%
+  filter(between(logFC, quantile(logFC, 0.05, na.rm = TRUE), quantile(logFC, 0.95, na.rm = TRUE))) %>% ungroup()
+plot_df_with_all <- bind_rows(plot_df %>% mutate(all_clusters_table = as.character(all_clusters_table)),
+                              plot_df %>% mutate(all_clusters_table = "ALL")) %>%
+  mutate(all_clusters_table = factor(all_clusters_table, levels = c("ALL", as.character(cluster_ids))))
+analysis_with_all <- bind_rows(analysis_base %>% mutate(all_clusters_table = as.character(all_clusters_table)),
+                               analysis_base %>% mutate(all_clusters_table = "ALL")) %>%
+  mutate(all_clusters_table = factor(all_clusters_table, levels = c("ALL", as.character(cluster_ids))))
+n_genes_df <- analysis_with_all %>% group_by(all_clusters_table) %>% summarise(n_genes = n_distinct(gene_ID), .groups = "drop") %>%
+  mutate(x = as.numeric(all_clusters_table), label = paste0("n=", n_genes), y = 4.25)
+low_n_bg <- n_genes_df %>% filter(all_clusters_table != "ALL", n_genes < 12) %>% transmute(xmin = x - 0.5, xmax = x + 0.5, ymin = -Inf, ymax = Inf)
+stats_df <- plot_df_with_all %>% select(gene_ID, transcript_id, all_clusters_table, metric, logFC) %>%
+  pivot_wider(names_from = metric, values_from = logFC) %>% filter(!is.na(Ribo), !is.na(RNAseq)) %>%
+  group_by(all_clusters_table) %>%
+  summarise(p = suppressWarnings(wilcox.test(Ribo, RNAseq, paired = TRUE, alternative = "greater")$p.value), .groups = "drop") %>%
+  mutate(p_adj = p.adjust(p, "BH"), signif = case_when(p_adj < .001 ~ "***", p_adj < .01 ~ "**", p_adj < .05 ~ "*", TRUE ~ "ns"),
+         x = as.numeric(all_clusters_table), y = 3.75)
+labels_df <- plot_df_with_all %>% group_by(all_clusters_table, metric) %>% summarise(median_logFC = median(logFC, na.rm = TRUE), .groups = "drop") %>%
+  mutate(pct = (2^median_logFC - 1) * 100, label = sprintf("%+.0f%%", pct), cluster_pos = as.numeric(all_clusters_table),
+         x = cluster_pos, y = if_else(metric == "Ribo", 3.05, 2.7))
+save_table(n_genes_df %>% select(all_clusters_table, n_genes), "S13_cluster_sizes.tsv", raw = TRUE)
+save_table(stats_df, "S13_stats.tsv", raw = TRUE)
+save_table(labels_df %>% select(all_clusters_table, metric, median_logFC, pct), "S13_percent_change.tsv", raw = TRUE)
+check_table("S13_cluster_sizes.tsv"); check_table("S13_stats.tsv"); check_table("S13_percent_change.tsv")
+stats_df %>% select(all_clusters_table, p, p_adj, signif) %>% left_join(n_genes_df %>% select(all_clusters_table, n_genes), by = "all_clusters_table")
+```
+
+# The figure
+
+```{r plot-top}
+final_plot <- ggplot(plot_df_with_all, aes(x = all_clusters_table, y = logFC, fill = metric)) +
+  geom_rect(data = low_n_bg, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax), inherit.aes = FALSE, fill = "grey80", alpha = 0.55) +
+  geom_hline(yintercept = 0, linetype = 2, color = "grey50") + geom_vline(xintercept = 1.5, color = "black", linewidth = 0.45) +
+  geom_jitter(position = position_jitterdodge(jitter.width = 0.08, dodge.width = 0.8, seed = 1), alpha = 0.28, size = 0.6, color = "black", show.legend = FALSE) +
+  geom_violin(position = position_dodge(.8), alpha = .35, linewidth = 0.5, trim = FALSE) +
+  geom_boxplot(aes(color = metric), width = .2, linewidth = 0.5, position = position_dodge(.8), outlier.shape = NA, alpha = 0.8) +
+  geom_text(data = labels_df, aes(x = x, y = y, label = label, colour = metric), inherit.aes = FALSE, fontface = "bold", size = 5.1, show.legend = FALSE) +
+  scale_colour_manual(values = top_cols, guide = "none") +
+  geom_text(data = stats_df, aes(x = x, y = y, label = signif), inherit.aes = FALSE, size = 8, fontface = "bold", color = "black") +
+  geom_text(data = n_genes_df, aes(x = x, y = y, label = label), inherit.aes = FALSE, size = 5.1, fontface = "bold", color = "black") +
+  coord_cartesian(ylim = c(NA, 4.45), clip = "off") + scale_fill_manual(values = top_cols) + scale_color_manual(values = top_cols) +
+  labs(x = NULL, y = "log2FC (SCR+ vs SCR-)") + theme_classic(base_size = 20)
+```
+
+```{r plot-tiles}
+annotation_df <- analysis_with_all %>% group_by(all_clusters_table) %>%
+  summarise(median_ribo_nSCR = median(ribo_nSCR, na.rm = TRUE), median_rna_nSCR = median(rna_nSCR, na.rm = TRUE),
+            median_three_prime_UTR = median(length_three_utr, na.rm = TRUE), median_five_prime_UTR = median(length_five_utr, na.rm = TRUE),
+            n_genes = n_distinct(gene_ID), .groups = "drop")
+annotation_df
+expr_tile_df <- annotation_df %>% select(all_clusters_table, median_ribo_nSCR, median_rna_nSCR) %>%
+  pivot_longer(cols = c(median_ribo_nSCR, median_rna_nSCR), names_to = "metric", values_to = "value") %>%
+  mutate(metric = recode(metric, median_ribo_nSCR = "Ribo in SCR-", median_rna_nSCR = "RNAseq in SCR-"), y = metric)
+utr_tile_df <- annotation_df %>% transmute(all_clusters_table, y = "3'UTR length", value = median_three_prime_UTR)
+utr_tile_df_five <- annotation_df %>% transmute(all_clusters_table, y = "5'UTR length", value = median_five_prime_UTR)
+expr_plot <- ggplot(expr_tile_df, aes(x = all_clusters_table, y = y, fill = value)) +
+  geom_tile(color = "black", linewidth = 0.3, height = 0.9, alpha = 0.5) + geom_text(aes(label = round(value, 1)), size = 5.1) +
+  scale_fill_gradient(low = "white", high = "black", na.value = "grey90", name = "Median SCR-\nexpression") +
+  scale_y_discrete(limits = c("RNAseq in SCR-", "Ribo in SCR-")) + labs(x = NULL, y = NULL) + theme_classic(base_size = 14.5) +
+  theme(axis.line = element_blank(), axis.ticks = element_blank(), axis.text.x = element_blank(), legend.position = "none")
+utr_plot <- ggplot(bind_rows(utr_tile_df, utr_tile_df_five), aes(x = all_clusters_table, y = y, fill = value)) +
+  geom_tile(color = "black", linewidth = 0.3, height = 0.9, alpha = 0.5) + geom_text(aes(label = round(value, 0)), size = 5.1) +
+  scale_fill_gradient(low = "white", high = "black", na.value = "grey90", name = "Median UTR\nlength") +
+  scale_y_discrete(limits = c("5'UTR length", "3'UTR length")) + labs(x = NULL, y = NULL) + theme_classic(base_size = 14.5) +
+  theme(axis.line = element_blank(), axis.ticks = element_blank(), legend.position = "none")
+sample_count_base <- gene_effect_mean %>% filter(orf == "main_orf", !is.na(ribo_logFC), !is.na(rna_logFC)) %>%
+  mutate(all_clusters_table = factor(all_clusters_table, levels = cluster_ids))
+sample_count_df <- bind_rows(sample_count_base, sample_count_base %>% mutate(all_clusters_table = "ALL")) %>%
+  mutate(all_clusters_table = factor(all_clusters_table, levels = c("ALL", as.character(cluster_ids)))) %>%
+  select(gene_ID, transcript_id, all_clusters_table, n_scr_samples, n_nscr_samples) %>%
+  pivot_longer(cols = c(n_scr_samples, n_nscr_samples), names_to = "sample_group", values_to = "n_samples") %>%
+  mutate(sample_group = recode(sample_group, n_scr_samples = "SCR+", n_nscr_samples = "SCR-"))
+sample_count_plot <- ggplot(sample_count_df, aes(x = all_clusters_table, y = n_samples, fill = sample_group)) +
+  geom_rect(data = low_n_bg, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax), inherit.aes = FALSE, fill = "grey80", alpha = 0.55) +
+  geom_hline(yintercept = 0, linetype = "solid", color = "black", linewidth = 0.45) +
+  geom_hline(yintercept = min_samples, linetype = "dotted", color = "black", linewidth = 0.55) +
+  geom_vline(xintercept = 1.5, color = "black", linewidth = 0.45) +
+  geom_violin(position = position_dodge(.8), alpha = .25, linewidth = 0.35, trim = FALSE, scale = "width") +
+  geom_boxplot(aes(color = sample_group), width = .18, linewidth = 0.35, position = position_dodge(.8), outlier.shape = NA, alpha = 0.65) +
+  scale_fill_manual(values = c("SCR+" = "#111111", "SCR-" = "#85C0FA")) + scale_color_manual(values = c("SCR+" = "#111111", "SCR-" = "#85C0FA")) +
+  labs(x = NULL, y = "samples/gene") + theme_classic(base_size = 14.5) + theme(legend.position = "right")
+```
+
+```{r plot, fig.width = 12, fig.height = 7}
+final_combined <- plot_grid(final_plot, sample_count_plot, utr_plot, expr_plot, ncol = 1, align = "v", axis = "lr", rel_heights = c(3, 1.15, 0.8, 0.65))
+final_combined
+save_panel(final_combined, "S13", 12, 7)
+```
+
+# Summary of the checks and the published figure
+
+```{r summary}
+check_summary()
+```
+
+```{r published, out.width = "100%"}
+knitr::include_graphics("static/FigureS13/FigureS13_published_layout_V06.png")
+```
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, "sessionInfo_FigureS13.txt"))
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

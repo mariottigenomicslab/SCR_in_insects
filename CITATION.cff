@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: "If you use this code or these tables, please cite the paper below."
+title: "SCR in insects: code and processed tables"
+type: software
+license: MIT   # the code; data of the authors: CC BY 4.0 (see DATA_AVAILABILITY.md); third-party data: THIRD_PARTY.md
+# To add when they exist: version, date-released, journal reference.
+repository-code: "https://github.com/mariottigenomicslab/SCR_in_insects"
+authors: &authors
+  - family-names: "Makarova"
+    given-names: "Nadezhda"
+  - family-names: "Martín de la Fuente"
+    given-names: "Daniel"
+  - family-names: "Stašuk"
+    given-names: "Mihajlo"
+  - family-names: "Ortiga Martínez"
+    given-names: "Ivet"
+  - family-names: "Poehls"
+    given-names: "Jonas"
+  - family-names: "Jungreis"
+    given-names: "Irwin"
+  - family-names: "Kellis"
+    given-names: "Manolis"
+  - family-names: "Battistini"
+    given-names: "Federica"
+  - family-names: "Garrido Martín"
+    given-names: "Diego"
+  - family-names: "Toulis"
+    given-names: "Vasileios"
+  - family-names: "Marfany"
+    given-names: "Gemma"
+  - family-names: "Lescure"
+    given-names: "Alain"
+  - family-names: "Toth-Petroczy"
+    given-names: "Agnes"
+  - family-names: "Mariotti"
+    given-names: "Marco"
+preferred-citation:
+  type: article
+  title: "Regulatory landscape of widespread stop codon readthrough in Drosophila"
+  authors: *authors
+  year: 2026
+  doi: "10.64898/2026.06.10.731275"
+  notes: "bioRxiv preprint"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25559985
+    description: "Input data (Zenodo)"

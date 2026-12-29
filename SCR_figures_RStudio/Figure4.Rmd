@@ -1,0 +1,364 @@
+---
+title: "Figure 4 - Proteomics evidence for readthrough"
+subtitle: "Peptides from readthrough extensions and the amino acids incorporated at the stop codon, panels A-E"
+date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start (read this once)
+
+## What this notebook is
+
+Ribosome profiling (Figure 1) shows ribosomes *inside* readthrough extensions. Figure 4 asks whether the extended
+proteins are really **made**: public mass-spectrometry (MS) data sets of *Drosophila* were searched against a protein
+database that also contains the readthrough extensions. Two kinds of peptides are informative:
+
+- **extension peptides**: a peptide that lies in the extension (after the canonical stop) can only come from a
+  readthrough protein;
+- **stop-spanning peptides**: a peptide that covers the stop codon position itself tells which **amino acid** the
+  ribosome put in place of the stop (for example tryptophan at UGA). In the search, every possible amino acid was
+  allowed at the stop position; the column `Replaced_AA` holds the one that was found.
+
+| Panel | What it shows | Kind of plot |
+|---|---|---|
+| A | Genes with extension peptides, split by Ribo-seq support (in the catalogue or not) and by whether a peptide spans the stop; right: spectra per gene | bars + violins |
+| B | % of genes with peptides in the canonical CDS and in the extension, per tier, conserved vs not | stacked bars |
+| C | Amino acids found at each stop codon: spectra (top) and genes (bottom), coloured by tier; minimal codon distance | bars |
+| D | The genes supported by all three lines of evidence (conservation, Ribo-seq, proteomics): spectra per gene | bars |
+| E | The 8 genes with most stop-spanning spectra per stop codon and their amino acids | stacked bars |
+| F | SCR proteins per sample type (tissue) | **not computed here** (see "Static parts") |
+
+## How to run it
+
+Open `SCR_figures_RStudio.Rproj`, run `00_setup.Rmd` once, then run this notebook's chunks from top to bottom (or
+**Knit**). It takes about 2 minutes, most of it reading the 3.5 million peptide rows, and needs about 3 GB of memory.
+Results go to `output/Figure4/`.
+
+## Levels of reproduction
+
+| Step | Level here | What would be needed to go further |
+|---|---|---|
+| MS search (raw spectra -> peptides, FDR 1 %) | not redone | the public raw files, the search database and the search software (FragPipe/MSFragger), weeks of compute |
+| Peptide table -> `final_data` (peptide location, stop codon, extension length >= 4 codons, conservation flag) | not redone: given as a processed input (see below) | the 1.5 GB precursor table (authors' server) and `fig4_panels.R` without cache |
+| Tiers attached to the peptides | **recomputed** (from the catalogue, as the production script does) | - |
+| Every count, percentage, gene list and plotted table of panels A-E | **recomputed** | - |
+| Panel F (per-sample proteomics) | static (published page) | the per-sample MS metadata and `stat_on_metadata_proteomics.R` (authors) |
+
+## The peptide input, and how it was reduced (please read)
+
+The production script (`release SCR_insects_paper/7_figures/main/fig4_panels.R`) reads a 60 MB cache,
+`fig4_final_data.rds`: the authors' `final_data` table (3,474,572 peptide rows x 25 columns), built from the 1.5 GB
+precursor table that is not part of this package. To keep the package small, two **pure subsets** of that cache are
+shipped (no value changed, row order kept; `workflow/portable/make_fig4_peptide_tables.R` in the authors' project wrote
+them and verified with `identical()` that reading them back gives exactly the corresponding part of the cache):
+
+| File | Rows | Columns | Used for |
+|---|---|---|---|
+| `fig4_peptides_all_rows.tsv` | all 3,474,572 | the 9 columns used by panels A-E | everything gene-level |
+| `fig4_peptides_stop_codon_rows.tsv` | the 397 rows with an amino acid at the stop | the 9 + `Peptide`, `Dataset`, `PeptideProphet_Probability` | stop-spanning peptide list, Suppl. Fig. S33 |
+
+Columns: `gene_ID`, `symbol` (gene name; NA when the annotation has none), `peptide_location` (`main_orf` = canonical
+CDS, `second_orf` = extension), `jungreis_detected` (`Jungreis` = conserved SCR gene), `Covers_Stop` (TRUE when the
+peptide spans the stop codon), `N_Spectra` (number of spectra = how many times the peptide was identified),
+`Replaced_AA` (amino acid at the stop; empty otherwise), `stop_codon` (canonical stop of the transcript, written with T),
+`length_orf` (length of the region in codons), `Peptide` (sequence), `Dataset` (PRIDE accession),
+`PeptideProphet_Probability` (identification confidence, 0-1).
+Because the shipped files are exact subsets, every output below is the same as with the full cache; the checks confirm
+it table by table.
+
+## Static parts
+
+Panel F, the legends, the codon-distance squares under C, the letters/dots/squares under D, the evidence dots under E
+and all labels were drawn on the published page (`fig4_reference_layout.R` redraws the data of A-E onto the authors'
+layout). The notebook prints the tables behind these annotations.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(scales) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "Figure4"
+OUT <- make_output_dir(FIGURE)
+TIER_LEVELS <- c("tier1", "tier2", "tier3", "tier4", "non\nSCR")
+TIER_COLS <- c("tier1" = "#5e3c99", "tier2" = "#b2abd2", "tier3" = "#fdb863", "tier4" = "#e66101", "non\nSCR" = "grey")
+```
+
+# Data (`fig4_panels.R` l.27-60)
+
+## Tiers and conserved SCR genes
+
+```{r tiers}
+catalogue <- read.delim(input_file("scored_candidates_T3.tsv"), stringsAsFactors = FALSE); catalogue <- catalogue[catalogue$how_many_models_predicted != 0, ]
+conserved_ids <- read.delim(input_file("flybase_scr_genes_converted_to_old_version.tsv"))$primary_old
+table(catalogue$tier_group)
+```
+
+## The peptide table
+
+```{r peptides}
+COLUMN_TYPES <- c(gene_ID = "character", symbol = "character", peptide_location = "character", jungreis_detected = "character",
+         Covers_Stop = "logical", N_Spectra = "integer", Replaced_AA = "character", stop_codon = "character", length_orf = "integer",
+         Peptide = "character", Dataset = "character", PeptideProphet_Probability = "numeric")
+read_peptides <- function(name) { header <- names(read.delim(input_file(name), nrows = 1, check.names = FALSE))
+  read.delim(input_file(name), colClasses = COLUMN_TYPES[header], na.strings = "NA") }
+peptides <- read_peptides("fig4_peptides_all_rows.tsv")
+# tiers attached by gene, from THIS catalogue (production: cache rows reused, tier_group re-assigned by gene_ID)
+peptides$tier_group <- catalogue$tier_group[match(peptides$gene_ID, catalogue$gene_ID)]
+cat(format(nrow(peptides), big.mark = ","), "peptide rows from", n_distinct(peptides$gene_ID), "genes;",
+    sum(peptides$peptide_location == "second_orf"), "rows in extensions;", sum(peptides$Replaced_AA != ""), "rows with an amino acid at the stop\n")
+head(peptides)
+```
+
+## Amino acid at the stop: the most parsimonious codon (`fig4_panels.R` l.62-73)
+
+For each stop-spanning peptide, the amino acid found is compared with the stop codon: which of that amino acid's
+codons differs from the stop codon in the fewest positions (**codon distance**), and at which position(s)? A distance
+of 1 means a near-cognate tRNA could have decoded the stop with a single mismatch. When an amino acid has several codons
+at the same minimal distance, all are kept (one row each) to show the distances and positions. Spectra are summed from
+`stop_peptides_once`, where each peptide row counts once, so tied codons do not count the same spectra twice.
+
+```{r stop-aa}
+amino_acid_codons <- read.delim(input_file("amino_acids.tsv")); colnames(amino_acid_codons)[4] <- "Replaced_AA"; colnames(amino_acid_codons)[1] <- "Codon"
+stop_peptides <- read_peptides("fig4_peptides_stop_codon_rows.tsv")                     # = fd rows with Replaced_AA != "" (same order)
+stop_peptides$tier_group <- catalogue$tier_group[match(stop_peptides$gene_ID, catalogue$gene_ID)]
+stop_peptides$row_id <- seq_len(nrow(stop_peptides))                                   # one number per peptide row
+stop_peptides <- merge(stop_peptides, amino_acid_codons[, c("Replaced_AA", "Codon")], "Replaced_AA", all.x = TRUE)   # one row per codon of the amino acid
+compare_codons <- function(a, b) { x <- strsplit(a, "")[[1]]; y <- strsplit(b, "")[[1]]; if (length(x) != length(y)) return(list(NA, NA)); mismatch_positions <- which(x != y); list(length(mismatch_positions), paste(mismatch_positions, collapse = ",")) }
+codon_differences <- mapply(compare_codons, stop_peptides$stop_codon, stop_peptides$Codon, SIMPLIFY = FALSE)
+stop_peptides$distance <- sapply(codon_differences, `[[`, 1); stop_peptides$positions <- sapply(codon_differences, `[[`, 2)
+stop_peptides <- stop_peptides %>% group_by(gene_ID, Replaced_AA, stop_codon) %>% mutate(minimla_distance = min(distance, na.rm = TRUE)) %>% ungroup()
+stop_peptides <- stop_peptides[!is.na(stop_peptides$distance) & stop_peptides$distance == stop_peptides$minimla_distance, ]
+save_table(stop_peptides[, c("gene_ID", "symbol", "tier_group", "stop_codon", "Replaced_AA", "Codon", "distance", "positions", "row_id", "N_Spectra", "Peptide", "Dataset", "peptide_location")],
+           "fig4_stop_aa_peptides.tsv")
+check_table("fig4_stop_aa_peptides.tsv")
+stop_peptides_once <- stop_peptides[!duplicated(stop_peptides$row_id), ]                  # each peptide row once: used for every sum of spectra
+```
+
+# Panel A - Proteins by line of evidence (`fig4_panels.R` l.131-157)
+
+**What it shows.** Every gene with at least one peptide is classified: **Ribo** = the gene is in the readthrough
+catalogue (2,377 genes); **Prot** = at least one peptide lies in its extension; **Stop+** = at least one peptide spans
+the stop codon. Left: number of genes per class, conserved SCR genes (green) vs others; right: spectra per gene (stop-
+spanning spectra for Stop+ genes, other extension spectra for Stop- genes), white circles = medians.
+
+```{r A-calc}
+# per_gene: one row per gene with its evidence class and spectra counts
+per_gene <- peptides %>% group_by(gene_ID) %>% summarise(symbol = dplyr::first(symbol), ribo = any(!is.na(tier_group)), prot = any(peptide_location == "second_orf"),
+  jungreis_detected = dplyr::first(jungreis_detected), covers_stop = any(Covers_Stop %in% c("True", TRUE)),
+  N_spectras_scr = sum(N_Spectra[peptide_location == "second_orf" & Covers_Stop %in% c("False", FALSE)], na.rm = TRUE),
+  N_spectras_stop = sum(N_Spectra[peptide_location == "second_orf" & Covers_Stop %in% c("True", TRUE)], na.rm = TRUE), .groups = "drop") %>%
+  mutate(detection_class = case_when(ribo & prot ~ "Ribo + Proteomics", ribo & !prot ~ "Ribo only", !ribo & prot ~ "Proteomics only", TRUE ~ NA_character_),
+         x_group = case_when(detection_class == "Ribo + Proteomics" & covers_stop ~ "Ribo&Prot\nStop+", detection_class == "Ribo + Proteomics" & !covers_stop ~ "Ribo&Prot\nStop-",
+                             detection_class == "Proteomics only" & covers_stop ~ "Prot\nStop+", detection_class == "Proteomics only" & !covers_stop ~ "Prot\nStop-", TRUE ~ NA_character_),
+         value_N_spectras = ifelse(covers_stop, N_spectras_stop, N_spectras_scr)) %>% filter(!is.na(x_group)) %>%
+  mutate(x_group = factor(x_group, levels = c("Ribo&Prot\nStop+", "Ribo&Prot\nStop-", "Prot\nStop+", "Prot\nStop-")),
+         jungreis_detected = factor(jungreis_detected, levels = c("Jungreis", "Not_Jungreis"), labels = c("Conserved", "Non-conserved")))
+panel_a_data <- per_gene %>% count(x_group, jungreis_detected, name = "n_proteins") %>% complete(x_group, jungreis_detected, fill = list(n_proteins = 0))
+panel_a_data
+```
+
+**What the paper says:** "We identified 231 proteins with peptides in C-terminal extensions, ~50% of which were also
+supported by Ribo-Seq (Figure 4A)."
+
+```{r A-statement}
+cat(nrow(per_gene), "proteins with extension peptides;", sum(grepl("^Ribo", per_gene$x_group)), "of them in the Ribo-seq catalogue (",
+    round(100 * mean(grepl("^Ribo", per_gene$x_group)), 1), "% )\n")
+```
+
+```{r A-plots, fig.width = 6, fig.height = 5}
+panel_a_counts <- ggplot(panel_a_data, aes(x = x_group, y = pmax(n_proteins, 1), fill = jungreis_detected)) + geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  scale_y_log10() + scale_fill_manual(values = c("Conserved" = "#1D700F", "Non-conserved" = "grey")) + theme_classic(base_size = 20)
+per_gene_with_spectra <- per_gene[!is.na(per_gene$value_N_spectras) & per_gene$value_N_spectras > 0, ]
+median_spectra <- per_gene_with_spectra %>% group_by(x_group, jungreis_detected) %>% summarise(median_N_spectras = median(value_N_spectras), .groups = "drop")
+panel_a_spectra <- ggplot(per_gene_with_spectra, aes(x = x_group, y = value_N_spectras, fill = jungreis_detected, color = jungreis_detected)) +
+  geom_violin(position = position_dodge(width = 0.8), trim = FALSE, alpha = 0.5) +
+  geom_point(data = median_spectra, aes(y = median_N_spectras), position = position_dodge(width = 0.8), size = 3, shape = 21, fill = "white") +
+  scale_fill_manual(values = c("Conserved" = "black", "Non-conserved" = "grey90")) + scale_color_manual(values = c("Conserved" = "black", "Non-conserved" = "grey50")) +
+  scale_y_log10(breaks = c(1, 10, 100, 500), labels = c("1", "10", "100", "500")) + theme_classic(base_size = 20)
+panel_a_counts
+panel_a_spectra
+median_spectra
+```
+
+```{r A-check}
+save_table(panel_a_data, "fig4A_counts.tsv"); save_table(per_gene[, c("gene_ID", "symbol", "x_group", "jungreis_detected", "value_N_spectras")], "fig4A_spectra_per_gene.tsv")
+save_panel(panel_a_counts, "fig4_A_counts"); save_panel(panel_a_spectra, "fig4_A_spectra")
+check_table("fig4A_counts.tsv"); check_table("fig4A_spectra_per_gene.tsv")
+```
+
+# Panel B - Peptide detection per tier (`fig4_panels.R` l.89-103)
+
+**What it shows.** Among the genes with any peptide in each tier (denominator), the % with peptides in the canonical
+CDS and in the extension, split by conservation; labels = gene counts. Higher tiers should more often have extension
+peptides. The paper: "higher-confidence tiers were more frequently detected and supported by a greater number of
+peptides (Figure 4B)".
+
+```{r B-calc}
+genes_per_orf <- peptides %>% mutate(tier_group = factor(ifelse(is.na(tier_group), "non\nSCR", tier_group), levels = TIER_LEVELS)) %>%
+  distinct(gene_ID, peptide_location, tier_group, jungreis_detected)
+genes_per_tier <- genes_per_orf %>% group_by(tier_group) %>% summarise(total_genes = n_distinct(gene_ID), .groups = "drop")
+panel_b_data <- genes_per_orf %>% group_by(tier_group, peptide_location, jungreis_detected) %>% summarise(value = n_distinct(gene_ID), .groups = "drop") %>%
+  left_join(genes_per_tier, "tier_group") %>% mutate(proportion = value / total_genes * 100,
+  peptide_location = ifelse(peptide_location == "main_orf", "Canonical ORF", "SCR extension"))
+panel_b_data %>% filter(peptide_location == "SCR extension") %>% group_by(tier_group) %>% summarise(pct_with_extension_peptides = round(sum(proportion), 1))
+```
+
+```{r B-plot, fig.width = 9, fig.height = 6}
+panel_b <- ggplot(panel_b_data, aes(x = tier_group, y = proportion, fill = jungreis_detected, group = jungreis_detected)) +
+  geom_col(width = 0.75, color = "white", linewidth = 0.3) +
+  geom_label(aes(label = value), position = position_stack(vjust = 0.5), size = 5, fill = scales::alpha("white", 0.7), label.size = 0, label.padding = unit(0.01, "lines")) +
+  scale_fill_manual(name = "", values = c("Jungreis" = "black", "Not_Jungreis" = "grey")) + facet_wrap(~peptide_location, scales = "free_y") +
+  labs(x = "", y = "% of genes with peptide in ORF") + theme_classic(base_size = 20) + theme(legend.position = "bottom", axis.text = element_text(color = "black"))
+panel_b
+```
+
+```{r B-check}
+save_table(panel_b_data, "fig4B_data.tsv"); save_panel(panel_b, "fig4_B"); check_table("fig4B_data.tsv")
+```
+
+# Panel C - Amino acids incorporated at each stop codon (`fig4_panels.R` l.75-87)
+
+**What it shows.** For each stop codon (columns), the amino acids found at the stop position: top = number of spectra,
+bottom = number of genes, coloured by tier. The table below gives the minimal codon distance and, for single
+mismatches, its position (drawn as coloured squares under the panel on the page).
+The paper: "UGA yielded the clearest signal, showing predominant incorporation of arginine and tryptophan".
+
+```{r C-calc}
+spectra_per_aa <- stop_peptides_once %>% group_by(stop_codon, Replaced_AA, tier_group) %>% summarise(count = sum(N_Spectra), .groups = "drop")
+genes_per_aa <- stop_peptides[!duplicated(stop_peptides[, c("gene_ID", "Replaced_AA")]), ] %>% group_by(stop_codon, Replaced_AA, tier_group) %>% summarise(count = n(), .groups = "drop")
+order_tiers <- function(d) { d$tier_group <- factor(ifelse(is.na(d$tier_group), "non\nSCR", d$tier_group), levels = TIER_LEVELS); d }
+panel_c_data <- merge(order_tiers(spectra_per_aa), order_tiers(genes_per_aa), c("stop_codon", "Replaced_AA", "tier_group"), suffixes = c("_peptides", "_sub")) %>%
+  pivot_longer(c(count_peptides, count_sub), names_to = "variable", values_to = "value") %>% mutate(variable = factor(variable, levels = c("count_peptides", "count_sub")))
+codon_distance_table <- stop_peptides %>% distinct(stop_codon, Replaced_AA, distance, positions) %>% mutate(y_num = c(0, 100, 200)[distance], wobble_label = ifelse(distance == 1, paste0("+", positions), NA))
+# statement check: amino acids at UGA, ranked by spectra
+panel_c_data %>% filter(stop_codon == "TGA", variable == "count_peptides") %>% group_by(Replaced_AA) %>% summarise(spectra = sum(value)) %>% arrange(desc(spectra)) %>% head(5)
+codon_distance_table %>% arrange(stop_codon, distance, Replaced_AA)
+```
+
+```{r C-plot, fig.width = 12, fig.height = 6}
+panel_c <- ggplot(panel_c_data, aes(x = Replaced_AA, y = value, fill = tier_group)) + geom_col() +
+  facet_grid(rows = vars(variable), cols = vars(stop_codon), scales = "free_y") + labs(x = "", y = "", fill = "") +
+  scale_fill_manual(values = TIER_COLS) + theme_classic(base_size = 20) +
+  theme(legend.position = "none", axis.text = element_text(color = "black"), strip.text.y = element_blank())
+panel_c
+```
+
+```{r C-check}
+save_table(panel_c_data, "fig4C_data.tsv"); save_table(codon_distance_table, "fig4C_codon_distance.tsv"); save_panel(panel_c, "fig4_C")
+check_table("fig4C_data.tsv"); check_table("fig4C_codon_distance.tsv")
+```
+
+# Panel D - Genes supported by all three lines of evidence (`fig4_panels.R` l.117-129)
+
+**What it shows.** Genes that are conserved SCR genes (Jungreis et al.), in the Ribo-seq catalogue, **and** have
+extension peptides. Bars = total extension spectra per gene (log scale); on the page, letters (amino acid at the
+stop), dots (tier) and squares (stop codon) are drawn under each bar from `panel_d_genes` / `panel_d_data`.
+The paper: "Intersecting proteomics, Ribo-Seq, and conservation evidence yielded 56 top-confidence SCR genes".
+
+```{r D-calc}
+extension_peptide_genes <- unique(peptides$gene_ID[peptides$peptide_location == "second_orf"])
+high_confidence_genes <- intersect(intersect(conserved_ids, catalogue$gene_ID), extension_peptide_genes)
+cat(length(extension_peptide_genes), "genes with extension peptides;", length(high_confidence_genes), "of them also conserved SCR and in the catalogue\n")
+high_confidence_peptides <- peptides[peptides$gene_ID %in% high_confidence_genes & peptides$peptide_location == "second_orf", ]
+high_confidence_peptides$symbol[high_confidence_peptides$gene_ID == "FBgn0026370"] <- "SRPK"                                   # as originally
+panel_d_data <- high_confidence_peptides %>% group_by(gene_ID, symbol, Replaced_AA, length_orf, tier_group, stop_codon) %>% summarise(count = sum(N_Spectra), .groups = "drop") %>%
+  group_by(symbol) %>% mutate(total_count = sum(count)) %>% ungroup() %>% arrange(desc(total_count))
+panel_d_genes <- panel_d_data %>% distinct(gene_ID, symbol, tier_group, stop_codon, total_count) %>% arrange(desc(total_count))
+head(panel_d_genes, 10)
+table(panel_d_genes$tier_group)
+```
+
+```{r D-plot, fig.width = 14, fig.height = 5}
+panel_d <- ggplot(panel_d_genes, aes(x = factor(symbol, levels = unique(panel_d_genes$symbol)), y = total_count)) + geom_col(fill = "white", colour = "black") +
+  scale_y_log10() + labs(x = "", y = "N spectra") + theme_classic(base_size = 20)
+panel_d + theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1, size = 10))   # (rotated names: display only)
+```
+
+```{r D-check}
+save_table(panel_d_data, "fig4D_data.tsv"); save_table(panel_d_genes, "fig4D_genes.tsv"); save_panel(panel_d, "fig4_D")
+check_table("fig4D_data.tsv"); check_table("fig4D_genes.tsv")
+```
+
+# Panel E - Genes with the most stop-spanning spectra (`fig4_panels.R` l.105-115)
+
+**What it shows.** For each stop codon, the 8 genes with most stop-spanning spectra and the amino acids found.
+Evidence under each gene: in the Ribo-seq catalogue, conserved SCR, and "Extension" = other extension peptides that do
+not span the stop. The paper: "For UAG, glutamine incorporation was supported primarily by the known SCR gene synapsin".
+
+```{r E-calc}
+extension_only_symbols <- peptides %>% filter(peptide_location == "second_orf", Replaced_AA == "") %>% distinct(symbol)
+stop_aa_rows <- peptides[peptides$Replaced_AA != "" & !is.na(peptides$Replaced_AA), ]
+stop_aa_rows$ribo_detected <- stop_aa_rows$gene_ID %in% catalogue$gene_ID
+top_spectra <- stop_aa_rows %>% group_by(gene_ID, symbol, stop_codon, jungreis_detected, ribo_detected) %>% summarise(count = sum(N_Spectra), .groups = "drop") %>%
+  group_by(stop_codon) %>% slice_max(order_by = count, n = 8, with_ties = FALSE) %>% ungroup()
+top_genes <- unique(top_spectra$symbol)
+panel_e_data <- stop_aa_rows[stop_aa_rows$symbol %in% top_genes, ] %>% group_by(gene_ID, symbol, Replaced_AA, stop_codon) %>% summarise(count = sum(N_Spectra), .groups = "drop") %>%
+  mutate(symbol = factor(symbol, levels = top_genes))
+aa_totals <- panel_e_data %>% group_by(Replaced_AA) %>% summarise(total_aa = sum(count), .groups = "drop") %>% arrange(desc(total_aa))
+panel_e_data$Replaced_AA <- factor(panel_e_data$Replaced_AA, levels = aa_totals$Replaced_AA)
+evidence_table <- stop_aa_rows %>% filter(symbol %in% top_genes) %>% distinct(symbol, ribo_detected, jungreis_detected, stop_codon) %>%
+  mutate(jungreis_detected = jungreis_detected == "Jungreis", peptide_beyond_the_stop_detected = symbol %in% extension_only_symbols$symbol, symbol = factor(symbol, levels = top_genes))
+panel_e_data %>% filter(stop_codon == "TAG") %>% arrange(desc(count)) %>% head(5)   # statement check: Q at UAG, mostly from Syn
+```
+
+```{r E-plot, fig.width = 12, fig.height = 6}
+panel_e <- ggplot(panel_e_data, aes(x = symbol, y = count, fill = Replaced_AA)) + geom_col() + facet_grid(~stop_codon, scales = "free_x", space = "free_x") +
+  labs(y = "N of peptides", fill = "", x = "") + theme_classic(base_size = 20)
+panel_e
+evidence_table
+```
+
+```{r E-check}
+save_table(panel_e_data, "fig4E_data.tsv"); save_table(evidence_table, "fig4E_evidence.tsv"); save_table(aa_totals, "fig4E_aa_totals.tsv"); save_panel(panel_e, "fig4_E")
+check_table("fig4E_data.tsv"); check_table("fig4E_evidence.tsv"); check_table("fig4E_aa_totals.tsv")
+```
+
+# Panel F - not computed
+
+Panel F (SCR proteins detected per sample, by sample type) was made by the authors from the per-sample proteomics
+metadata (`stat_on_metadata_proteomics.R`); it does not depend on the tiers and is kept as published. Its input (sample
+annotation of every MS run) is not part of this package.
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+n_bad <- sum(summary_tbl$result == "DIFFERENT")
+if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+  cat("✘", n_bad, "table(s) differ: see the details above and the README section 'If a check fails'.\n")
+write.table(summary_tbl, file.path(OUT, "CHECKS_Figure4.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published page
+
+```{r published-page, out.width = "100%"}
+knitr::include_graphics("static/Figure4/Figure4_published_layout_V06.png")
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, "sessionInfo_Figure4.txt"))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

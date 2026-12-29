@@ -1,0 +1,90 @@
+---
+title: "Supplementary Figure S52 - How stable are the Figure 5 gene clusters?"
+subtitle: "Cluster recovery after adding noise to the matrix "
+date: "Notebook version 3 (2026-12-10) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    code_folding: show
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# What this figure shows
+
+A random fraction of the values in the Figure 5 matrix is changed (not expressed -> insufficient sampling;
+insufficient sampling -> not expressed or SCR detected; SCR not detected -> SCR detected; SCR detected -> SCR not
+detected). Each block is clustered again, and for every original cluster we record the largest fraction of its genes that
+stay together. 10 repeats per noise level. 1 = the cluster is fully recovered. The restricted / broad split is kept fixed.
+
+**Read it as:** the higher a box stays as noise increases, the less that cluster depends on individual cells. Clusters
+whose curve falls quickly should not be over-interpreted.
+
+**Run `Figure5.Rmd` first.** **Code:** the same calculation as the production script
+`workflow/figures/fig5/fig5_two_block/5_S42_stability.R`.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(data.table); library(ggplot2) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS52"
+OUT <- make_output_dir(FIGURE)
+fig5_file <- file.path("output", "Figure5", "fig5_two_block_objects.rds")
+if (!file.exists(fig5_file)) stop("Run Figure5.Rmd first: it computes what this notebook draws (", fig5_file, ")")
+fig5 <- readRDS(fig5_file)
+```
+
+# Add noise and cluster again
+
+```{r stability}
+state_matrix <- fig5$states; gene_clusters <- fig5$gene_clusters; all_genes <- rownames(state_matrix)
+add_noise <- function(m, noise_fraction) { changed <- which(runif(length(m)) < noise_fraction); allowed_changes <- list(`1` = 2, `2` = c(1, 10), `3` = 10, `10` = 3); m[changed] <- vapply(m[changed], function(v) { original_cluster <- allowed_changes[[as.character(v)]]; original_cluster[sample.int(length(original_cluster), 1)] }, numeric(1)); m }
+set.seed(123); stability <- list()
+for (block in c("restricted", "broad")) { block_genes <- all_genes[all_genes %in% gene_clusters$gene_ID[gene_clusters$block == block]]; block_states <- state_matrix[block_genes, ]; block_states[block_states >= 4] <- 10; storage.mode(block_states) <- "double"
+  original_cluster <- as.integer(sub("C", "", gene_clusters$cluster[match(block_genes, gene_clusters$gene_ID)])); n_clusters <- length(unique(original_cluster))
+  stopifnot(nrow(unique(data.table(original_cluster, cutree(hclust(dist(block_states), "ward.D2"), n_clusters)))) == n_clusters)   # unperturbed tree reproduces the Fig. 5 clusters
+  for (noise_fraction in seq(0, .69, .03)) for (replicate_number in 1:10) { new_cluster <- cutree(hclust(dist(add_noise(block_states, noise_fraction)), "ward.D2"), n_clusters); overlap <- table(original_cluster, new_cluster)
+    stability[[length(stability) + 1]] <- data.table(noise_level = noise_fraction, replicate = replicate_number, cluster = as.integer(rownames(overlap)), n_genes = as.vector(rowSums(overlap)), stability = apply(overlap, 1, max) / rowSums(overlap)) } }
+stability <- rbindlist(stability); save_table(stability, "S52_stability.tsv"); check_table("S52_stability.tsv")
+stability_summary <- stability[noise_level %in% c(.03, .06, .09, .3, .6), .(median_stability = round(median(stability), 3)), by = .(cluster, n_genes, noise_level)][order(noise_level, cluster)]
+save_table(stability_summary, "S52_summary.tsv"); check_table("S52_summary.tsv")
+dcast(stability_summary, cluster + n_genes ~ noise_level, value.var = "median_stability")
+```
+
+# The figure
+
+```{r figure, fig.width = 10, fig.height = 6, out.width = "100%"}
+facet_labels <- stability[, .(l = sprintf("%d (n=%d)", cluster[1], n_genes[1])), by = cluster]; facet_labels <- setNames(facet_labels$l, facet_labels$cluster)
+stability_plot <- ggplot(stability, aes(noise_level * 100, stability)) + geom_boxplot(aes(group = noise_level), width = 2, outlier.alpha = .25) + facet_wrap(~cluster, ncol = 4, labeller = labeller(cluster = function(original_cluster) facet_labels[original_cluster])) +
+  labs(x = "Noise level (% of matrix values changed)", y = "Cluster stability (best-match overlap)") + theme_classic(base_size = 14) + theme(strip.background = element_rect(fill = "grey95", colour = NA), strip.text = element_text(face = "bold"))
+stability_plot
+save_panel(stability_plot, "S52", 10, 6)
+```
+
+# Summary of the checks and the published figure
+
+```{r summary}
+check_summary()
+```
+
+```{r published, out.width = "100%"}
+knitr::include_graphics("static/FigureS52/FigureS52_published_layout_V06.png")
+```
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, "sessionInfo_FigureS52.txt"))
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

@@ -1,0 +1,186 @@
+---
+title: "Supplementary Figure S44 - readthrough rates correlate between fly, mouse and human cells"
+subtitle: "Mean SCR rate per construct in S2 vs C2C12 and C2C12 vs HEK293, with Pearson correlations"
+date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start
+
+**What it shows.** Figure 3J compares the readthrough rate of each validated construct in fly S2 cells and human
+HEK293 cells. S44 completes the comparison: S2 vs mouse C2C12 cells, and C2C12 vs HEK293. If the elements act through
+features of the ribosome or the mRNA that are shared between insects and mammals, the rates should correlate.
+
+**The paper:** "we observed a striking correlation between SCR rates in Drosophila and mammalian cells (Figure 3J,
+Supplementary Figure S44). The correlation was even stronger between mouse and human cells".
+
+**Calculation.** For each construct (gene x version: stop, AUG-mutated, frameshift), the mean and standard error of the
+SCR rate per cell line; Pearson correlation over all constructs, and excluding all CG6282 constructs and the Dark
+frameshift (the authors' `perfect_correlation` subset, also used for the regression line).
+
+**Code:** release `5_experiments/7_suppl_luciferase_data.R` (section S44) and `8_suppl_luciferase_figures.R` (section
+S44) = working project `workflow/figures/suppl_wetlab/l10_*`, `l20_*` (ports of the authors' script, l.2476-2720).
+Level: readings given (T12); means, correlations and plot **recomputed**.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(patchwork); library(ggrepel) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS44"
+OUT <- make_output_dir(FIGURE)
+save_fig <- function(plot_object, name, width, height) {   # sizes in inches, as the production script; cairo PDF when available
+  pdf_device <- if (capabilities("cairo")) grDevices::cairo_pdf else grDevices::pdf
+  suppressMessages(suppressWarnings({
+    ggsave(file.path(OUT, paste0(name, ".pdf")), plot_object, width = width, height = height, device = pdf_device)
+    ggsave(file.path(OUT, paste0(name, ".png")), plot_object, width = width, height = height, dpi = 150, bg = "white")
+  }))
+}
+```
+
+# The luciferase table (Suppl. Table T12)
+
+One row per reading: `symbol` (gene of the insert; NO_INSERT = empty plasmid), `stop_codon` (TGA / TAG / TAA; CGA or
+CAG = sense version; TAAA = frameshift version), `ATG_mutated`, `cells`, `experiment`, `Fluc`, `Rluc` (luminescence
+counts), `SCR_rate_normalised_to_sense` (Fluc/Rluc as % of the sense version of the same construct and experiment).
+The reading code is the same as in the S38/S39/S42 notebook (`1_build_screen_inputs.R` T12 part +
+`7_suppl_luciferase_data.R` lines 1-50), repeated so that this notebook runs on its own.
+
+```{r t12}
+# turn a column into numbers if no entry is lost by doing so; the columns named in text_columns stay text
+convert_numeric_columns <- function(readings, text_columns) { for (column_name in setdiff(names(readings), text_columns)) {
+    numeric_values <- suppressWarnings(as.numeric(readings[[column_name]]))
+    if (all(is.na(numeric_values) == is.na(readings[[column_name]]))) readings[[column_name]] <- numeric_values }; readings }
+t12_raw <- read.delim(input_file("luciferase_T12.tsv"), quote = "", colClasses = "character")
+save_table(convert_numeric_columns(t12_raw, c("symbol", "stop_codon", "ATG_mutated", "cells")), "T12_luciferase.tsv", raw = TRUE)   # as step 5.1
+# luciferase_table: the T12 readings with tidied names and the version ("condition") of each construct
+luciferase_table <- read.delim(file.path(OUT, "T12_luciferase.tsv"), stringsAsFactors = FALSE) %>%
+  mutate(row = row_number(),
+         symbol = toupper(symbol), symbol = ifelse(grepl("^NACHR", symbol), "NACHRALPHA1", symbol),
+         stop_codon = toupper(stop_codon), ATG_mutated = toupper(ATG_mutated), cells = toupper(cells),
+         new_RT_rate = SCR_rate_normalised_to_sense, RT_rate = Fluc / Rluc * 1000,
+         condition = case_when(stop_codon %in% c("CAG", "CGA") ~ "sense",
+                               stop_codon %in% c("TGA", "TAA", "TAG") & ATG_mutated == "NO"  ~ "stop",
+                               stop_codon %in% c("TGA", "TAA", "TAG") & ATG_mutated == "YES" ~ "stop_ATGmut",
+                               stop_codon == "TAAA" & ATG_mutated == "NO"  ~ "TAAA",
+                               stop_codon == "TAAA" & ATG_mutated == "YES" ~ "TAAA_ATGmut"),
+         construct = paste(symbol, condition, sep = "_"))
+experiments_by_cell_line <- list(S2 = c(8, 9), HEK293 = c(4, 5, 6), C2C12 = 2)           # experiments used per cell line
+in_cell_experiments <- function(readings, cell_line) readings$cells == cell_line & readings$experiment %in% experiments_by_cell_line[[cell_line]]
+cat(nrow(luciferase_table), "readings\n")
+```
+
+# Means and correlations
+
+```{r means}
+validated_genes <- c("ADGF-A", "BI", "CG6282", "DARK", "NACHRALPHA1", "UNC80", "YEM")      # constructs validated in all cell lines
+# mean SCR rate (and standard error) per construct in two cell lines, one column per cell line
+mean_rates_wide <- function(cell_line_1, cell_line_2) {
+  luciferase_table[in_cell_experiments(luciferase_table, cell_line_1) | in_cell_experiments(luciferase_table, cell_line_2), ] %>%
+    filter(stop_codon %in% c("CGA", "TAAA", "TGA", "TAG", "TAA", "CAG")) %>%
+    group_by(cells, symbol, condition, construct, stop_codon, ATG_mutated) %>%
+    summarise(mean_rt = mean(new_RT_rate), se_rt = sd(new_RT_rate) / sqrt(n()), .groups = "drop") %>%
+    pivot_wider(names_from = cells, values_from = c(mean_rt, se_rt)) %>%
+    filter(condition != "sense", symbol %in% validated_genes) %>%
+    mutate(in_fit = symbol %in% c("ADGF-A", "BI", "NACHRALPHA1", "UNC80", "YEM") |
+                    (symbol == "DARK" & construct != "DARK_TAAA"))          # script: `perfect_correlation`
+}
+stop_colors <- c(TGA = "#1f77b4", TAA = "#58388F", TAG = "#ff7f0e", TAAA = "#BF2B0D", FS = "#BF2B0D",
+                 ATG_mut = "black", sense = "#2ca02c")
+gene_labels <- c("ADGF-A" = "Adgf-A", BI = "Bi", YEM = "Yem", DARK = "Dark", CG6282 = "CG6282", NACHRALPHA1 = "nAChRa1",
+                UNC80 = "Unc80", LCP65AG2 = "Lcp65Ag2", REB = "Reb", CG31140 = "CG31140")
+correlation_row <- function(x, y, set, pair) { test_result <- cor.test(x, y)
+  tibble(pair = pair, set = set, n = length(x), r = unname(test_result$estimate), p = test_result$p.value) }
+mean_tables <- list(S2_C2C12 = mean_rates_wide("S2", "C2C12"), C2C12_HEK293 = mean_rates_wide("C2C12", "HEK293"))
+for (k in names(mean_tables)) save_table(mean_tables[[k]], paste0("S44_", k, "_means.tsv"), raw = TRUE)
+s2_vs_c2c12 <- mean_tables$S2_C2C12; c2c12_vs_hek293 <- mean_tables$C2C12_HEK293
+correlations <- bind_rows(
+  correlation_row(s2_vs_c2c12$mean_rt_S2, s2_vs_c2c12$mean_rt_C2C12, "all", "S2 vs C2C12"),
+  correlation_row(s2_vs_c2c12$mean_rt_S2[s2_vs_c2c12$in_fit], s2_vs_c2c12$mean_rt_C2C12[s2_vs_c2c12$in_fit], "excl. all CG6282 + Dark FS (script)", "S2 vs C2C12"),
+  correlation_row(c2c12_vs_hek293$mean_rt_C2C12, c2c12_vs_hek293$mean_rt_HEK293, "all", "C2C12 vs HEK293"),
+  correlation_row(c2c12_vs_hek293$mean_rt_C2C12[c2c12_vs_hek293$in_fit], c2c12_vs_hek293$mean_rt_HEK293[c2c12_vs_hek293$in_fit], "excl. all CG6282 + Dark FS (script)", "C2C12 vs HEK293"))
+save_table(correlations, "S44_correlations.tsv", raw = TRUE)
+for (f in c("S44_S2_C2C12_means.tsv", "S44_C2C12_HEK293_means.tsv", "S44_correlations.tsv")) check_table(f)
+correlations
+```
+
+The correlation between mouse and human cells (C2C12 vs HEK293) is indeed higher than between fly and mouse cells.
+
+# Plot (`8_suppl_luciferase_figures.R`)
+
+```{r plot, fig.width = 9, fig.height = 4}
+stop_colors <- c(TGA = "#1f77b4", TAA = "#58388F", TAG = "#ff7f0e", TAAA = "#BF2B0D", FS = "#BF2B0D",
+                 ATG_mut = "black", sense = "#2ca02c")
+gene_labels   <- c("ADGF-A" = "Adgf-A", BI = "Bi", YEM = "Yem", DARK = "Dark", CG6282 = "CG6282", NACHRALPHA1 = "nAChRa1",
+                UNC80 = "Unc80", LCP65AG2 = "Lcp65Ag2", REB = "Reb", CG31140 = "CG31140")
+read_output <- function(file_name) read.delim(file.path(OUT, file_name), stringsAsFactors = FALSE)
+format_r_p_label <- function(r, p) sprintf("R = %.2f, p = %.2g", r, p)
+correlation_row <- function(x, y, set, pair) { test_result <- cor.test(x, y)
+  tibble(pair = pair, set = set, n = length(x), r = unname(test_result$estimate), p = test_result$p.value) }
+correlations <- read_output("S44_correlations.tsv")
+# scatter plot of the construct means: one cell line against another
+correlation_scatter <- function(means_table, x_cells, y_cells, label_threshold, pair_correlations) {
+  means_table <- means_table %>% mutate(col = ifelse(stop_codon == "TAAA", "FS", stop_codon), lab = gene_labels[symbol],
+                    x = .data[[paste0("mean_rt_", x_cells)]], y = .data[[paste0("mean_rt_", y_cells)]],
+                    xse = .data[[paste0("se_rt_", x_cells)]], yse = .data[[paste0("se_rt_", y_cells)]])
+  ggplot(means_table, aes(x, y, colour = col, shape = ATG_mutated)) +
+    geom_errorbar(aes(ymin = y - yse, ymax = y + yse), width = 0) + geom_errorbarh(aes(xmin = x - xse, xmax = x + xse), height = 0) +
+    geom_point(size = 2.5, alpha = 0.85) + geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+    geom_smooth(data = filter(means_table, in_fit), aes(x, y), method = "lm", formula = y ~ x, se = FALSE, inherit.aes = FALSE,
+                colour = "black", linewidth = 0.6) +
+    geom_text_repel(data = filter(means_table, x > label_threshold | y > label_threshold), aes(label = lab), size = 2.6, show.legend = FALSE, max.overlaps = Inf, seed = 20261204) +
+    annotate("text", x = -Inf, y = Inf, hjust = -0.05, vjust = 1.2, size = 2.8,
+             label = paste(sprintf("all: %s", format_r_p_label(pair_correlations$r[1], pair_correlations$p[1])), sprintf("excl. CG6282 + Dark FS: %s", format_r_p_label(pair_correlations$r[2], pair_correlations$p[2])), sep = "\n")) +
+    scale_colour_manual(values = stop_colors, breaks = c("TGA", "TAG", "TAA", "FS"), labels = c("UGA", "UAG", "UAA", "FS"), name = NULL) +
+    scale_shape_manual(values = c(NO = 16, YES = 17), name = "ATG mut") + expand_limits(x = 0, y = 0) +
+    labs(x = sprintf("SCR rate in %s (%%)", x_cells), y = sprintf("SCR rate in %s (%%)", y_cells)) + theme_classic(base_size = 10)
+}
+figure_plot <- correlation_scatter(read_output("S44_S2_C2C12_means.tsv"), "S2", "C2C12", 10, filter(correlations, pair == "S2 vs C2C12")) +
+       correlation_scatter(read_output("S44_C2C12_HEK293_means.tsv"), "C2C12", "HEK293", 2.5, filter(correlations, pair == "C2C12 vs HEK293")) +
+       plot_layout(guides = "collect")
+figure_plot; save_fig(figure_plot, "S44", 9, 4)
+```
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+n_bad <- sum(summary_tbl$result == "DIFFERENT")
+if (n_bad == 0) cat("\u2714 All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+  cat("\u2718", n_bad, "table(s) differ: see the details above.\n")
+write.table(summary_tbl, file.path(OUT, paste0("CHECKS_", FIGURE, ".tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published page (for visual comparison)
+
+```{r published, out.width = "100%"}
+knitr::include_graphics(file.path("static", FIGURE, "S44_published_V06.png"))
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, paste0("sessionInfo_", FIGURE, ".txt")))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

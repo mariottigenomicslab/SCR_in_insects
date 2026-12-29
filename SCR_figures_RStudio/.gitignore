@@ -1,0 +1,10 @@
+output/*
+!output/README.md
+.Rproj.user/
+.Rhistory
+.RData
+renv/library/
+renv/staging/
+renv/local/
+*_cache/
+*_files/

@@ -1,0 +1,269 @@
+table	column	colour	definition
+T1	PMID	000000	PubMed ID of the study
+T1	GEO number	000000	GEO or BioProject accession
+T1	Type of samples	000000	library types deposited
+T1	Digestion	000000	nuclease
+T1	Number of samples used (only ribo)	000000	libraries in the final analysis
+T1	ref	000000	reference
+T1	Biological condition	000000	tissues, stages or cells
+T2	Analysis	000000	which library set
+T2	Model	000000	GBM gradient boosting, LR logistic regression, NNET neural network
+T2	Accuracy (%)	000000	mean of held-out calls over 5 repeats
+T2	Sensitivity (%)	000000	conserved SCR genes called SCR
+T2	Specificity (%)	000000	ultrastop genes called non-SCR
+T2	Conserved SCR genes	000000	positive genes evaluated
+T2	Ultrastop genes	000000	negative genes evaluated
+T3	footprints_retained_pct	000000	percentage of ribosome footprints kept (each footprint kept with this probability)
+T3	model	000000	classifier (GBM, LR, NNET)
+T3	gene_copies	000000	thinned gene copies (511 genes x 3 replicates; 511 at 100%)
+T3	median_CDS_density	000000	median canonical CDS footprint density of classifiable copies
+T3	classifiable_pct	000000	copies with non-zero canonical CDS and SCR extension coverage (%)
+T3	classifiable_SCR_pct	000000	classifiable copies among conserved SCR copies (%)
+T3	classifiable_ultrastop_pct	000000	classifiable copies among ultrastop copies (%)
+T3	AUC	000000	area under the ROC curve on classifiable copies (all replicates)
+T3	AUC_min	000000	lowest AUC among the three replicates
+T3	AUC_max	000000	highest AUC among the three replicates
+T3	sensitivity_pct	000000	conserved SCR copies called SCR (probability at least 0.5), % of classifiable
+T3	specificity_pct	000000	ultrastop copies not called SCR, % of classifiable
+T4	gene_ID	000000	FlyBase gene ID
+T4	transcript_id	000000	transcript
+T4	gene_name	000000	FlyBase r5.57 full name or symbol
+T4	symbol	000000	FlyBase r5.57 symbol
+T4	tier_group	000000	tier (T13)
+T4	Conserved_SCR	000000	as in T13
+T4	max_canonical_localization	C00000	most probable compartment, canonical
+T4	max_canonical_localization_value	C00000	its probability
+T4	max_extended_localization	0070C0	most probable compartment, extended
+T4	max_extended_localization_value	0070C0	its probability
+T4	Signals_canonical	C00000	predicted sorting signals, canonical
+T4	Signals_extended	0070C0	predicted sorting signals, extended
+T4	Cytoplasm_canonical	C00000	DeepLoc probability of Cytoplasm, canonical protein
+T4	Nucleus_canonical	C00000	DeepLoc probability of Nucleus, canonical protein
+T4	Extracellular_canonical	C00000	DeepLoc probability of Extracellular, canonical protein
+T4	Cell.membrane_canonical	C00000	DeepLoc probability of Cell.membrane, canonical protein
+T4	Mitochondrion_canonical	C00000	DeepLoc probability of Mitochondrion, canonical protein
+T4	Endoplasmic.reticulum_canonical	C00000	DeepLoc probability of Endoplasmic.reticulum, canonical protein
+T4	Lysosome.Vacuole_canonical	C00000	DeepLoc probability of Lysosome.Vacuole, canonical protein
+T4	Golgi.apparatus_canonical	C00000	DeepLoc probability of Golgi.apparatus, canonical protein
+T4	Peroxisome_canonical	C00000	DeepLoc probability of Peroxisome, canonical protein
+T4	Cytoplasm_extended	0070C0	DeepLoc probability of Cytoplasm, extended protein
+T4	Nucleus_extended	0070C0	DeepLoc probability of Nucleus, extended protein
+T4	Extracellular_extended	0070C0	DeepLoc probability of Extracellular, extended protein
+T4	Cell.membrane_extended	0070C0	DeepLoc probability of Cell.membrane, extended protein
+T4	Mitochondrion_extended	0070C0	DeepLoc probability of Mitochondrion, extended protein
+T4	Endoplasmic.reticulum_extended	0070C0	DeepLoc probability of Endoplasmic.reticulum, extended protein
+T4	Lysosome.Vacuole_extended	0070C0	DeepLoc probability of Lysosome.Vacuole, extended protein
+T4	Golgi.apparatus_extended	0070C0	DeepLoc probability of Golgi.apparatus, extended protein
+T4	Peroxisome_extended	0070C0	DeepLoc probability of Peroxisome, extended protein
+T5	structure_id	666666	stimulator element
+T5	nt_seq	666666	insert sequence
+T5	aa_seq	666666	translation of the insert
+T5	ultralow01	980000	raw read count (01/02 = sorting replicate)
+T5	Low01	980000	raw read count (01/02 = sorting replicate)
+T5	Medium01	980000	raw read count (01/02 = sorting replicate)
+T5	high01	980000	raw read count (01/02 = sorting replicate)
+T5	ultralow02	980000	raw read count (01/02 = sorting replicate)
+T5	Low02	980000	raw read count (01/02 = sorting replicate)
+T5	Medium02	980000	raw read count (01/02 = sorting replicate)
+T5	high02	980000	raw read count (01/02 = sorting replicate)
+T5	Unsorted01	980000	raw read count (01/02 = sorting replicate)
+T5	Unsorted02	980000	raw read count (01/02 = sorting replicate)
+T5	plasmid	980000	raw read count (01/02 = sorting replicate)
+T5	gene_ID	666666	FlyBase gene ID
+T5	species	666666	species of the sequence
+T5	original_sequence	666666	sequence before stop-codon mutation
+T5	comment	666666	mutation applied
+T5	index_of_stop_or_restriction_site	666666	library design: position of a mutated stop or restriction site
+T5	start_of_sequence	666666	library design: start coordinate of the insert
+T5	end_of_sequence	666666	library design: end coordinate
+T5	current_stop_codon_index	666666	library design: stop codon position
+T5	how_many_replicates_per_dm_sequence	666666	library design: inserts per D. melanogaster sequence
+T5	location	666666	position relative to the stop codon
+T5	order_num	666666	library design: oligo order identifier
+T5	is_control	666666	no, positive or negative control
+T5	structure_prediction	666666	predicted RNA secondary structure (dot-bracket)
+T5	start_of_structure_relative_to_extended_window	666666	structure start within the window
+T5	stop_of_structure_relative_to_extended_window	666666	structure end within the window
+T5	window_num	666666	library design: window number
+T5	aligned_stop_codon_index	666666	library design: stop position in the alignment
+T5	extended_comment	666666	library design: further note
+T5	final_score	666666	SCR score of the 2024 (version 2) analysis used for library design; not the T13 score
+T5	start_CDS	666666	CDS start in the window
+T5	end_CDS	666666	CDS end in the window
+T5	second_orf_length	666666	extension length
+T5	second_orf_end	666666	extension end
+T5	dis_start_str_first_stop	666666	distance structure start to first stop
+T5	dis_start_str_second_stop	666666	distance structure start to second stop
+T5	stop_codon	666666	stop codon in this insert
+T5	wt_dm6_stop	666666	native D. melanogaster stop codon
+T5	mutation_pattern	666666	pattern used to remove further stops
+T5	norm_ultralow01	741B47	counts per million of the column total
+T5	norm_Low01	741B47	counts per million of the column total
+T5	norm_Medium01	741B47	counts per million of the column total
+T5	norm_high01	741B47	counts per million of the column total
+T5	norm_ultralow02	741B47	counts per million of the column total
+T5	norm_Low02	741B47	counts per million of the column total
+T5	norm_Medium02	741B47	counts per million of the column total
+T5	norm_high2	741B47	counts per million of the column total
+T5	norm_Unsorted01	741B47	counts per million of the column total
+T5	norm_Unsorted02	741B47	counts per million of the column total
+T5	norm_plasmid	741B47	counts per million of the column total
+T5	nt_seq_id	000000	insert identifier
+T5	reads_allbin_rep1	000000	sum of the four sorted fractions
+T5	reads_allbin_rep2	000000	sum of the four sorted fractions
+T5	logFC_medium_rep1	B45F06	log2((CPM medium + 1)/(CPM unsorted + 1)), replicate 1
+T5	logFC_medium_rep2	B45F06	log2((CPM medium + 1)/(CPM unsorted + 1)), replicate 2
+T5	logFC_low_rep1	B45F06	log2((CPM low + 1)/(CPM unsorted + 1)), replicate 1
+T5	logFC_low_rep2	B45F06	log2((CPM low + 1)/(CPM unsorted + 1)), replicate 2
+T5	logFC_ultralow_rep1	B45F06	log2((CPM ultralow + 1)/(CPM unsorted + 1)), replicate 1
+T5	logFC_ultralow_rep2	B45F06	log2((CPM ultralow + 1)/(CPM unsorted + 1)), replicate 2
+T5	logFC_high_rep1	B45F06	log2((CPM high + 1)/(CPM unsorted + 1)), replicate 1
+T5	logFC_high_rep2	B45F06	log2((CPM high + 1)/(CPM unsorted + 1)), replicate 2
+T5	logFC_plasmid_rep1	B45F06	log2((CPM plasmid + 1)/(CPM unsorted + 1)), replicate 1
+T5	logFC_plasmid_rep2	B45F06	log2((CPM plasmid + 1)/(CPM unsorted + 1)), replicate 2
+T5	p_rep1_mediumVSlow2	1155CC	negative binomial GLM (species + fraction) likelihood-ratio p, medium vs low + ultra-low, replicate 1
+T5	log2mfc_rep1_mediumVSlow2	1155CC	log2 of the median per-insert fold change, medium vs low + ultra-low, replicate 1
+T5	fdr_rep1_mediumVSlow2	1155CC	Benjamini-Hochberg FDR, medium vs low + ultra-low, replicate 1
+T5	p_rep2_mediumVSlow2	1155CC	negative binomial GLM (species + fraction) likelihood-ratio p, medium vs low + ultra-low, replicate 2
+T5	log2mfc_rep2_mediumVSlow2	1155CC	log2 of the median per-insert fold change, medium vs low + ultra-low, replicate 2
+T5	fdr_rep2_mediumVSlow2	1155CC	Benjamini-Hochberg FDR, medium vs low + ultra-low, replicate 2
+T5	p_rep1_highVSlow2	1155CC	negative binomial GLM (species + fraction) likelihood-ratio p, high vs low + ultra-low, replicate 1
+T5	log2mfc_rep1_highVSlow2	1155CC	log2 of the median per-insert fold change, high vs low + ultra-low, replicate 1
+T5	fdr_rep1_highVSlow2	1155CC	Benjamini-Hochberg FDR, high vs low + ultra-low, replicate 1
+T5	p_rep2_highVSlow2	1155CC	negative binomial GLM (species + fraction) likelihood-ratio p, high vs low + ultra-low, replicate 2
+T5	log2mfc_rep2_highVSlow2	1155CC	log2 of the median per-insert fold change, high vs low + ultra-low, replicate 2
+T5	fdr_rep2_highVSlow2	1155CC	Benjamini-Hochberg FDR, high vs low + ultra-low, replicate 2
+T6	Assay	000000	experiments applied
+T6	structure_id	000000	element (T5)
+T6	gene symbol	000000	gene symbol as recorded by the authors
+T6	transcript_id	000000	transcript
+T6	gene_ID	000000	FlyBase gene ID
+T6	stop_codon	000000	stop codon
+T6	location	000000	position of the element relative to the stop codon
+T6	dis_start_str_first_stop	000000	distance from structure start to the first stop (nt)
+T6	Status	000000	validation outcome
+T6	Cluster on heatmap	000000	heatmap cluster, if any
+T6	Conserved	000000	conservation class
+T6	nt_seq	000000	insert sequence
+T7	gene_ID	000000	FlyBase gene ID
+T7	symbol	000000	gene symbol
+T7	block	000000	heatmap block: restricted or broad translation
+T7	cluster	000000	gene cluster in Figure 5 (1-8)
+T7	cluster_category	000000	authors' interpretation of the cluster's expression and SCR pattern (descriptive label, not a test result)
+T7	heatmap_row	000000	row of the gene in the Figure 5 heatmap (top to bottom)
+T7	SCR_score	000000	composite SCR score (T13)
+T7	conserved_SCR	000000	conserved SCR gene (reference set)
+T7	conserved_Ribo_MS	000000	conserved SCR supported by Ribo-Seq and mass spectrometry
+T7	protein_extension_conservation	000000	conservation of the protein extension (fraction)
+T7	extension_length_nt	000000	length of the SCR extension (nt)
+T7	median_disorder_AIUPred	000000	median AIUPred disorder score of the extension
+T7	screening	000000	result in the functional screen (untested if the element was not in the library)
+T7	validated	000000	SCR validated by luciferase assay
+T8	Dataset	000000	PRIDE accession
+T8	Sample	000000	run
+T8	SCR_Spectra	000000	spectra assigned to readthrough proteins
+T8	Canon_Spectra	000000	spectra assigned to canonical proteins
+T8	SCR_Precursors	000000	precursors, readthrough
+T8	Canon_Precursors	000000	precursors, canonical
+T8	SCR_Proteins	000000	proteins, readthrough
+T8	Canon_Proteins	000000	proteins, canonical
+T9	Fraction	000000	sorted fraction
+T9	cell number	000000	cells collected
+T9	replicate	000000	sorting replicate
+T10	primer	000000	primer name
+T10	sequence	000000	5' to 3'
+T11	symbol	000000	gene of the tested element
+T11	stop_codon	000000	stop codon or control
+T11	ATG_mutated	000000	start codon of Fluc mutated
+T11	Fluc	000000	firefly luciferase reading
+T11	Rluc	000000	Renilla luciferase reading
+T11	SCR_rate_normalised_to_sense	000000	Fluc/Rluc relative to the sense-codon control (%)
+T11	experiment	000000	experiment number
+T11	cells	000000	cell line
+T12	primer	000000	primer name (_f forward, _r reverse)
+T12	species	000000	species of the amplified reference gene (- = reporter or GFP control)
+T12	sequence	000000	5' to 3'
+T12	product_length_nt	000000	length of the PCR product of the primer pair (nt)
+T13	gene_ID	666666	FlyBase gene ID
+T13	transcript_id	666666	FlyBase transcript analysed
+T13	stop_codon_CanonicalORF	666666	stop codon of the canonical ORF
+T13	stop_codon_SCRextension	666666	stop codon ending the extension
+T13	length_CanonicalORF	666666	canonical ORF length (nt)
+T13	gene_name	666666	FlyBase r5.57 full name; the symbol if r5.57 has no full name
+T13	symbol	666666	FlyBase r5.57 gene symbol
+T13	length_SCRextension	666666	extension length (nt)
+T13	stop_codon_identity_nt_CanonicalORF	B45F06	conservation of the stop codon
+T13	stop_codon_identity_nt_SCRextension	B45F06	conservation of the stop codon
+T13	seq_identity_nt_CanonicalORF	B45F06	nucleotide-level conservation of the region
+T13	seq_identity_nt_SCRextension	B45F06	nucleotide-level conservation of the region
+T13	seq_identity_prot_CanonicalORF	B45F06	protein-level conservation of the region
+T13	seq_identity_prot_SCRextension	B45F06	protein-level conservation of the region
+T13	mean_spanning_stop_codon	741B47	mean Ribo-Seq reads overlapping the stop codon after P-site correction, averaged over samples
+T13	mean_spanning_stop_codon_in_frame	741B47	same, reads preserving the reading frame
+T13	gbm_predicted	741B47	gradient boosting call
+T13	nnet_predicted	741B47	neural network call
+T13	lg_predicted	741B47	logistic regression call
+T13	how_many_models_predicted	741B47	number of models calling SCR
+T13	fold_change	741B47	highest coverage within the last 12 nt of the extension divided by the mean of that window (peak at the second stop codon)
+T13	Conserved_SCR	666666	in the conserved readthrough benchmark set
+T13	GC3_CanonicalORF	666666	percentage of codons ending in G or C
+T13	GC3_SCRextension	666666	percentage of codons ending in G or C
+T13	CAI_CanonicalORF	666666	codon adaptation index
+T13	CAI_SCRextension	666666	codon adaptation index
+T13	second_length_score	000000	score component (0 or 1; Methods)
+T13	SC_CanonicalORF_conservation_score	000000	score component (0 or 1; Methods)
+T13	SC_SCRextension_conservation_score	000000	score component (0 or 1; Methods)
+T13	mean_spanning_stop_codon_score	000000	score component (0 or 1; Methods)
+T13	mean_spanning_stop_codon_in_frame_score	000000	score component (0 or 1; Methods)
+T13	GC3_CanonicalORF_score	000000	score component (0 or 1; Methods)
+T13	GC3_SCRextension_score	000000	score component (0 or 1; Methods)
+T13	CAI_CanonicalORF_score	000000	score component (0 or 1; Methods)
+T13	CAI_SCRextension_score	000000	score component (0 or 1; Methods)
+T13	seq_identity_nt_SCRextension_score	000000	score component (0 or 1; Methods)
+T13	seq_identity_prot_SCRextension_score	000000	score component (0 or 1; Methods)
+T13	fold_change_score	000000	score component (0 or 1; Methods)
+T13	final_score	000000	SCR score, 0-15
+T13	tier_group	000000	confidence tier
+T14	How many models predicted	000000	number of agreeing models
+T14	Total number of positive predictions	000000	genes (mean over repeats)
+T14	True positive	000000	conserved SCR genes
+T14	False positive	000000	ultrastop genes
+T14	Precision	000000	true positive / total
+T15	Tier	000000	SCR score tier
+T15	N genes	000000	all catalogue genes of the tier
+T15	Estimated precision (%)	000000	precision of the tier, weighted by the number of models that predicted each gene (T14)
+T15	Conserved SCR genes (catalogue)	000000	catalogue genes of the tier with conservation evidence
+T15	Other non-conserved genes (catalogue)	000000	other catalogue genes of the tier
+T15	Ultrastop controls (u)	000000	ultrastop control genes assigned to the tier when held out (mean of 5 repeats)
+T15	Conserved controls, held-out (c)	000000	conserved SCR genes assigned to the tier when held out (mean of 5 repeats)
+T15	Ultrastop share u/(u+c) (%)	000000	ultrastop controls among the controls of the tier
+T15	Conserved share c/(u+c) (%)	000000	conserved genes among the controls of the tier
+T17	cells	000000	cell line (HEK293 human, S2 Drosophila)
+T17	element	000000	gene of the tested SCR element (ADGF = Adgf-A, yem) or no insert (stop codon only)
+T17	construct	000000	stop codon of the construct (CGA = sense control; TAAA = frameshift); M+ / M- = AUG intact / mutated
+T17	replicate	000000	biological replicate
+T17	Rluc	000000	Renilla luciferase reading
+T17	Cq_Rluc	000000	RT-qPCR quantification cycle of the Rluc reporter mRNA
+T17	Cq_GFP	000000	RT-qPCR quantification cycle of the co-transfected GFP control mRNA
+T17	Cq_reference_geomean	000000	geometric mean Cq of the reference genes (T12); measured, not used for normalisation
+T17	mRNA_relative_to_GFP	000000	reporter mRNA relative to GFP, 2^(Cq_GFP - Cq_Rluc)
+T18	Construct	000000	reporter construct: insert name and test codon (stop codon, frameshift FS or sense control CGA)
+T18	SCR-stimulating element	000000	SCR-stimulating element tested in the construct (none for the no-insert controls)
+T18	Sequence at the test site	000000	sequence at the test site of the construct (stop codon, FS insertion or sense codon)
+T18	Predicted termination codon	000000	first in-frame stop codon reached when the mRNA is translated from the Rluc start codon (predicted termination codon)
+T18	Termination position (nt in plasmid)	000000	position of the predicted termination codon (nucleotides in the plasmid)
+T18	Codons translated from the Rluc start	000000	number of codons translated from the Rluc start codon up to the predicted termination codon
+T18	Distance upstream of the normal luciferase stop (nt)	000000	distance of the predicted termination codon upstream of the normal firefly luciferase stop codon (nt)
+T18	Distance to the poly(A) signal (nt)	000000	distance from the predicted termination codon to the AAUAAA polyadenylation signal of the bGH terminator (nt)
+T18	Termination codon after readthrough	000000	stop codon reached by ribosomes that read through the first one
+T18	Position after readthrough (nt in plasmid)	000000	position of that stop codon (nucleotides in the plasmid)
+T18	Distance to the poly(A) signal after readthrough (nt)	000000	distance from that stop codon to the AAUAAA polyadenylation signal (nt)
+T18	Source	000000	origin of the row: plasmid map, or derived from the matching stop-codon map (sense controls whose maps were not archived)
+T18	SCR element	000000	SCR element
+T18	Sequence at test site	000000	Sequence at test site
+T18	First stop codon	000000	First stop codon
+T18	First stop position (nt)	000000	First stop position (nt)
+T18	First stop to poly(A) signal (nt)	000000	First stop to poly(A) signal (nt)
+T18	Second stop codon	000000	Second stop codon
+T18	Second stop position (nt)	000000	Second stop position (nt)
+T18	Second stop to poly(A) signal (nt)	000000	Second stop to poly(A) signal (nt)

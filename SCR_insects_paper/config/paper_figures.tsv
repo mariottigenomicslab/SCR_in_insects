@@ -1,0 +1,61 @@
+# Paper number of every figure (manuscript numbering of 2026-12-23) and the file that holds it, without extension, below results/.
+# "pipeline:" = file shipped with the scripts. Output folders and scripts use these numbers.
+figure	file	content
+Figure_1	7_figures/main/Figure1	readthrough prediction and score
+Figure_2	7_figures/main/Figure2	sequence and conservation signatures
+Figure_3	5_experiments/figure3/Figure3	reporter screen and dual-luciferase assays
+Figure_4	7_figures/main/Figure4	proteomics evidence
+Figure_5	7_figures/figure5/Figure5	readthrough across samples
+Figure_6	5_experiments/boosting/Figure_boosting	effect on the first reporter: protein and mRNA
+Supplementary_Figure_S1	pipeline:7_figures/static/S01_scheme/S01_scheme	pipeline scheme
+Supplementary_Figure_S2	7_figures/supplementary_profiles/S02/S02_paper	read-length profiles
+Supplementary_Figure_S3	6_robustness_analyses/figures/S03_without_GSE99920	with vs without GSE99920
+Supplementary_Figure_S4	7_figures/supplementary/S04/S04_paper	feature importance + imputation
+Supplementary_Figure_S5	6_robustness_analyses/figures/S05_metagene_gene_groups	metagene gene groups
+Supplementary_Figure_S6	6_robustness_analyses/figures/S06_training_class_coverage	training class coverage
+Supplementary_Figure_S7	6_robustness_analyses/figures/S07_metagene_training_genes	metagene training genes
+Supplementary_Figure_S8	7_figures/supplementary/S08/S08_paper	Venn diagrams
+Supplementary_Figure_S9	6_robustness_analyses/coverage_thinning/figure/coverage_thinning	coverage subsampling
+Supplementary_Figure_S10	6_robustness_analyses/figures/S10_score_component_dependence	score component dependence, LOFO
+Supplementary_Figure_S11	7_figures/supplementary_profiles/S11/S11_paper	SCR call thresholds
+Supplementary_Figure_S12	7_figures/supplementary_profiles/S12/S12_V06_unique_without_Chen	expression threshold
+Supplementary_Figure_S13	7_figures/supplementary_profiles/S13/S13_paper	expression change SCR+/-
+Supplementary_Figure_S14	7_figures/static/S14	library plasmid map
+Supplementary_Figure_S15	7_figures/static/S15	luciferase plasmid map
+Supplementary_Figure_S16	7_figures/static/S16	gating strategy
+Supplementary_Figure_S17	7_figures/supplementary/S17/S17_paper	features by model support
+Supplementary_Figure_S18	7_figures/supplementary/S18/S18_paper	scoring metrics
+Supplementary_Figure_S19	7_figures/supplementary/S19_S20/S19_paper	ML features 1
+Supplementary_Figure_S20	7_figures/supplementary/S19_S20/S20_paper	ML features 2
+Supplementary_Figure_S21	7_figures/supplementary/S21/S21_paper	tier gradient
+Supplementary_Figure_S22	7_figures/supplementary_profiles/S22_S24/S22_paper	metagene by score
+Supplementary_Figure_S23	7_figures/supplementary/S23/S23_paper	GO enrichment map
+Supplementary_Figure_S24	7_figures/supplementary_profiles/S22_S24/S24_paper	metagene by tier
+Supplementary_Figure_S25	7_figures/supplementary_profiles/S25_S27_S28/S25_paper	region density
+Supplementary_Figure_S26	7_figures/supplementary_profiles/S26/S26_paper	5'UTR profile
+Supplementary_Figure_S27	7_figures/supplementary_profiles/S25_S27_S28/S27_paper	region density windows
+Supplementary_Figure_S28	7_figures/supplementary_profiles/S25_S27_S28/S28_paper	region density correlation
+Supplementary_Figure_S29	7_figures/supplementary/S29/score_without_components	Fig 2 trends without score components
+Supplementary_Figure_S30	7_figures/supplementary/S30/S30_paper_reference_legend_aligned	extended stop context
+Supplementary_Figure_S31	7_figures/supplementary/S31/S31_paper_min30codons	PhyloCSF
+Supplementary_Figure_S32	7_figures/supplementary/S32/S32_paper	DeepLoc
+Supplementary_Figure_S33	7_figures/static/S33	pilot reporter
+Supplementary_Figure_S34	7_figures/static/S34	screen FACS profiles
+Supplementary_Figure_S35	5_experiments/supplementary_figures/S35	screen replicability
+Supplementary_Figure_S36	5_experiments/supplementary_figures/S36	logos library vs hits
+Supplementary_Figure_S37	5_experiments/structure/figure/S37_structure_active_inactive	RNA structure and motif, active vs inactive
+Supplementary_Figure_S38	5_experiments/supplementary_figures/S38	Fluc/Rluc without sense
+Supplementary_Figure_S39	5_experiments/supplementary_figures/S39	Fluc/Rluc with sense
+Supplementary_Figure_S40	5_experiments/supplementary_figures/S40	stop codon specificity, validated
+Supplementary_Figure_S41	5_experiments/supplementary_figures/S41	stop codon specificity, bona fide
+Supplementary_Figure_S42	5_experiments/supplementary_figures/S42	C2C12 Fluc/Rluc
+Supplementary_Figure_S43	5_experiments/readthrough_vs_mrna/S43_readthrough_vs_mrna	reporter mRNA vs readthrough
+Supplementary_Figure_S44	5_experiments/supplementary_figures/S44	SCR rate correlations C2C12
+Supplementary_Figure_S45	5_experiments/supplementary_figures/S45	raw luminescence no-insert
+Supplementary_Figure_S46	7_figures/supplementary/S46/S46_paper	extension length MS/Ribo
+Supplementary_Figure_S47	5_experiments/supplementary_figures/S47	codon-anticodon mismatch
+Supplementary_Figure_S48	7_figures/supplementary_profiles/S48/S48_paper	SCR rate per cluster and sample type
+Supplementary_Figure_S49	5_experiments/supplementary_figures/S49	Rluc boosting S2/HEK/C2C12
+Supplementary_Figure_S50	7_figures/supplementary_profiles/S50/S50_paper	TE by tier
+Supplementary_Figure_S51	7_figures/static/S51	RNAfold structures
+Supplementary_Figure_S52	7_figures/supplementary_profiles/S52/S52_paper	cluster stability to noise

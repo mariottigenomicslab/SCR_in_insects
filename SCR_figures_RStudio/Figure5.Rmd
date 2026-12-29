@@ -1,0 +1,820 @@
+---
+title: "Figure 5 - Readthrough sample by sample: a landscape of SCR across tissues and stages"
+subtitle: "Per-sample SCR calls with a background model, two gene blocks, 8 gene clusters, expression change, full figure"
+date: "Notebook version 2 (2026-12-10) - final analysis V06_unique_without_Chen, updated Figure 5"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start (read this once)
+
+## What this notebook does
+
+Figures 1-2 treat each gene as "reads through" or "does not", using all Ribo-seq libraries pooled. Figure 5 asks in
+**which samples** (tissues, developmental stages, cell lines) a gene is read through. This notebook makes the
+**updated Figure 5**: 449 genes in two blocks (108 with restricted and 341 with broad translation of the canonical ORF),
+8 gene clusters.
+
+**Status.** The gene set, calls and layout were chosen by the authors on 2026-12-10; the thresholds above the fitted
+expression range were changed on 2026-12-11 (hybrid rule, Part 4; 453 -> 449 genes). It replaces the previous version
+(691 genes, 7 clusters) as the current Figure 5; the preprint shows an older version still.
+
+| Part | Content |
+|---|---|
+| 1-3 | Per-sample values, first-pass calls, 691-gene matrix and expression table (**previous Figure 5**). Kept because Part 4 uses them |
+| 4 | Updated calls: length-dependent thresholds and a background model; four states per gene and sample |
+| 5 | Two gene blocks, clustering, 8 clusters |
+| 6 | Expression in SCR+ vs SCR- samples |
+| 7 | GO terms |
+| 8 | The full figure |
+
+## How to run it in RStudio
+
+1. Open `SCR_figures_RStudio.Rproj`; run `00_setup.Rmd` once on a new computer.
+2. Run the chunks **from top to bottom** (a few minutes, about 3 GB of RAM).
+3. **Knit** makes the HTML report (`reports/Figure5.html`).
+
+## Levels of reproduction
+
+| Step | Level reached here |
+|---|---|
+| Per-sample Ribo-seq values (FPKM, SCR rate, drop-off, coverage), read counts, catalogue and scores | given (processed input) |
+| Background-model score (`BG3_score`) and expected extension reads of each gene in each sample | **given** (processed input; the model is fitted on classifier-rejected extensions on the authors' server) |
+| Thresholds, SCR calls, matrix, blocks, clustering, violin values and tests, figure | **recomputed** |
+| GO terms printed on the figure | given; recomputed if `RUN_GO_ENRICHMENT <- TRUE` |
+
+## How to read the result (limits)
+
+- SCR detections make up about 96 % of the differences between genes, so row order mostly follows how often SCR is detected.
+- Sample order partly follows sequencing depth. A blank or grey cell is **not** evidence that SCR is absent.
+- Cluster stability under resampling of libraries is low (only C2 and C6 reach a Jaccard index of 0.6). Treat the
+  clusters as groupings that help reading, not as classes of genes.
+- No cluster shows a significantly larger Ribo-seq than RNA-seq increase when SCR+ and SCR- samples are required to
+  have the same sequencing evidence (Part 6).
+
+# Setup
+
+**Names used in the code.** "gene_clusters", "sample_tree", "shown_states" and similar names say what an object holds.
+In the matrices, rows are genes and columns are libraries (samples). The letters `i`, `j`, `k` are only counters in loops
+(`k` is usually a cluster number). Some table and column names (for example `FPKM`, `RT_rate`, `jungreis_detected`) come
+from the input files and are kept as they are.
+
+```{r packages}
+suppressPackageStartupMessages({
+  library(dplyr); library(tidyr); library(tibble); library(stringr); library(purrr)
+  library(reshape2)        # acast / melt: long table <-> gene x sample matrix
+  library(mgcv)            # GAM smooth curves (expression-dependent thresholds)
+  library(dendextend)      # cutting the cluster trees in dendrogram order
+  library(DGEobj.utils)    # TMM-normalised FPKM (TE table)
+  library(ggplot2); library(ComplexHeatmap); library(circlize); library(grid)
+})
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "Figure5"
+OUT <- make_output_dir(FIGURE)
+FIG5_TB <- c(12, 9, 6)                 # tier boundaries of the final analysis (score >= 12 tier 1, >= 9 tier 2, >= 6 tier 3)
+FIG5_K_GENES <- 7; FIG5_K_SAMPLES <- 4 # previous Figure 5 (Parts 2-3)
+EXCLUDE_LIBS <- "s2_wt_harr30"         # library left out of Figure 5 (as in run_figure5.sh)
+FIG5_TE_NORM <- "separate"             # TMM normalisation within Ribo-seq and within RNA-seq libraries (config/paths.sh)
+BG_P <- 0.05                           # updated calls: background-model P value needed to call SCR
+MIN_EXPECTED <- 3                      # below this many expected extension reads: "insufficient sampling"
+MIN_SAMPLES <- 3; MIN_GENES <- 12      # violins: SCR+ and SCR- samples per gene; genes per cluster
+K_BLOCK <- c(restricted = 2, broad = 6)  # gene clusters per block
+RUN_GO_ENRICHMENT <- FALSE             # TRUE: recompute the GO terms of each cluster (needs clusterProfiler + org.Dm.eg.db)
+```
+
+# The input files
+
+| File | One row is ... | Made by |
+|---|---|---|
+| `scored_candidates_T3.tsv` | one candidate gene with its readthrough score (V06 catalogue) | release step 3 (`Figure1.Rmd`) |
+| `fig5_ribo_FPKM_per_sample.tsv` | one gene region (`orf`: `main_orf` = CDS, `second_orf` = extension) in one Ribo-seq library: read count, FPKM (`expression`) and library metadata | featureCounts on the Ribo-seq BAM files, one transcript per gene (server) |
+| `fig5_ribo_per_sample_extension_metrics_plastid.tsv` | one extension in one Ribo-seq library: FPKM (`expression`), **SCR rate** (`RT_rate` = footprint density in the extension / in the CDS), **drop-off** (`drop_off`, density decrease along the extension), % of extension nucleotides with reads (`percentage_of_non_zero_bp`), and where the first / last reads lie (`index_of_first_nonzero`, `first_quartile_of_the_length`, ...) | plastid P-site counting on the BAM files (server) |
+| `metadata_table_percentage_mapped_reads.tsv` | one library: name, project, sample type, sample category, library type (ribo / rna), pairing of Ribo-seq and RNA-seq libraries (`group_TE`) | curated by the authors |
+| `category_genes_Jungreis2016.tsv` | one transcript: stop codon and its context | annotation |
+| `non_counts_info_about_genes.tsv` | one gene region (`cds_id`): transcript, gene, length | annotation |
+| `flybase_scr_genes_converted_to_old_version.tsv` | one conserved SCR gene | published list |
+| `ribo_counts_CDS_extension_featurecounts.tsv`, `rna_counts_CDS_extension_featurecounts.tsv` | one gene region: read counts in every Ribo-seq / RNA-seq library | featureCounts (server) |
+| `CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv` | transcript, gene, CDS length | annotation |
+| `TE_with_SCR_reference_UTR_lengths.tsv` | the authors' interactive TE table; only its 3'UTR / 5'UTR length columns are used (their source was not found; see `fig5_te_table.R`) | authors |
+| `gene_names_fig5_org.Dm.eg.db_3.21.0.tsv` | gene ID -> full name and symbol (org.Dm.eg.db 3.21.0, same `mapIds` calls as the production scripts; `workflow/portable/make_gene_names_fig5.R`) | Bioconductor |
+| `3_methods_genes.csv`, `screen_asrun_DGM_codon_rt_analysis.tsv`, `info_about_library.tsv` | genes supported by conservation + Ribo-seq + mass spectrometry; reporter-screen statistics per structure and replicate; screen library (structure -> gene) | Figures 3-4 analyses |
+| `fig5_candidate_genes.tsv` | one candidate gene with per-sample data: score, tier, reporter-screen result, luciferase-validated, conserved | updated Figure 5 analysis |
+| `fig5_background_model_per_sample.tsv` | one extension in one Ribo-seq library: extension reads, expressed (CDS FPKM >= 10), expected reads, background-model score (1 - P) | background model (server) |
+| `fig5_genes_of_interest.tsv`, `AiUPred_summary.tsv`, `fig5_two_block_GO_terms.tsv` | genes named on the figure; disorder of the extensions; GO terms printed on the figure | authors / AIUPred / clusterProfiler |
+
+# Part 1 - Per-sample SCR calls (first pass; `fig5_upstream_clustering.R` chunk 1, l.34-195)
+
+## The genes and samples considered
+
+Only strong candidates enter Figure 5: genes with score >= 9 (tiers 1-2). The source also adds one gene by hand,
+*kel* (FBgn0001301), the authors' example gene, if it is not already selected (l.62-91).
+
+```{r p1-genes}
+catalogue <- read.delim(input_file("scored_candidates_T3.tsv"), check.names = FALSE, stringsAsFactors = FALSE)
+catalogue <- catalogue[, setdiff(names(catalogue), c("cds_density", "matched_negatives", "low_reference_support"))]   # as run_figure5.sh step 1
+catalogue_file <- file.path(OUT, "scored_genes_for_fig5.tsv")
+write.table(catalogue, catalogue_file, sep = "\t", quote = FALSE, row.names = FALSE)      # the file the source reads (REF_DIR)
+flybase_scr_genes_converted_to_old_version <- read.delim(input_file("flybase_scr_genes_converted_to_old_version.tsv"))
+scored_genes <- read.delim(catalogue_file, stringsAsFactors = FALSE) %>%
+  mutate(tier_group = case_when(final_score >= FIG5_TB[1] ~ "tier1", final_score >= FIG5_TB[2] ~ "tier2",
+                                final_score >= FIG5_TB[3] ~ "tier3", TRUE ~ "tier4"))
+gene_id <- "FBgn0001301"                                        # kel, the example gene of the authors
+selected_genes <- scored_genes[scored_genes$final_score >= FIG5_TB[2], "gene_ID"]
+if (!(gene_id %in% selected_genes)) selected_genes <- c(selected_genes, gene_id)
+transcript_to_be_selected <- scored_genes[scored_genes$gene_ID %in% selected_genes, "transcript_id"]
+cat(length(selected_genes), "genes selected (score >= 9", if (gene_id %in% scored_genes$gene_ID[scored_genes$final_score >= FIG5_TB[2]]) ")" else "+ kel)", "\n")
+```
+
+```{r p1-samples}
+cds_fpkm_table <- read.csv(input_file("fig5_ribo_FPKM_per_sample.tsv"), sep = "")
+samples_to_be_selected <- na.omit(unique(as.character(cds_fpkm_table[!(cds_fpkm_table$Custom.file.name %in% EXCLUDE_LIBS), ]$Custom.file.name)))
+selected_gene_fpkm <- cds_fpkm_table[cds_fpkm_table$transcript_id %in% transcript_to_be_selected &
+                                                              cds_fpkm_table$Custom.file.name %in% samples_to_be_selected, ]
+selected_gene_fpkm$expression <- as.numeric(selected_gene_fpkm$expression)
+# CDS (main ORF) FPKM of each gene in each library: used for the "expressed / not expressed" state
+selected_cds_fpkm <- selected_gene_fpkm[selected_gene_fpkm$orf == "main_orf",
+                                                                                          c("transcript_id", "expression", "Custom.file.name")]
+colnames(selected_cds_fpkm) <- c("transcript_id", "expression_main_orf", "Custom.file.name")
+cat(length(samples_to_be_selected), "Ribo-seq libraries;", nrow(selected_cds_fpkm), "gene x library CDS values\n")
+```
+
+## The extension metrics of each gene in each library
+
+```{r p1-plastid}
+extension_metrics_all <- read.csv(input_file("fig5_ribo_per_sample_extension_metrics_plastid.tsv"), sep = "", stringsAsFactors = FALSE)
+extension_metrics_all <- extension_metrics_all[extension_metrics_all$transcript_id %in% transcript_to_be_selected &
+                                                         extension_metrics_all$Custom.file.name %in% samples_to_be_selected, ]
+extension_metrics_all$jungreis_detected <- extension_metrics_all$gene_ID %in% flybase_scr_genes_converted_to_old_version$primary_old
+extension_metrics <- extension_metrics_all
+cat(nrow(extension_metrics), "gene x library rows;", sum(extension_metrics$jungreis_detected), "of them for conserved SCR genes\n")
+summary(extension_metrics[, c("expression", "RT_rate", "drop_off", "percentage_of_non_zero_bp")])
+```
+
+## Expression-dependent thresholds learnt from the conserved SCR genes
+
+How the calls work: a gene with few reads in its extension in a given library gives noisy measurements, so a fixed
+threshold would be too strict for weakly covered genes and too lenient for highly covered ones. The thresholds are
+therefore learnt **as a function of the extension FPKM**, from the conserved SCR genes (known readthrough genes):
+
+1. Take the conserved SCR genes in the libraries where their extension is reasonably covered (FPKM >= 0.1, SCR rate < 2,
+   reads spread over the extension: first read in the first quarter, last read in the last quarter).
+2. Split them into 10 classes of extension FPKM (deciles). In each class, take the 5 % and 95 % quantiles of the SCR
+   rate, the 5 % quantile of the % of covered nucleotides and the 95 % quantile of the drop-off. Classes with < 5 points
+   are dropped.
+3. Fit a smooth curve (GAM, k = 6) through each quantile, against the class median FPKM.
+
+```{r p1-band}
+reference_rows <- extension_metrics[extension_metrics$expression >= 0.1 & extension_metrics$RT_rate < 2 &
+                extension_metrics$first_quartile_of_the_length >= extension_metrics$index_of_first_nonzero &
+                extension_metrics$index_of_last_nonzero >= extension_metrics$last_quartile_of_the_length & extension_metrics$jungreis_detected == TRUE, ]
+reference_rows <- reference_rows[rowSums(is.na(reference_rows)) != ncol(reference_rows), ]
+reference_rows$expr_bin <- cut(reference_rows$expression, breaks = quantile(reference_rows$expression, probs = seq(0, 1, length.out = 11), na.rm = TRUE),
+                        include.lowest = TRUE)
+band <- reference_rows %>% filter(jungreis_detected == TRUE) %>% group_by(expr_bin) %>%
+  summarise(expr_mid = median(expression), RT_min = quantile(RT_rate, 0.05), RT_max = quantile(RT_rate, 0.95),
+            percetage_min = quantile(percentage_of_non_zero_bp, 0.05), percetage_max = quantile(percentage_of_non_zero_bp, 0.95),
+            dropoff_min = quantile(drop_off, 0.05), dropoff_max = quantile(drop_off, 0.95), n = n()) %>%
+  filter(n >= 5)
+band
+fit_RTmin <- gam(RT_min ~ s(expr_mid, k = 6), data = band)
+fit_RTmax <- gam(RT_max ~ s(expr_mid, k = 6), data = band)
+fit_percetagemin <- gam(percetage_min ~ s(expr_mid, k = 6), data = band)
+fit_dropoff_max <- gam(dropoff_max ~ s(expr_mid, k = 6), data = band)
+```
+
+## The call: SCR detected in this library or not
+
+A gene is called "SCR detected" in a library when **all** of the following hold: its SCR rate lies between the learnt
+minimum and maximum, its % of covered extension nucleotides is above the learnt minimum, its drop-off is below the
+learnt maximum, its extension FPKM is >= 0.1, and the reads are spread along the extension (first-quartile and
+last-quartile conditions). (These first-pass curves are replaced in Part 4; Suppl. Figure S11 shows the new ones.)
+
+```{r p1-calls}
+extension_metrics$RT_min_learned <- predict(fit_RTmin, newdata = list(expr_mid = extension_metrics$expression))
+extension_metrics$RT_max_learned <- predict(fit_RTmax, newdata = list(expr_mid = extension_metrics$expression))
+extension_metrics$percetagemin_learned <- predict(fit_percetagemin, newdata = list(expr_mid = extension_metrics$expression))
+extension_metrics$RT_dropoff_max <- predict(fit_dropoff_max, newdata = list(expr_mid = extension_metrics$expression))
+extension_metrics$is_readthrough_in_sample <-
+  (extension_metrics$RT_rate >= extension_metrics$RT_min_learned) & (extension_metrics$RT_rate <= extension_metrics$RT_max_learned) &
+  (extension_metrics$percentage_of_non_zero_bp >= extension_metrics$percetagemin_learned) & (extension_metrics$drop_off <= extension_metrics$RT_dropoff_max) &
+  (extension_metrics$expression >= 0.1) & (extension_metrics$first_quartile_of_the_length >= extension_metrics$index_of_first_nonzero) &
+  (extension_metrics$index_of_last_nonzero >= extension_metrics$last_quartile_of_the_length)
+extension_metrics_all <- extension_metrics
+table(conserved_SCR_gene = extension_metrics$jungreis_detected, SCR_detected_in_library = extension_metrics$is_readthrough_in_sample, useNA = "ifany")
+```
+
+Skipped from the source: the plots of chunk 1 (l.251-321, density/ECDF of CDS expression by call) and, in chunks 3-4,
+a second set of threshold curves fitted with 20 classes of CDS expression (l.434-519). The source comments say, and
+the code confirms, that this second set is only plotted: the calls used afterwards are those of chunk 1 (the re-read
+of the table that would have replaced them is disabled, change 8 of the source header).
+
+# Part 2 - Previous Figure 5: matrix and clusters (the starting point of Part 4)
+
+## Three states per gene and library
+
+```{r p2-states}
+heatmap_data <- extension_metrics_all
+heatmap_data_with_cds <- merge(heatmap_data, selected_cds_fpkm, c("transcript_id", "Custom.file.name"))
+cds_stats_per_gene <- heatmap_data_with_cds %>% group_by(transcript_id) %>%
+  summarise(mean_main_orf = mean(expression_main_orf), sd_main_orf = sd(expression_main_orf))
+heatmap_data_with_cds <- merge(heatmap_data_with_cds, cds_stats_per_gene, "transcript_id")
+heatmap_data_with_cds <- heatmap_data_with_cds %>% mutate(z_score = (expression_main_orf - mean_main_orf) / sd_main_orf)
+heatmap_data <- heatmap_data_with_cds
+heatmap_data$is_readthrough_in_sample_num <- as.integer(as.logical(heatmap_data$is_readthrough_in_sample))
+# 10 = SCR detected and CDS FPKM >= 10; 2 = expressed (CDS FPKM >= 10) but no SCR; 1 = otherwise (not expressed enough)
+heatmap_data <- heatmap_data %>%
+  mutate(expression_SCR = case_when(is_readthrough_in_sample_num == 1 & expression_main_orf >= 10 ~ 10,
+                                    is_readthrough_in_sample_num != 1 & expression_main_orf >= 10 ~ 2,
+                                    TRUE ~ 1))
+table(heatmap_data$expression_SCR)
+```
+
+Note: a gene with SCR detected but CDS FPKM < 10 in that library counts as "1" (not expressed enough), like a gene
+without reads: the CDS expression cut-off of 10 FPKM applies to every cell.
+
+```{r p2-matrix}
+old_states <- acast(heatmap_data, cds_id ~ Custom.file.name, function(x) { sort(as.character(x))[1] },
+           value.var = "expression_SCR", fill = "1")
+class(old_states) <- "numeric"
+old_states <- old_states[rowSums(old_states == 10) > 1, ]                         # keep genes with SCR detected in at least 2 libraries
+old_scr_rate <- acast(heatmap_data, cds_id ~ Custom.file.name, function(x) { sort(as.character(x))[1] },
+                        value.var = "RT_rate", fill = "none")   # SCR rate per cell (used by S48)
+class(old_scr_rate) <- "numeric"
+old_scr_rate <- old_scr_rate[rownames(old_states), ]
+cat("matrix:", nrow(old_states), "genes x", ncol(old_states), "libraries;", round(100 * mean(old_states == 10), 1), "% of cells with SCR detected\n")
+old_states_to_save <- old_states
+write.table(old_states_to_save, file = file.path(OUT, "previous_fig5_state_matrix.tsv"))
+check_table("previous_fig5_state_matrix.tsv")
+```
+
+## Sample annotation (column annotation)
+
+```{r p2-samples}
+library_table <- read.delim(input_file("metadata_table_percentage_mapped_reads.tsv"))
+ribo_library_info <- library_table[library_table$Library.type == "ribo", ]
+ribo_library_info <- ribo_library_info[match(colnames(old_states), ribo_library_info$Custom.file.name), ]
+ribo_library_info$Sample_category <- gsub(" ", "_", ribo_library_info$Sample_category)
+# nuclease used to digest the mRNA in each Ribo-seq study (affects footprint shape)
+ribo_library_info <- ribo_library_info %>% mutate(nuclease = case_when(
+  Project_name %in% c("Dunn2013", "Luo2018", "Zhang2018", "Jang2021") ~ "MNase",
+  Project_name %in% c("Chen2017") ~ "T1",
+  TRUE ~ "RNAseI"))
+sample_annotation <- ribo_library_info[, c("Sample_category", "Project_name", "nuclease")]
+row.names(sample_annotation) <- colnames(old_states)
+sample_annotation <- as.data.frame(sample_annotation[, c(1, 3)])
+row.names(sample_annotation) <- colnames(old_states)
+write.table(sample_annotation, file.path(OUT, "previous_fig5_sample_annotation.tsv"))
+check_table("previous_fig5_sample_annotation.tsv")
+table(sample_annotation$Sample_category)
+```
+
+Skipped from the source: `second_orf_FPKM_heatmap` (l.609-622, a matrix of extension FPKM whose export is commented
+out) and the colour palettes of side heatmaps.
+
+## Clustering genes and samples (Ward's method)
+
+Each gene is a row of 3-state values across libraries. Genes with similar patterns (for example "SCR in all head
+samples") are grouped by hierarchical clustering: Euclidean distance between rows, then Ward's method (`ward.D2`), which
+merges the groups that least increase the within-group variance. The same is done for the libraries (columns).
+
+```{r p2-cluster}
+cluster_method_var <- "ward.D2"
+gene_distances <- dist(old_states, method = "euclidean"); old_gene_tree <- hclust(gene_distances, method = cluster_method_var)
+sample_distances <- dist(t(old_states), method = "euclidean"); old_sample_tree <- hclust(sample_distances, method = cluster_method_var)
+gene_region_info <- read.delim(input_file("non_counts_info_about_genes.tsv"))
+clusters <- cutree(old_gene_tree, k = FIG5_K_GENES)
+clusters <- as.data.frame(clusters); clusters$cds_id <- rownames(clusters)
+gene_annotation <- merge(gene_region_info, clusters, "cds_id")
+gene_annotation <- gene_annotation[, c(2, 7)]                                      # transcript_id and cluster (column positions as in the source)
+```
+
+## Row annotation (genes)
+
+```{r p2-rows}
+category_genes_Jungreis2016 <- read.delim(input_file("category_genes_Jungreis2016.tsv"), header = FALSE)
+colnames(category_genes_Jungreis2016) <- c("transcript_id", "gene_ID", "stop_codon", "15bp_before", "nt_after", "codon_after", "15bp_after")
+gene_row_info <- gene_region_info[, c("transcript_id", "orf", "annotated")]
+gene_row_info$cds_id <- rownames(gene_row_info)
+gene_row_info <- merge(gene_row_info, category_genes_Jungreis2016[, c("transcript_id", "stop_codon", "gene_ID")], "transcript_id")
+# conserved SCR = the updated conserved set (Jungreis 2016 + FlyBase), as the published row annotation (source change 7)
+gene_row_info$annotated <- ifelse(gene_row_info$gene_ID %in% flybase_scr_genes_converted_to_old_version$primary_old, "conservation_SCR", "non_SCR")
+rownames(gene_row_info) <- gene_row_info$cds_id
+gene_row_info$gene_of_interested <- ifelse(gene_row_info$gene_ID == gene_id, "gene_of_interest", "not_gene_of_interest")
+gene_row_info <- merge(gene_row_info, scored_genes[, c("gene_ID", "final_score", "stop_codon_identity_nt.main", "seq_identity_nt.second",
+                                              "seq_identity_prot.second", "length_second_orf")], "gene_ID", sort = FALSE)
+gene_annotation <- merge(gene_row_info, gene_annotation, "transcript_id", sort = FALSE, all.y = TRUE)
+rownames(gene_annotation) <- gene_annotation$cds_id
+gene_annotation <- gene_annotation[gene_annotation$orf == "second_orf", ]
+gene_annotation <- gene_annotation %>% mutate(score_group = case_when(gene_ID %in% scored_genes[scored_genes$final_score >= FIG5_TB[2], ]$gene_ID ~ "high", TRUE ~ "low"))
+first_pass_annotation <- as.data.frame(gene_annotation[, c("annotated", "stop_codon", "final_score", "gene_of_interested", "score_group")])   # l.750 (used by S48)
+rownames(first_pass_annotation) <- rownames(gene_annotation); colnames(first_pass_annotation)[1] <- "conserved"
+```
+
+## The cluster table (cut in dendrogram order)
+
+The gene tree is cut into 7 clusters, numbered **in the order of the dendrogram** (top to bottom of the heatmap) with
+`dendextend::cutree(order_clusters_as_data = FALSE)`; these are the cluster numbers of the page. Gene names and
+symbols come from org.Dm.eg.db (here: the lookup table made with the same calls).
+
+```{r p2-cluster-table}
+gene_names <- read.delim(input_file("gene_names_fig5_org.Dm.eg.db_3.21.0.tsv"), quote = "", stringsAsFactors = FALSE)
+all_clusters_table <- dendextend::cutree(old_gene_tree, k = FIG5_K_GENES, order_clusters_as_data = FALSE)
+all_clusters_table <- as.data.frame(all_clusters_table)
+all_clusters_table$cds_id <- rownames(all_clusters_table)
+all_clusters_table$transcript_id <- gsub("_second_orf", "", all_clusters_table$cds_id)
+all_clusters_table <- merge(all_clusters_table, gene_region_info[!duplicated(gene_region_info$transcript_id), c("transcript_id", "gene_ID")], "transcript_id")
+all_clusters_table$gene_name <- gene_names$gene_name[match(all_clusters_table$gene_ID, gene_names$gene_ID)]   # source: mapIds(GENENAME)
+all_clusters_table$symbol <- gene_names$symbol[match(all_clusters_table$gene_ID, gene_names$gene_ID)]         # source: mapIds(SYMBOL)
+write.table(all_clusters_table, file.path(OUT, "previous_fig5_gene_clusters.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+check_table("previous_fig5_gene_clusters.tsv")
+table(cluster = all_clusters_table$all_clusters_table)
+```
+
+```{r p2-row-annotation}
+old_gene_annotation <- as.data.frame(gene_annotation[, c("annotated", "stop_codon", "final_score", "stop_codon_identity_nt.main", "seq_identity_nt.second",
+                         "seq_identity_prot.second", "length_second_orf", "gene_ID")])                              # l.1287
+rownames(old_gene_annotation) <- rownames(gene_annotation); colnames(old_gene_annotation)[1] <- "conserved"
+old_gene_annotation <- merge(old_gene_annotation, all_clusters_table[, c("gene_ID", "all_clusters_table")], "gene_ID", sort = FALSE)               # l.1294
+old_gene_annotation <- merge(old_gene_annotation, all_clusters_table[, c("gene_ID", "symbol")], "gene_ID", sort = FALSE)                           # l.1459
+# genes validated experimentally (named on the heatmap)
+old_gene_annotation <- old_gene_annotation %>% mutate(verified_genes = case_when(tolower(symbol) %in% c("kel", "heca", "tj", "vvl", "syn", "sps2", "bthd", "dark", "mif3", "yem",
+                                                                    "bi", "tadr", "hk", "cg6282", "adgf-a") ~ symbol, TRUE ~ NA))
+write.table(old_gene_annotation, file.path(OUT, "previous_fig5_gene_annotation.tsv"))
+check_table("previous_fig5_gene_annotation.tsv")
+old_gene_annotation %>% group_by(cluster = all_clusters_table) %>%
+  summarise(n_genes = n(), pct_conserved_SCR = round(100 * mean(conserved == "conservation_SCR"), 1),
+            pct_UGA = round(100 * mean(stop_codon == "TGA"), 1), median_score = median(final_score))
+```
+
+Check on alignment (done while building this notebook): the row annotation is written in the same row order as the
+matrix (all 691 genes), so the heatmap, which takes the annotation by position, labels every row correctly.
+
+# Part 3 - Translation efficiency table (`fig5_te_table.R`)
+
+## Read counts of paired Ribo-seq and RNA-seq libraries
+
+For the expression panel (previous and updated figure), each Ribo-seq library is paired with an RNA-seq library of the same sample (`group_TE` in the
+metadata). Read counts of CDS and extension are combined into one table (run_figure5.sh step 3).
+
+```{r p3-counts}
+ribo_counts <- read.delim(input_file("ribo_counts_CDS_extension_featurecounts.tsv")); rna_counts <- read.delim(input_file("rna_counts_CDS_extension_featurecounts.tsv"))
+library_info <- read.delim(input_file("metadata_table_percentage_mapped_reads.tsv"))
+rna_libraries <- intersect(library_info$name_in_gene_counts[library_info$Library.type == "rna"], names(rna_counts))
+counts <- merge(ribo_counts, rna_counts[, c("cds_id", rna_libraries)], "cds_id")
+write.table(counts, file.path(OUT, "counts_ribo_corrected_rna_featurecounts.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+cat("counts: ribo", ncol(ribo_counts) - 6, "+ rna", length(rna_libraries), "columns;", nrow(counts), "rows\n")
+```
+
+## TMM-normalised FPKM and translation efficiency
+
+```{r p3-fpkm}
+paired_libraries <- library_table[!is.na(library_table$group_TE) & !(library_table$group_TE %in% c(19, 20, 21, 56:61)), ]
+paired_library_names <- as.character(paired_libraries$name_in_gene_counts)
+gene_counts_CDS <- read.delim(file.path(OUT, "counts_ribo_corrected_rna_featurecounts.tsv"), stringsAsFactors = FALSE)
+gene_counts_CDS <- gene_counts_CDS[, -c(2, 3, 4, 5)]
+gene_counts_CDS <- gene_counts_CDS %>% separate(cds_id, c("transcript", "orf", "orf_word"), sep = "_")
+gene_counts_CDS$transcript_id <- gene_counts_CDS$transcript
+gene_counts_CDS <- gene_counts_CDS %>% unite(Orf, c("orf", "orf_word"), sep = "_")
+gene_counts_CDS$orf <- gene_counts_CDS$Orf
+gene_counts_CDS <- gene_counts_CDS %>% unite(cds_id, c("transcript", "Orf"), sep = "_")
+cds_tab <- read.delim(input_file("CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv"), header = FALSE)
+colnames(cds_tab) <- c("transcript_id", "gene_ID", "CDS_length"); cds_tab <- cds_tab[, -3]
+gene_counts_CDS <- merge(gene_counts_CDS, cds_tab, "transcript_id")
+gene_counts_CDS <- gene_counts_CDS[, c("transcript_id", "cds_id", "orf", "gene_ID", "length", paired_library_names)]
+count_table <- gene_counts_CDS
+rownames(count_table) <- count_table$cds_id
+extension_counts <- count_table[count_table$orf == "second_orf", ]; rownames(extension_counts) <- extension_counts$transcript_id
+extension_counts <- extension_counts[, -c(1:4)]
+extension_counts <- extension_counts[extension_counts$length > 15, ]                          # extension longer than 15 nt
+extension_counts <- extension_counts[, -c(1)]; extension_counts <- extension_counts[, paired_library_names]
+kept_transcripts <- rowSums(extension_counts > 0) >= 1                              # extension with reads in at least 1 library
+kept_transcripts <- rownames(extension_counts[kept_transcripts, ])
+count_table <- count_table[count_table$transcript_id %in% kept_transcripts, ]
+region_info <- count_table[, c(1, 2:5)]
+gene_length <- region_info$length
+count_table <- count_table[, -c(1, 2:5)]; count_table <- count_table[, paired_library_names]
+to_fpkm <- function(count_matrix, normalisation) convertCounts(count_matrix, unit = "fpkm", geneLength = gene_length, log = FALSE, normalize = normalisation)
+if (FIG5_TE_NORM == "separate") {                                # TMM within each library type
+  library_type <- paired_libraries$Library.type[match(colnames(count_table), paired_libraries$name_in_gene_counts)]; stopifnot(!anyNA(library_type))
+  fpkm_long <- do.call(cbind, lapply(split(colnames(count_table), library_type), function(k) to_fpkm(as.matrix(count_table[, k]), "tmm")))[, colnames(count_table)]
+} else fpkm_long <- to_fpkm(as.matrix(count_table), if (FIG5_TE_NORM == "joint") "tmm" else "none")
+fpkm_long <- as.data.frame(fpkm_long); fpkm_long$cds_id <- rownames(fpkm_long)
+fpkm_long <- reshape2::melt(fpkm_long)
+colnames(fpkm_long) <- c("cds_id", "name_in_gene_counts", "expression")
+fpkm_long <- merge(fpkm_long, paired_libraries, "name_in_gene_counts")
+fpkm_long <- merge(fpkm_long, region_info, "cds_id")
+fpkm_long$orf <- as.factor(fpkm_long$orf)
+fpkm_long$name_in_gene_counts <- as.factor(fpkm_long$name_in_gene_counts)
+fpkm_long$expression <- as.numeric(fpkm_long$expression)
+cat(length(kept_transcripts), "transcripts kept;", length(paired_library_names), "libraries in", length(unique(paired_libraries$group_TE)), "Ribo/RNA pairs\n")
+```
+
+```{r p3-te}
+make_te_table <- function(mat_file, cluster_file, out_name) {
+  cds_fpkm <- fpkm_long[fpkm_long$orf == "main_orf", ]
+  paired_fpkm <- cds_fpkm %>% group_by(group_TE, transcript_id, gene_ID) %>%
+    summarise(ribo_expr = expression[Library.type == "ribo"], ribo_sample = Custom.file.name[Library.type == "ribo"],
+              rna_expr = expression[Library.type == "rna"], rna_sample = Custom.file.name[Library.type == "rna"],
+              TE = ribo_expr / rna_expr, .groups = "drop") %>% drop_na(TE)
+  paired_fpkm <- na.omit(paired_fpkm)
+  paired_fpkm[paired_fpkm == Inf] <- 1
+  colnames(paired_fpkm)[5] <- "sample"
+  # per-sample SCR state of each gene, from the matrix of Part 2 (read back from text, as the source)
+  state_wide <- read.csv(mat_file, sep = "", stringsAsFactors = FALSE, check.names = FALSE)
+  cluster_table <- read.delim(cluster_file, stringsAsFactors = FALSE)
+  state_long <- state_wide %>% as.data.frame() %>% rownames_to_column("cds_id") %>%
+    pivot_longer(-cds_id, names_to = "sample", values_to = "SCR_detected") %>% mutate(transcript_id = sub("_second_orf$", "", cds_id))
+  TE_with_SCR <- merge(paired_fpkm, state_long, by = c("transcript_id", "sample"))
+  TE_with_SCR <- TE_with_SCR %>% mutate(SCR_detected = coalesce(SCR_detected, 1))
+  gene_tiers <- read.delim(catalogue_file, stringsAsFactors = FALSE) %>%
+    mutate(tier_group = case_when(final_score >= FIG5_TB[1] ~ "tier1", final_score >= FIG5_TB[2] ~ "tier2", final_score >= FIG5_TB[3] ~ "tier3", TRUE ~ "tier4"))
+  TE_with_SCR <- merge(TE_with_SCR, gene_tiers[, c("gene_ID", "tier_group")], "gene_ID", all.x = TRUE)
+  TE_with_SCR <- TE_with_SCR %>% mutate(tier_group = case_when(is.na(tier_group) ~ "non\nSCR", TRUE ~ tier_group))
+  TE_with_SCR$tier_group <- factor(TE_with_SCR$tier_group, levels = c("tier1", "tier2", "tier3", "tier4", "non\nSCR"))
+  TE_with_SCR <- TE_with_SCR %>% mutate(SCR_group = case_when(SCR_detected == 1 ~ "nExp", SCR_detected == 2 ~ "nSCR", SCR_detected == 10 ~ "SCR"))
+  TE_with_SCR$SCR_group <- factor(TE_with_SCR$SCR_group, levels = c("SCR", "nSCR", "nExp"))
+  TE_with_SCR <- TE_with_SCR[TE_with_SCR$SCR_detected != 1, ]                     # only expressed cells
+  TE_with_SCR$SCR_group_tier <- interaction(TE_with_SCR$tier_group, TE_with_SCR$SCR_group)
+  TE_with_SCR$SCR_group_tier <- factor(TE_with_SCR$SCR_group_tier, levels = c("tier1.SCR", "tier1.nSCR", "tier1.nExp", "tier2.SCR", "tier2.nSCR", "tier2.nExp"))
+  TE_with_SCR$final_score_group <- TE_with_SCR$SCR_group_tier
+  TE_with_SCR <- merge(TE_with_SCR, cluster_table[, c("gene_ID", "all_clusters_table")], "gene_ID", all.x = TRUE)
+  TE_with_SCR$SCR_group_cluster <- interaction(TE_with_SCR$all_clusters_table, TE_with_SCR$SCR_group)
+  TE_with_SCR$SCR_group_cluster <- factor(TE_with_SCR$SCR_group_cluster, levels = paste(rep(1:8, each = 2), c("SCR", "nSCR"), sep = "."))
+  TE_with_SCR$final_score_group <- TE_with_SCR$SCR_group_cluster
+  # 3'UTR / 5'UTR lengths: carried over by transcript from the authors' interactive table (source of these columns not found)
+  utr_table <- read.delim(input_file("TE_with_SCR_reference_UTR_lengths.tsv"), stringsAsFactors = FALSE)
+  utr_lengths <- utr_table[!duplicated(utr_table$transcript_id), c("transcript_id", "length_three_utr", "length_five_utr")]
+  TE_with_SCR <- merge(TE_with_SCR, utr_lengths, "transcript_id", all.x = TRUE)
+  TE_with_SCR$orf <- "main_orf"
+  column_order <- c("transcript_id", "gene_ID", "sample", "group_TE", "orf", "ribo_expr", "rna_expr", "rna_sample", "TE", "cds_id",
+               "SCR_detected", "tier_group", "SCR_group", "SCR_group_tier", "final_score_group", "all_clusters_table",
+               "SCR_group_cluster", "length_three_utr", "length_five_utr")
+  TE_with_SCR <- TE_with_SCR[, c(column_order, setdiff(names(TE_with_SCR), column_order))]
+  write.table(TE_with_SCR, file.path(OUT, out_name), sep = "\t", quote = FALSE, row.names = FALSE)
+  TE_with_SCR
+}
+te_table_previous <- make_te_table(file.path(OUT, "previous_fig5_state_matrix.tsv"), file.path(OUT, "previous_fig5_gene_clusters.tsv"), "TE_with_SCR.tsv")
+check_table("TE_with_SCR.tsv")
+cat(nrow(te_table_previous), "gene x sample rows,", length(unique(te_table_previous$gene_ID)), "genes\n")
+```
+
+The factor levels of `SCR_group_cluster` run up to cluster 8 (written for the preprint's 8 clusters); with 7 clusters the
+last two levels are simply empty. This does not change any value.
+
+
+# Part 4 - Updated calls
+
+Two things change compared with Part 1:
+
+1. **Thresholds depend on extension coverage and length.** Long extensions have gaps by chance more often than short
+   ones. The minimum % of covered nucleotides (5th percentile) and the maximum drop-off (95th percentile) of conserved
+   SCR genes are now modelled by quantile regression on log extension FPKM and log extension length (natural splines).
+   Every gene has the same total weight, so genes seen in many libraries do not dominate.
+2. **The extension reads must exceed background.** A background model, fitted on extensions that the classifier
+   rejects, gives each gene in each sample a P value for its number of extension reads. SCR needs P < 0.05.
+3. **Thresholds above the fitted expression range keep tracking expression.** The curves are fitted on extension FPKM
+   0.44-223 (1st-99th percentile of the reference observations). Below that range the value at 0.44 FPKM is used. Above
+   223 FPKM the fitted curve is continued (a natural spline is a straight line on the log scale there), never less
+   strict than at 223 FPKM. Holding the 223-FPKM value instead let very highly expressed extensions pass too easily.
+
+Each cell then has one of four states: **1** not expressed (CDS FPKM < 10), **2** insufficient sampling (fewer than 3
+extension reads expected, even if the gene read through), **3** SCR not detected, **10** SCR detected.
+
+```{r p4-thresholds}
+suppressPackageStartupMessages({ library(data.table); library(splines) })
+genes <- fread(input_file("fig5_candidate_genes.tsv"))
+# reference observations: conserved SCR genes of tiers 1-2 with reads spread over the extension (as in Part 1)
+reference_obs <- as.data.table(extension_metrics)[expression >= 0.1 & RT_rate < 2 & first_quartile_of_the_length >= index_of_first_nonzero &
+                         index_of_last_nonzero >= last_quartile_of_the_length & jungreis_detected == TRUE &
+                         transcript_id %in% scored_genes$transcript_id[scored_genes$final_score >= FIG5_TB[2]],
+                       .(gene_ID, library = Custom.file.name, expression, length, cov = percentage_of_non_zero_bp, drop = drop_off)]
+# predictors are limited to the range supported by the reference set
+reference_range <- list(E = unname(quantile(reference_obs$expression, c(.01, .99))), L = unname(quantile(reference_obs[, .(L = length[1]), by = gene_ID]$L, c(.025, .975), type = 1)))
+clamp_log_expression <- function(v) log(pmin(pmax(v, reference_range$E[1]), reference_range$E[2])); clamp_log_length <- function(v) log(pmin(pmax(v, reference_range$L[1]), reference_range$L[2]))
+ref_log_expression <- clamp_log_expression(reference_obs$expression); ref_log_length <- clamp_log_length(reference_obs$length)
+spline_basis <- function(x, reference_values, limits) ns(x, knots = quantile(reference_values, seq(0, 1, length.out = 4))[2:3], Boundary.knots = log(limits))
+design_matrix <- function(d) unname(cbind(1, spline_basis(clamp_log_expression(d$expression), ref_log_expression, reference_range$E), spline_basis(clamp_log_length(d$length), ref_log_length, reference_range$L)))
+# quantile regression by iteratively reweighted least squares (Hunter & Lange 2000), on the log scale
+fit_quantile <- function(X, y, gene_weight, quantile_level) {
+  coef <- lm.wfit(X, y, gene_weight)$coefficients
+  for (eps in c(1e-2, 1e-3, 1e-4, 1e-5, 1e-6)) for (i in 1:300) {
+    irls_weight <- gene_weight / (eps + abs(y - drop(X %*% coef)))
+    new_coef <- solve(crossprod(X * irls_weight, X), crossprod(X, irls_weight * y + (2 * quantile_level - 1) * gene_weight)); done <- max(abs(new_coef - coef)) < 1e-7; coef <- new_coef
+    if (done) break
+  }
+  drop(coef)
+}
+gene_weight <- 1 / ave(rep(1, nrow(reference_obs)), reference_obs$gene_ID, FUN = sum); gene_weight <- gene_weight / mean(gene_weight)        # same total weight per gene
+coef_coverage <- fit_quantile(design_matrix(reference_obs), log(reference_obs$cov), gene_weight, 0.05); coef_dropoff <- fit_quantile(design_matrix(reference_obs), log(reference_obs$drop + 0.001), gene_weight, 0.95)
+cat(nrow(reference_obs), "reference observations from", uniqueN(reference_obs$gene_ID), "genes\n")
+# the thresholds as applied: fitted curve inside the range, FPKM held at the boundary below it, curve continued above it
+thresholds <- function(d) {
+  min_cov <- pmin(exp(drop(design_matrix(d) %*% coef_coverage)), 1); max_drop <- pmax(exp(drop(design_matrix(d) %*% coef_dropoff)) - 0.001, 0)
+  out <- list(cov = min_cov, drop = max_drop, cov_clamp = min_cov, drop_clamp = max_drop)
+  above <- which(!is.na(d$expression) & d$expression > reference_range$E[2])
+  if (length(above)) {
+    X <- unname(cbind(1, spline_basis(log(d$expression[above]), ref_log_expression, reference_range$E), spline_basis(clamp_log_length(d$length[above]), ref_log_length, reference_range$L)))
+    out$cov[above] <- pmax(pmin(exp(drop(X %*% coef_coverage)), 1), min_cov[above]); out$drop[above] <- pmin(pmax(exp(drop(X %*% coef_dropoff)) - 0.001, 0), max_drop[above]) }
+  out }
+example_thresholds <- CJ(expression = c(1, 10, 100), length = c(30, 150, 900))
+example_thresholds[, `:=`(min_coverage = round(pmin(exp(drop(design_matrix(example_thresholds) %*% coef_coverage)), 1), 2), max_dropoff = round(pmax(exp(drop(design_matrix(example_thresholds) %*% coef_dropoff)) - 0.001, 0), 2))]
+example_thresholds
+```
+
+```{r p4-states}
+background <- fread(input_file("fig5_background_model_per_sample.tsv"))
+plastid_metrics <- as.data.table(read.csv(input_file("fig5_ribo_per_sample_extension_metrics_plastid.tsv"), sep = "", stringsAsFactors = FALSE))
+plastid_metrics <- plastid_metrics[, .(transcript_id, library = Custom.file.name, expression, length, drop_off, percentage_of_non_zero_bp, index_of_first_nonzero,
+             first_quartile_of_the_length, index_of_last_nonzero, last_quartile_of_the_length)]
+calls <- merge(background, plastid_metrics, by = c("transcript_id", "library")); stopifnot(nrow(calls) == nrow(background))
+for (v in c("index_of_first_nonzero", "index_of_last_nonzero")) data.table::set(calls, j = v, value = suppressWarnings(as.numeric(calls[[v]])))
+applied <- thresholds(calls); calls[, `:=`(cov_min = applied$cov, drop_max = applied$drop)]
+calls[, spatial := expression >= 0.1 & first_quartile_of_the_length >= index_of_first_nonzero & index_of_last_nonzero >= last_quartile_of_the_length &
+                percentage_of_non_zero_bp >= cov_min & drop_off <= drop_max]
+calls[is.na(spatial), spatial := FALSE]
+calls[, detected := expressed & spatial & ext_reads > 0 & (1 - BG3_score) < BG_P]
+calls[, state := fifelse(!expressed, 1L, fifelse(detected, 10L, fifelse(expected_reads < MIN_EXPECTED, 2L, 3L)))]
+libraries <- colnames(old_states)                                            # same libraries and order as Part 2
+to_matrix <- function(v, fill) { y <- dcast(calls, gene_ID ~ library, value.var = v); m <- as.matrix(y[, ..libraries]); rownames(m) <- y$gene_ID; m[is.na(m)] <- fill; m }
+state_matrix <- to_matrix("state", 1L); expected_reads_matrix <- to_matrix("expected_reads", 0)        # no row for a gene x library = not expressed
+state_matrix <- state_matrix[genes[gene_ID %in% rownames(state_matrix), gene_ID], ]
+cat(nrow(state_matrix), "candidate genes with per-sample data\n")
+table(state = state_matrix)
+```
+
+## Which genes are shown
+
+Genes with SCR detected in at least 2 samples that are in tiers 1-2 (score >= 9), plus the luciferase-validated genes of
+any tier.
+
+```{r p4-select}
+n_samples_detected <- rowSums(state_matrix == 10)
+shown_genes <- genes[gene_ID %in% rownames(state_matrix)][(n_samples_detected[gene_ID] >= 2 | validated) & (tier %in% c("T1", "T2") | validated)]
+shown_states <- state_matrix[shown_genes$gene_ID, ]
+write.table(data.frame(gene_ID = rownames(shown_states), shown_states, check.names = FALSE), file.path(OUT, "fig5_two_block_states.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+check_table("fig5_two_block_states.tsv")
+cat(nrow(shown_genes), "genes:", sum(shown_genes$conserved), "conserved SCR,", sum(shown_genes$validated), "validated\n")
+```
+
+# Part 5 - Two gene blocks and 8 clusters
+
+Genes whose canonical ORF is translated in only some tissues would form clusters that only say "not expressed here".
+So the genes are split first: **broad** = CDS FPKM >= 10 in at least half of the libraries of at least 4 of the 7 sample
+categories with >= 4 libraries; **restricted** = the rest. Each block is clustered separately (Euclidean distance,
+Ward.D2) and cut into 2 and 6 clusters, numbered C1-C8 from top to bottom. The sample tree uses the broad block only.
+
+```{r p5-cluster}
+sample_category <- as.character(sample_annotation[libraries, "Sample_category"])
+main_categories <- c("early_embryo", "late_embryo", "heads", "bodies", "ovaries", "oocyte", "S2_cells")
+is_broad <- rowSums(sapply(main_categories, function(k) rowMeans(shown_states[, sample_category == k] != 1) >= 0.5)) >= 4
+block_genes <- list(restricted = rownames(shown_states)[!is_broad], broad = rownames(shown_states)[is_broad])
+sapply(block_genes, length)
+gene_trees <- lapply(block_genes, function(i) hclust(dist(shown_states[i, ]), "ward.D2"))
+sample_tree <- hclust(dist(t(shown_states[block_genes$broad, ])), "ward.D2")
+cluster_by_gene <- integer(0); clusters_before <- 0
+for (block in names(block_genes)) {
+  block_clusters <- stats::cutree(gene_trees[[block]], K_BLOCK[[block]])
+  top_to_bottom <- as.integer(unique(block_clusters[gene_trees[[block]]$order]))
+  cluster_by_gene <- c(cluster_by_gene, setNames(match(block_clusters, top_to_bottom) + clusters_before, names(block_clusters))); clusters_before <- clusters_before + K_BLOCK[[block]]
+}
+gene_order <- unlist(lapply(names(block_genes), function(block) block_genes[[block]][gene_trees[[block]]$order]), use.names = FALSE)      # rows, top to bottom
+genes_ordered <- shown_genes[match(gene_order, gene_ID)]
+gene_clusters <- data.table(row = seq_along(gene_order), gene_ID = gene_order, symbol = genes_ordered$symbol, block = ifelse(gene_order %in% block_genes$broad, "broad", "restricted"),
+                  cluster = paste0("C", cluster_by_gene[gene_order]))
+save_table(gene_clusters, "fig5_two_block_gene_clusters.tsv")
+check_table("fig5_two_block_gene_clusters.tsv")
+cluster_of_row <- as.integer(sub("C", "", gene_clusters$cluster)); n_genes_shown <- length(gene_order); n_clusters <- sum(K_BLOCK)
+ordered_states <- shown_states[gene_order, ]
+table(cluster = factor(gene_clusters$cluster, levels = paste0("C", 1:n_clusters)))
+```
+
+# Part 6 - Expression in SCR+ vs SCR- samples
+
+For each gene, log2FC = mean(log2 FPKM, SCR+ samples) - mean(log2 FPKM, SCR- samples), for Ribo-seq and RNA-seq.
+**Both** groups are restricted to samples with >= 3 expected extension reads; otherwise SCR+ samples are simply the ones
+with more sequencing evidence. Genes need >= 3 samples in each group and clusters >= 12 such genes. The 5 % lowest and
+highest values are trimmed; paired one-sided Wilcoxon test (Ribo > RNA), Benjamini-Hochberg correction.
+
+```{r p6-violin}
+te_states <- ordered_states; te_states[te_states == 3] <- 2L; te_states[expected_reads_matrix[gene_order, ] < MIN_EXPECTED & te_states != 1] <- 1L; te_states[ordered_states == 2] <- 1L
+rownames(te_states) <- paste0(genes_ordered$transcript_id, "_second_orf")
+write.table(as.data.frame(te_states), file.path(OUT, "fig5_two_block_te_matrix.tsv"), sep = " ", quote = FALSE)
+write.table(data.frame(gene_ID = gene_order, all_clusters_table = cluster_of_row), file.path(OUT, "fig5_two_block_te_clusters.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+te_table_updated <- make_te_table(file.path(OUT, "fig5_two_block_te_matrix.tsv"), file.path(OUT, "fig5_two_block_te_clusters.tsv"), "TE_with_SCR_two_block.tsv")
+set.seed(1)
+te_cells <- as.data.table(te_table_updated)[SCR_group %in% c("SCR", "nSCR") & orf == "main_orf"]
+gene_expression <- te_cells[, .(ribo = mean(log2(ribo_expr + .1)), rna = mean(log2(rna_expr + .1)), n = .N), by = .(gene_ID, transcript_id, cluster = all_clusters_table, SCR_group)]
+gene_expression <- dcast(gene_expression, gene_ID + transcript_id + cluster ~ SCR_group, value.var = c("ribo", "rna", "n"))
+gene_logfc <- gene_expression[pmin(n_SCR, n_nSCR) >= MIN_SAMPLES][, .(gene_ID, cluster, Ribo = ribo_SCR - ribo_nSCR, RNA = rna_SCR - rna_nSCR)][!is.na(Ribo) & !is.na(RNA)]
+clusters_to_plot <- gene_logfc[, .N, by = cluster][N >= MIN_GENES, cluster]
+violin_values <- melt(gene_logfc[cluster %in% clusters_to_plot], id.vars = c("gene_ID", "cluster"), variable.name = "metric", value.name = "logFC")
+violin_values <- violin_values[, .SD[logFC >= quantile(logFC, .05) & logFC <= quantile(logFC, .95)], by = .(metric, cluster)]
+violin_tests <- dcast(violin_values, gene_ID + cluster ~ metric, value.var = "logFC")[!is.na(Ribo) & !is.na(RNA), .(p = wilcox.test(Ribo, RNA, paired = TRUE, alternative = "greater")$p.value, genes_paired = .N), by = cluster]
+violin_tests[, p_adj := p.adjust(p, "BH")][, sig := fifelse(p_adj < .001, "***", fifelse(p_adj < .01, "**", fifelse(p_adj < .05, "*", "ns")))]
+median_change <- violin_values[, .(pct = (2^median(logFC) - 1) * 100), by = .(cluster, metric)]
+violin_summary <- merge(merge(gene_logfc[, .(genes_qualifying = .N), by = cluster], dcast(median_change, cluster ~ metric, value.var = "pct"), all.x = TRUE), violin_tests, all.x = TRUE)
+save_table(violin_values, "fig5_two_block_violin_values.tsv"); check_table("fig5_two_block_violin_values.tsv")
+save_table(violin_summary, "fig5_two_block_violin_summary.tsv"); check_table("fig5_two_block_violin_summary.tsv")
+violin_summary
+```
+
+## Hand-over to the supplementary notebooks
+
+Suppl. Figs S48, S13, S11 and S52 describe this two-block figure. Their notebooks read the objects saved here.
+
+```{r p6-handover}
+# CDS FPKM of every candidate gene in every library (needed for the SCR rate of S48)
+cds_fpkm <- as.data.table(cds_fpkm_table)[orf == "main_orf", .(transcript_id, library = Custom.file.name, canonical = as.numeric(expression))]
+calls_with_cds <- merge(calls, cds_fpkm, by = c("transcript_id", "library"), all.x = TRUE)
+to_matrix_cds <- function(v) { y <- dcast(calls_with_cds, gene_ID ~ library, value.var = v); m <- as.matrix(y[, ..libraries]); rownames(m) <- y$gene_ID; m }
+saveRDS(list(states = shown_states, gene_clusters = gene_clusters, sample_tree = sample_tree, sample_info = sample_annotation, conserved = setNames(shown_genes$conserved, shown_genes$gene_ID),
+             extension_FPKM = to_matrix_cds("expression"), canonical_FPKM = to_matrix_cds("canonical"),
+             reference = as.data.frame(reference_obs), reference_range = reference_range, coef_coverage = coef_coverage, coef_dropoff = coef_dropoff,
+             points = as.data.frame(merge(calls[expression >= 0.1, .(gene_ID, library, expression, length, cov = percentage_of_non_zero_bp, drop = drop_off, passed = state %in% 10L)],
+                                          genes[, .(gene_ID, conserved)], by = "gene_ID"))),
+        file.path(OUT, "fig5_two_block_objects.rds"))
+```
+
+# Part 7 - GO terms of each cluster
+
+Biological process, background = all genes with Ribo-seq data, P and q < 0.05, at most 3 terms per cluster.
+
+```{r p7-go}
+go_terms <- fread(input_file("fig5_two_block_GO_terms.tsv"))
+if (RUN_GO_ENRICHMENT) {                    # needs the Bioconductor packages clusterProfiler and org.Dm.eg.db
+  suppressPackageStartupMessages({ library(clusterProfiler); library(org.Dm.eg.db) })
+  universe <- as.character(unique(cds_fpkm_table$gene_ID))
+  go_all <- rbindlist(lapply(1:n_clusters, function(k) {
+    go_result <- as.data.frame(enrichGO(gene = gene_clusters$gene_ID[cluster_of_row == k], universe = universe, OrgDb = org.Dm.eg.db, keyType = "ENSEMBL",
+                                readable = TRUE, ont = "BP", pvalueCutoff = 0.05, qvalueCutoff = 0.05))
+    if (nrow(go_result)) data.table(cluster = paste0("C", k), go_result) else NULL }))
+  go_terms <- go_all[!duplicated(go_all$geneID)][, head(.SD, 3), by = cluster]
+}
+go_terms[, .(cluster, Description, Count, p.adjust = signif(p.adjust, 2))]
+```
+
+# Part 8 - The figure
+
+## Annotation tracks
+
+```{r p8-tracks}
+scores_ordered <- scored_genes[match(gene_order, scored_genes$gene_ID), ]
+disorder_table <- fread(input_file("AiUPred_summary.tsv")); setnames(disorder_table, 1, "gene_ID"); disorder <- disorder_table[ORF_Type == "second"][match(gene_order, gene_ID), mean_disorder]
+three_methods <- gene_order %in% read.csv(input_file("3_methods_genes.csv"))$gene_ID
+screen_stats <- fread(input_file("screen_asrun_DGM_codon_rt_analysis.tsv")); screen_library <- fread(input_file("info_about_library.tsv"))
+screen_stats <- merge(screen_stats[comp == "mediumVSlow2" & center == "median"], unique(screen_library[, .(structure_id, gene_ID)], by = "structure_id"), by = "structure_id", all.x = TRUE)
+two_replicates <- merge(screen_stats[rep == 1, .(structure_id, gene_ID, l1 = log2mfc, f1 = fdr)], screen_stats[rep == 2, .(structure_id, l2 = log2mfc, f2 = fdr)], by = "structure_id")
+hit_replicate1 <- two_replicates$l1 > 0 & two_replicates$f1 < .1; hit_replicate2 <- two_replicates$l2 > 0 & two_replicates$f2 < .1; two_replicates[, conf := fifelse(hit_replicate1 %in% TRUE & hit_replicate2 %in% TRUE, 3L, fifelse(hit_replicate1 %in% TRUE | hit_replicate2 %in% TRUE, 2L, 1L))]
+screen_call <- two_replicates[order(-conf, -l1, -l2), .(conf = conf[1]), by = gene_ID][match(gene_order, gene_ID), conf]
+not_confirmed <- gene_order %in% c("FBgn0020637", "FBgn0029834", "FBgn0033667", "FBgn0051140")          # luciferase: not confirmed
+extension_nt <- scores_ordered$length_second_orf; protein_conservation <- scores_ordered$seq_identity_prot.second; score_ordered <- genes_ordered$final_score
+nuclease_of <- setNames(as.character(sample_annotation$nuclease), rownames(sample_annotation))
+genes_of_interest <- as.data.table(read.delim(input_file("fig5_genes_of_interest.tsv"), comment.char = "#"))
+save_table(data.table(gene_clusters, final_score = score_ordered, conserved = genes_ordered$conserved, three_methods = three_methods, protein_conservation = protein_conservation, extension_nt = extension_nt,
+                      mean_disorder = disorder, screening = screen_call, validated = genes_ordered$validated), "fig5_two_block_track_data.tsv")
+check_table("fig5_two_block_track_data.tsv")
+```
+
+## Drawing code
+
+The page is drawn with `grid`, element by element, in inches.
+
+```{r p8-draw-code}
+# ---- layout (inches, origin bottom left) ----
+page_width <- 17.4; page_height <- 14.6; inches <- function(v) unit(v, "in")
+draw_box <- function(x0, y0, w, h, fill, col = NA, lwd = .5) grid.rect(inches(x0), inches(y0), inches(w), inches(h), just = c("left", "bottom"), gp = gpar(fill = fill, col = col, lwd = lwd))
+draw_text <- function(s, x0, y0, size = 8, face = "plain", col = "black", just = "centre", rot = 0) grid.text(s, inches(x0), inches(y0), just = just, rot = rot, gp = gpar(fontsize = size, fontface = face, col = col, lineheight = .95))
+draw_line <- function(xx, yy, col = "black", lwd = .5, lty = 1) grid.lines(inches(xx), inches(yy), gp = gpar(col = col, lwd = lwd, lty = lty))
+heat_top <- 11.7; heat_bottom <- 1.15; cluster_gap <- .06; block_gap <- .22; row_height <- (heat_top - heat_bottom - (n_clusters - 2) * cluster_gap - block_gap) / n_genes_shown
+y_top <- numeric(n_genes_shown); y <- heat_top; for (i in seq_len(n_genes_shown)) { if (i > 1 && cluster_of_row[i] != cluster_of_row[i - 1]) y <- y - if (gene_clusters$block[i] != gene_clusters$block[i - 1]) block_gap else cluster_gap; y_top[i] <- y; y <- y - row_height }
+row_middle <- y_top - row_height / 2; cluster_top <- sapply(1:n_clusters, function(k) max(y_top[cluster_of_row == k])); cluster_bottom <- sapply(1:n_clusters, function(k) min(y_top[cluster_of_row == k]) - row_height); cluster_middle <- (cluster_bottom + cluster_top) / 2
+column_order <- sample_tree$order; sample_group <- stats::cutree(sample_tree, 4)[column_order]; heat_left <- 1.55; cell_width <- .088; group_gap <- .08
+column_left <- heat_left + (seq_along(column_order) - 1) * cell_width + c(0, cumsum(diff(sample_group) != 0)) * group_gap; column_middle <- column_left + cell_width / 2; heat_right <- max(column_left) + cell_width
+track_start <- heat_right + .1; track_position <- list(cons = c(track_start, .22), score = c(track_start + .75, .45), three = c(track_start + 1.3, .2), prot = c(track_start + 1.6, .62), len = c(track_start + 2.32, .62), dis = c(track_start + 3.04, .62), scr = c(track_start + 3.78, .22))
+goi_left <- track_position$scr[1] + .35; go_left <- goi_left + 1.2; violin_left <- go_left + 2.05; violin_width <- page_width - violin_left - .75
+dir.create(file.path(OUT, "figures"), showWarnings = FALSE)
+state_colours <- c(`1` = "white", `2` = "#C9C9C9", `3` = "#86C1F6", `10` = "black")
+category_labels <- c(early_embryo = "early embryo", mid_embryo = "mid embryo", late_embryo = "late embryo", oocyte = "oocyte", pupae = "pupae", larvae = "larvae", S2_cells = "S2 cells", heads = "heads", bodies = "bodies", ovaries = "ovaries")
+category_colours <- c(early_embryo = "#FFF0A8", mid_embryo = "#E09F3E", late_embryo = "#90A955", oocyte = "#F2A7CB", pupae = "#8EDCF5", larvae = "#3A86FF", S2_cells = "#8D8D8D", heads = "#2D6A4F", bodies = "#B08968", ovaries = "#B34E9E")
+nuclease_colours <- c(MNase = "#EDEDED", RNAseI = "black", T1 = "#9E9E9E")
+median_colour <- function(v, all) { r <- range(all, na.rm = TRUE); rgb(colorRamp(c("#000000", "#93251E"))(if (diff(r) > 0) (v - r[1]) / diff(r) else 0), maxColorValue = 255) }
+spread_labels <- function(want, gap, lo, hi) { o <- order(-want); p <- want[o]; for (i in seq_along(p)[-1]) p[i] <- min(p[i], p[i - 1] - gap); if (p[length(p)] < lo) { p[length(p)] <- lo; for (i in rev(seq_along(p))[-1]) p[i] <- max(p[i], p[i + 1] + gap) }; p <- pmin(p, hi); r <- numeric(length(want)); r[o] <- p; r }
+
+draw_figure <- function() {
+  grid.newpage()
+  # dendrograms
+  draw_tree <- function(hc, pos, h2c) { m <- hc$merge; nx <- nh <- numeric(nrow(m)); for (i in seq_len(nrow(m))) { p <- sapply(m[i, ], function(j) if (j < 0) c(pos[-j], 0) else c(nx[j], nh[j])); h <- hc$height[i]; h2c(p[1, ], p[2, ], h); nx[i] <- mean(p[1, ]); nh[i] <- h } }
+  for (block in names(block_genes)) { i <- block_genes[[block]]; pos <- row_middle[match(i, gene_clusters$gene_ID)]; mx <- max(gene_trees[[block]]$height); fx <- function(h) 1.02 - sqrt(h / mx) * .66
+    draw_tree(gene_trees[[block]], pos, function(p, child_height, h) draw_line(c(fx(child_height[1]), fx(h), fx(h), fx(child_height[2])), c(p[1], p[1], p[2], p[2]), lwd = .35)) }
+  posx <- numeric(67); posx[column_order] <- column_middle; mx <- max(sample_tree$height); fy <- function(h) heat_top + .27 + sqrt(h / mx) * .85
+  draw_tree(sample_tree, posx, function(p, child_height, h) draw_line(c(p[1], p[1], p[2], p[2]), c(fy(child_height[1]), fy(h), fy(h), fy(child_height[2])), lwd = .45))
+  draw_text("Genes", .17, (heat_top + heat_bottom) / 2, 11, "bold", rot = 90)
+  for (k in 1:n_clusters) { draw_box(1.07, cluster_bottom[k], .38, cluster_top[k] - cluster_bottom[k], "#D6D6D6"); grid.circle(inches(1.26), inches(cluster_middle[k]), inches(.09), gp = gpar(fill = "white", col = "black", lwd = .6)); draw_text(k, 1.26, cluster_middle[k], 7.5) }
+  for (b in names(block_genes)) { r <- range(y_top[gene_clusters$block == b]); draw_text(sprintf("%s translation (%d)", c(restricted = "Restricted", broad = "Broad")[b], length(block_genes[[b]])), .36, (r[1] - row_height + r[2]) / 2, 8.5, "bold", rot = 90) }
+  # heatmap, column bars
+  for (j in seq_along(column_order)) { l <- column_order[j]; for (v in names(state_colours)[-1]) { i <- which(ordered_states[, l] == as.integer(v)); if (length(i)) grid.rect(inches(rep(column_left[j], length(i))), inches(y_top[i]), inches(cell_width + .002), inches(row_height + .002), just = c("left", "top"), gp = gpar(fill = state_colours[v], col = NA)) }
+    draw_box(column_left[j], heat_top + .05, cell_width, .18, category_colours[sample_category[l]]); draw_box(column_left[j], heat_bottom - .17, cell_width, .12, nuclease_colours[nuclease_of[libraries[l]]]) }
+  for (g in unique(sample_group)) for (k in 1:n_clusters) { j <- which(sample_group == g); draw_box(min(column_left[j]), cluster_bottom[k], max(column_left[j]) + cell_width - min(column_left[j]), cluster_top[k] - cluster_bottom[k], NA, "grey70", .35) }
+  # tracks
+  draw_bars <- function(t, v, lo, hi, fill) { f <- pmin(pmax((v - lo) / (hi - lo), 0), 1); ok <- which(!is.na(f) & f > 0); grid.rect(inches(rep(t[1], length(ok))), inches(y_top[ok]), inches(f[ok] * t[2]), inches(row_height * .92), just = c("left", "top"), gp = gpar(fill = fill, col = NA)) }
+  for (t in track_position) for (k in 1:n_clusters) draw_box(t[1], cluster_bottom[k], t[2], cluster_top[k] - cluster_bottom[k], "#FBFBFB", "grey75", .3)
+  i <- which(genes_ordered$conserved); grid.rect(inches(rep(track_position$cons[1], length(i))), inches(y_top[i]), inches(track_position$cons[2]), inches(row_height), just = c("left", "top"), gp = gpar(fill = "darkgreen", col = NA))
+  i <- which(three_methods); grid.rect(inches(rep(track_position$three[1], length(i))), inches(y_top[i]), inches(track_position$three[2]), inches(row_height), just = c("left", "top"), gp = gpar(fill = "black", col = NA))
+  screen_colours <- c("#D0D0D0", "#333333", "#0066FF"); i <- which(!is.na(screen_call)); grid.rect(inches(rep(track_position$scr[1], length(i))), inches(y_top[i]), inches(track_position$scr[2]), inches(row_height), just = c("left", "top"), gp = gpar(fill = screen_colours[screen_call[i]], col = NA))
+  log_length <- log10(extension_nt + .01); log_length_max <- max(log_length, na.rm = TRUE)
+  draw_bars(track_position$score, score_ordered, 8, 15, "#7E67B0"); draw_bars(track_position$prot, protein_conservation, .25, 1, "#BDBDBD"); draw_bars(track_position$len, log_length, 1, log_length_max, "#BDBDBD"); draw_bars(track_position$dis, disorder, 0, 1, "#BDBDBD")
+  draw_medians <- function(t, v, lo, hi, lab, show = TRUE, vv = v) { m <- sapply(1:n_clusters, function(k) median(v[cluster_of_row == k], na.rm = TRUE)); for (k in 1:n_clusters) { xx <- t[1] + min(max((m[k] - lo) / (hi - lo), 0), 1) * t[2]; col <- median_colour(m[k], m); draw_line(c(xx, xx), c(cluster_bottom[k], cluster_top[k]), col, 1.6, "11")
+      if (show) draw_text(lab(median(vv[cluster_of_row == k], na.rm = TRUE)), min(max(xx, t[1] + .17), t[1] + t[2] - .17), cluster_middle[k], 9.5, "bold", col) } }
+  draw_medians(track_position$score, score_ordered, 8, 15, function(z) z, FALSE); draw_medians(track_position$prot, protein_conservation, .25, 1, function(z) sprintf("%.0f%%", 100 * z)); draw_medians(track_position$len, log_length, 1, log_length_max, function(z) sprintf("%.0f", z), vv = extension_nt); draw_medians(track_position$dis, disorder, 0, 1, function(z) sprintf("%.0f%%", 100 * z))
+  for (k in 1:n_clusters) draw_text(sprintf("%.0f%%", 100 * mean(genes_ordered$conserved[cluster_of_row == k])), track_position$cons[1] + track_position$cons[2] + .24, cluster_middle[k], 10, "bold", "darkgreen")
+  track_titles <- list(cons = "conserved SCR", score = "SCR score", three = "Cons & Ribo & MS", prot = "Protein extension\nconservation", len = "Extension length\n(nt, log10 scale)", dis = "Median disorder\nscore (AIUPred)", scr = "Screening")
+  header_colours <- c(cons = "darkgreen", score = "#5E3C99", three = "#93251E"); for (n in names(track_titles)) { t <- track_position[[n]]; cc <- if (n %in% names(header_colours)) header_colours[n] else "black"; draw_text(track_titles[[n]], t[1] + t[2] / 2, heat_top + .2, 9.5, col = cc, just = "left", rot = 90); draw_line(c(t[1], t[1] + t[2]), rep(heat_top + .08, 2), cc, 1.2) }
+  # screening validation marks and genes of interest
+  named_genes <- copy(genes_of_interest); extra <- setdiff(genes_ordered$symbol[genes_ordered$validated], named_genes$symbol); named_genes <- rbind(named_genes, data.table(symbol = extra, colour = rep("blue", length(extra)), markers = rep("o", length(extra))), fill = TRUE)
+  named_genes[, row := match(symbol, genes_ordered$symbol)]; named_genes <- named_genes[!is.na(row)][order(row)]; label_y <- spread_labels(row_middle[named_genes$row], .15, heat_bottom, heat_top)
+  for (i in which(not_confirmed)) draw_text("x", track_position$scr[1] + track_position$scr[2] + .07, row_middle[i], 7, col = "#0066FF")
+  for (j in seq_len(nrow(named_genes))) { col <- if (named_genes$colour[j] == "blue") "#0066CC" else "black"; x0 <- track_position$scr[1] + track_position$scr[2] + .12; draw_line(c(x0, x0 + .1, x0 + .18), c(row_middle[named_genes$row[j]], label_y[j], label_y[j]), col)
+    draw_text(paste(if (!is.na(named_genes$markers[j]) && named_genes$markers[j] != "") paste(gsub(",", " ", named_genes$markers[j]), "") else "", named_genes$symbol[j], sep = ""), x0 + .21, label_y[j], 9, col = col, just = "left") }
+  draw_text("Genes of\ninterest", goi_left + .45, heat_top + .35, 10); draw_line(c(goi_left, goi_left + 1), rep(heat_top + .08, 2), lwd = 1.2)
+  # GO terms
+  go_labels <- sapply(1:n_clusters, function(k) { t <- go_terms[cluster == paste0("C", k), Description]; if (length(t)) paste(unlist(lapply(t, function(z) { w <- strwrap(z, 30); paste0(c("• ", rep("  ", length(w) - 1)), w) })), collapse = "\n") else "no significant term" })
+  go_heights <- sapply(go_labels, function(s) (nchar(s) - nchar(gsub("\n", "", s)) + 1) * .132 + .08); go_y <- cluster_middle
+  for (i in 2:n_clusters) go_y[i] <- min(go_y[i], go_y[i - 1] - (go_heights[i] + go_heights[i - 1]) / 2); if (go_y[n_clusters] < heat_bottom) { go_y[n_clusters] <- heat_bottom + go_heights[n_clusters] / 2; for (i in (n_clusters - 1):1) go_y[i] <- max(go_y[i], go_y[i + 1] + (go_heights[i] + go_heights[i + 1]) / 2) }
+  for (k in 1:n_clusters) { draw_line(c(go_left - .12, go_left - .05, go_left - .05, go_left - .12), c(cluster_top[k], cluster_top[k], cluster_bottom[k], cluster_bottom[k]), "grey50"); draw_line(c(go_left - .05, go_left + .04), c(cluster_middle[k], go_y[k]), "grey50"); draw_text(go_labels[k], go_left + .08, go_y[k], 8.3, col = if (nrow(go_terms[cluster == paste0("C", k)])) "black" else "grey45", just = "left") }
+  draw_text("GO enrichment", go_left + .95, heat_top + .22, 10); draw_line(c(go_left, go_left + 1.9), rep(heat_top + .08, 2), lwd = 1.2)
+  # violins
+  logfc_range <- c(floor(min(violin_values$logFC) * 2), ceiling(max(violin_values$logFC) * 2)) / 2; axis_ticks <- seq(ceiling(logfc_range[1]), floor(logfc_range[2])); fx <- function(v) violin_left + (pmin(pmax(v, logfc_range[1]), logfc_range[2]) - logfc_range[1]) / diff(logfc_range) * violin_width; violin_y <- spread_labels(cluster_middle, 1.2, heat_bottom + .5, heat_top - .45)
+  first <- min(clusters_to_plot); violin_top <- min(violin_y[first] + .52, heat_top); for (s in axis_ticks) draw_line(rep(fx(s), 2), c(heat_bottom, violin_top), if (s == 0) "grey40" else "grey85", .5, if (s == 0) 2 else 1)
+  for (k in first:n_clusters) { grid.circle(inches(violin_left - .02), inches(violin_y[k] + .33), inches(.095), gp = gpar(fill = "white", col = "black", lwd = .6)); draw_text(k, violin_left - .02, violin_y[k] + .33, 7.5)
+    if (!k %in% clusters_to_plot) { draw_text(sprintf("too few genes (%d)", gene_logfc[cluster == k, .N]), violin_left + violin_width / 2, violin_y[k], 8, col = "grey45"); next }
+    for (m in c("Ribo", "RNA")) { v <- violin_values[cluster == k & metric == m, logFC]; y0 <- violin_y[k] + if (m == "Ribo") .21 else -.21; d <- density(v, from = min(v), to = max(v)); w <- d$y / max(d$y) * .19; col <- if (m == "Ribo") "#4C78A8" else "#B65A5A"
+      grid.polygon(inches(fx(c(d$x, rev(d$x)))), inches(c(y0 + w, rev(y0 - w))), gp = gpar(fill = adjustcolor(col, .45), col = "grey25", lwd = .5))
+      grid.circle(inches(fx(v)), inches(y0 + runif(length(v), -.06, .06)), inches(.008), gp = gpar(fill = col, col = NA))
+      q <- quantile(v, c(.25, .5, .75)); draw_box(fx(q[1]), y0 - .035, fx(q[3]) - fx(q[1]), .07, adjustcolor(col, .8)); draw_line(rep(fx(q[2]), 2), y0 + c(-.05, .05), "black", 1.2)
+      draw_text(sprintf("%+.0f%%", round(median_change[cluster == k & metric == m, pct]) + 0), violin_left + violin_width + .08, y0, 8.5, "bold", just = "left") }
+    draw_text(violin_tests[cluster == k, sig], violin_left + violin_width + .3, violin_y[k], 9) }
+  for (s in axis_ticks) draw_text(s, fx(s), heat_bottom - .14, 8.5); draw_text("log2FC", violin_left + violin_width / 2, heat_bottom - .34, 9.5, col = "grey30")
+  draw_text("Expression in\nSCR+ vs SCR− samples", violin_left + violin_width / 2, violin_top + .75, 9.5); draw_box(violin_left + .1, violin_top + .32, .12, .12, "#B65A5A"); draw_text("RNA-Seq", violin_left + .27, violin_top + .38, 9, just = "left"); draw_box(violin_left + .95, violin_top + .32, .12, .12, "#4C78A8"); draw_text("Ribo-Seq", violin_left + 1.12, violin_top + .38, 9, just = "left"); draw_line(c(violin_left, violin_left + violin_width), rep(violin_top + .08, 2), lwd = 1.2)
+  # legends
+  draw_frame <- function(x0, y0, w, h) grid.roundrect(inches(x0), inches(y0), inches(w), inches(h), just = c("left", "bottom"), r = inches(.08), gp = gpar(fill = NA, col = "black", lwd = .8))
+  draw_frame(.1, 13.1, 2.5, 1.4); draw_text("Heatmap", .22, 14.33, 10.5, "bold", just = "left"); lab <- c("not expressed", "insufficient sampling", "expressed, SCR not detected", "SCR detected")
+  for (j in 1:4) { draw_box(.22, 14.25 - j * .26, .25, .15, state_colours[j], "grey40"); draw_text(lab[j], .55, 14.325 - j * .26, 9, just = "left") }
+  draw_frame(2.8, 13.1, 4.4, 1.4); draw_text("Sample category", 5, 14.33, 10.5, "bold")
+  for (j in seq_along(category_labels)) { cx <- 2.95 + ((j - 1) %/% 4) * 1.45; cy <- 14.0 - ((j - 1) %% 4) * .24; draw_box(cx, cy - .08, .2, .16, category_colours[names(category_labels)[j]]); draw_text(category_labels[j], cx + .27, cy, 9, just = "left") }
+  sx <- track_position$prot[1] - .3; draw_frame(sx, 13.35, 3.2, 1.15); draw_text("Screening", sx + .15, 14.33, 10.5, "bold", just = "left")
+  for (j in 1:3) { draw_box(sx + .15, 14.1 - j * .23, .25, .13, screen_colours[j], "grey40"); draw_text(c("not significant", "significant 1 replicate", "significant 2 replicates")[j], sx + .48, 14.165 - j * .23, 8.8, just = "left") }
+  draw_text("white = untested\no = validated\nx = dismissed", sx + 2.1, 13.8, 8.8, just = "left")
+  draw_text("Nuclease", heat_left, .78, 9.5, "bold", just = "left"); nn <- intersect(c("MNase", "RNAseI", "T1"), nuclease_of); for (j in seq_along(nn)) { xx <- heat_left + .9 + (j - 1) * 1; draw_box(xx, .72, .14, .13, nuclease_colours[nn[j]], "grey40"); draw_text(c(MNase = "MNase", RNAseI = "RNase I", T1 = "T1")[nn[j]], xx + .2, .785, 9, just = "left") }
+}
+```
+
+## The figure
+
+```{r p8-figure, fig.width = 17.4, fig.height = 14.6, out.width = "100%", dev = "png", dpi = 110}
+set.seed(1); draw_figure()
+cairo_pdf(file.path(OUT, "Figure5.pdf"), page_width, page_height); set.seed(1); draw_figure(); invisible(dev.off())
+png(file.path(OUT, "Figure5.png"), page_width, page_height, "in", res = 150); set.seed(1); draw_figure(); invisible(dev.off())
+```
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+n_bad <- sum(summary_tbl$result == "DIFFERENT")
+if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+  cat("✘", n_bad, "table(s) differ: see the details above.\n")
+write.table(summary_tbl, file.path(OUT, "CHECKS_Figure5.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published page (for visual comparison)
+
+```{r published-page, out.width = "100%"}
+knitr::include_graphics("static/Figure5/Figure5_published_layout_V06.png")
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, "sessionInfo_Figure5.txt"))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

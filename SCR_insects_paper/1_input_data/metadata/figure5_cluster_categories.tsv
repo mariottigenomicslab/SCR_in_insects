@@ -1,0 +1,9 @@
+cluster	cluster_category
+1	Neuron-specific expression and SCR
+2	Neuron-specific expression and SCR
+3	No tissue specificity; stochastic SCR
+4	Head- and late-embryo-specific; translationally regulated
+5	Head-specific; translationally regulated
+6	Constitutive SCR across a wide range of samples
+7	S2-cell-specific SCR
+8	Constitutive SCR in S2 cells, heads and late embryos

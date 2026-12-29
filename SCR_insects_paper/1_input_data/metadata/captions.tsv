@@ -1,0 +1,12 @@
+Supplementary Table T1. Ribosome profiling data from Drosophila melanogaster used in this study.
+Supplementary Table T2. Performance of machine learning models to predict SCR genes from Ribo-Seq data calculated on the test set (Methods).
+Supplementary Table T3. List of putative SCR candidates identified through ribosome profiling analysis. This table contains genes predicted to undergo SCR by at least one machine learning model. It includes general gene information and the metrics used for SCR scoring to rank predictions (final score column). Features used for machine learning-based prediction are not included.
+Supplementary table T4. Empirical test performance as a function of classifier agreement. Genes from the held-out test set were grouped according to the number of machine-learning models predicting SCR. For each group, we report the total number of positive predictions, the number matching the conserved-SCR benchmark set (“True Positive”), the number matching the ultrastop benchmark set (“False Positive”), and the resulting precision. Precision increased with classifier agreement, supporting the use of model agreement as a component of the composite SCR confidence score.
+Supplementary table T5. Estimated tier-level precision based on classifier agreement. For each SCR tier, the expected precision was calculated by weighting the empirical precision of genes supported by one, two, or three models according to their frequency within that tier. Because tier assignment additionally incorporates features not considered here, which are enriched for SCR-associated signatures in top tiers and depleted in lower tiers, true precision is expected to be higher in top tiers and lower in bottom tiers.
+Supplementary Table T6. Information about changing localisation upon SCR extension.
+Supplementary Table T7. Selected hits from the screening.
+Supplementary Table T8. Proteomics datasets info.
+Supplementary Table T9. Results of screening (stat for all inserts).
+Supplementary Table T10. Number of collected cells across sorted fractions. Fractions represent cell populations with different GFP intensities, reflecting SCR efficiency (GFP is located downstream of the stop codon).
+Supplementary Table T11. Primers used for PCR1 reaction to amplify region from dual fluorescent reporter integrated into the genome. N - random nucleotide to increase sequence complexity.
+Supplementary Table T12. Raw values of luciferase measurements

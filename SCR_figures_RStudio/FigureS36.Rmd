@@ -1,0 +1,143 @@
+---
+title: "Supplementary Figure S36 - sequence context of the stop codon in the screen hits"
+subtitle: "Sequence logos of the 6 nucleotides before and after the stop, all library inserts vs hits"
+date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start
+
+**What it shows.** Sequence logos (letter height = information content in bits) of the 6 nucleotides before the stop
+codon (-6..-1) and the 6 after it (+4..+9), for all inserts of the library and for the inserts of the 27 hit elements.
+
+**The paper:** "sequence logo analysis of the 6-nt context on each side of the stop codon of selected candidates revealed
+the known SCR motif CA(A/G)N(U/C/G)A (14) (Supplementary Figure S36)".
+
+**How the stop codon is found:** T9 gives, for each insert, the 0-based position of its stop codon
+(`current_stop_codon_index`); the stop is nucleotides index+1..index+3. The script checks that this equals the stop
+codon column of T9.
+
+**Code:** release `5_experiments/9_suppl_screen_data.R` (section S36) and `10_suppl_screen_figures.R` (section S36),
+copies of the working project's `workflow/figures/suppl_wetlab/l30_screen_suppl_data.R` and `l40_screen_suppl_plots.R`.
+The original plotting code of the screen supplementary figures was not found; the production scripts **reconstruct**
+them from the legends and Suppl. Table T9 (choices listed in the script headers).
+Level: insert sequences given (T9); windows, sets and logos **recomputed**.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(patchwork); library(ggseqlogo) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS36"
+OUT <- make_output_dir(FIGURE)
+save_fig <- function(plot_object, name, width, height) {   # sizes in inches, as the production script; cairo PDF when available
+  pdf_device <- if (capabilities("cairo")) grDevices::cairo_pdf else grDevices::pdf
+  suppressMessages(suppressWarnings({
+    ggsave(file.path(OUT, paste0(name, ".pdf")), plot_object, width = width, height = height, device = pdf_device)
+    ggsave(file.path(OUT, paste0(name, ".png")), plot_object, width = width, height = height, dpi = 150, bg = "white")
+  }))
+}
+```
+
+# The screen table (Suppl. Table T9 with statistics)
+
+One row per insert, with its read counts, CPM (`norm_*`), fold changes over unsorted cells (`logFC_*`) and the statistics
+of its element (`p_`, `log2mfc_`, `fdr_` for replicates 1 and 2). As the accepted figure, this notebook reads the
+**published** T9 (`screen_T9_published.tsv`). The Figure 3 notebook recomputes the same table from the raw counts and
+shows that it agrees with the published one (CPM and fold changes to floating-point precision; P values within
+3.1 x 10^-5 relative; identical hits). To use your recomputed table instead, run `Figure3.Rmd` first and set
+`T9_SOURCE <- "recomputed"` below.
+
+```{r t9}
+T9_SOURCE <- "published"     # or "recomputed" (needs output/Figure3/T9_screen.tsv from Figure3.Rmd)
+t9_file <- if (T9_SOURCE == "published") input_file("screen_T9_published.tsv") else file.path("output", "Figure3", "T9_screen.tsv")
+cat("T9 read from:", t9_file, "\n")
+T9 <- read.delim(t9_file, colClasses = c(structure_id = "character"), stringsAsFactors = FALSE)
+names(T9)[names(T9) == "norm_high2"] <- "norm_high02"                     # T9 header typo
+gene_symbols <- read.delim(input_file("screen_gene_symbols.tsv"), header = FALSE)[, 1:2] %>%
+  distinct() %>% setNames(c("symbol", "gene_ID")) %>% distinct(gene_ID, .keep_all = TRUE)
+T9 <- T9 %>% left_join(gene_symbols, by = "gene_ID")
+# hits: FDR < 0.1 and log2 fold change > 0 in both replicates, medium vs low + ultralow (the paper's rule)
+hit_structures <- T9 %>% distinct(structure_id, .keep_all = TRUE) %>%
+  filter(!is.na(fdr_rep1_mediumVSlow2), !is.na(fdr_rep2_mediumVSlow2), fdr_rep1_mediumVSlow2 < 0.1, fdr_rep2_mediumVSlow2 < 0.1,
+         log2mfc_rep1_mediumVSlow2 > 0, log2mfc_rep2_mediumVSlow2 > 0) %>% pull(structure_id)
+stopifnot(length(hit_structures) == 27)
+cat(nrow(T9), "inserts;", length(hit_structures), "hit elements\n")
+```
+
+# Sequences (`9_suppl_screen_data.R`)
+
+```{r data}
+stop_index <- T9$current_stop_codon_index
+stop_codons <- substr(T9$nt_seq, stop_index + 1, stop_index + 3)
+cat("stop codon at index+1..+3 equals T9 stop_codon in", sum(stop_codons == T9$stop_codon, na.rm = TRUE), "of", sum(!is.na(stop_index)), "inserts\n")
+context_table <- tibble(nt_seq_id = T9$nt_seq_id, structure_id = T9$structure_id, is_control = T9$is_control, stop = stop_codons,
+              up = substr(T9$nt_seq, stop_index - 5, stop_index), down = substr(T9$nt_seq, stop_index + 4, stop_index + 9)) %>%
+  filter(is_control == "no", !is.na(stop_index), stop %in% c("TAA", "TAG", "TGA"), nchar(up) == 6, nchar(down) == 6) %>%
+  mutate(set = ifelse(structure_id %in% hit_structures, "hits", "library_only"))
+save_table(context_table, "S36_sequences.tsv", raw = TRUE); check_table("S36_sequences.tsv")
+cat("library", nrow(context_table), "inserts; hits", sum(context_table$set == "hits"), "inserts from", n_distinct(context_table$structure_id[context_table$set == "hits"]), "elements\n")
+```
+
+How to read the motif: CA(A/G)N(U/C/G)A means C at +4, A at +5, A or G at +6, any nucleotide at +7, U, C or G at +8 and
+A at +9 (positions after the stop codon, which occupies +1..+3). Look for these letters in the "after stop" logo of the
+hits.
+
+# Plot (`10_suppl_screen_figures.R`)
+
+```{r plot, fig.width = 4.5, fig.height = 3.6}
+context_table <- read.delim(file.path(OUT, "S36_sequences.tsv"), stringsAsFactors = FALSE, colClasses = c(structure_id = "character"))
+sequence_logo <- function(sequences, position_labels, title = NULL) ggseqlogo(sequences, method = "bits", seq_type = "dna") +
+  scale_x_continuous(breaks = 1:6, labels = position_labels) + labs(title = title) + theme_classic(base_size = 9) +
+  theme(legend.position = "none", plot.title = element_text(hjust = 0.5, size = 9))
+positions_before <- -6:-1; positions_after <- 4:9
+figure_plot <- (sequence_logo(context_table$up, positions_before, "Before stop") + ylab("library") | sequence_logo(context_table$down, positions_after, "After stop") + ylab(NULL)) /
+       (sequence_logo(context_table$up[context_table$set == "hits"], positions_before) + ylab("hits") | sequence_logo(context_table$down[context_table$set == "hits"], positions_after) + ylab(NULL))
+figure_plot; save_fig(figure_plot, "S36", 4.5, 3.6)
+```
+
+Note: the "library" logos use **all** library inserts (hits included), as the production script.
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+n_bad <- sum(summary_tbl$result == "DIFFERENT")
+if (n_bad == 0) cat("\u2714 All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+  cat("\u2718", n_bad, "table(s) differ: see the details above.\n")
+write.table(summary_tbl, file.path(OUT, paste0("CHECKS_", FIGURE, ".tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published page (for visual comparison)
+
+```{r published, out.width = "100%"}
+knitr::include_graphics(file.path("static", FIGURE, "S36_published_V06.png"))
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, paste0("sessionInfo_", FIGURE, ".txt")))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

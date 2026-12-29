@@ -1,0 +1,143 @@
+---
+title: "Supplementary Figure S45 - raw luciferase signals of the empty reporter in five cell lines"
+subtitle: "Fluc and Rluc of the no-insert plasmid (UGA, UAG, UAA), the readings behind Figure 3H"
+date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start
+
+**What it shows.** Figure 3H gives the basal readthrough rate of the reporter without any insert (only the stop codon)
+in five cell lines. S45 shows the raw signals behind it: Fluc (after the stop) and Rluc (before the stop), per stop
+codon and cell line. It lets you check that differences in rate are not caused by very different Rluc levels.
+
+**Calculation.** The no-insert readings of all experiments except 2 and 7, with Fluc/Rluc x 1000 < 200 (as Figure 3H);
+mean and standard error per luciferase, cell line and stop codon. Fluc is plotted in thousands, Rluc in millions.
+
+**Code:** release `5_experiments/7_suppl_luciferase_data.R` (section S45) and `8_suppl_luciferase_figures.R` (section
+S45) = working project `workflow/figures/suppl_wetlab/l10_*`, `l20_*` (ports of the authors' script, l.4368-4510).
+Level: readings given (T12); selection, summary and plot **recomputed**. The points are jittered with a fixed seed.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(patchwork) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS45"
+OUT <- make_output_dir(FIGURE)
+save_fig <- function(plot_object, name, width, height) {   # sizes in inches, as the production script; cairo PDF when available
+  pdf_device <- if (capabilities("cairo")) grDevices::cairo_pdf else grDevices::pdf
+  suppressMessages(suppressWarnings({
+    ggsave(file.path(OUT, paste0(name, ".pdf")), plot_object, width = width, height = height, device = pdf_device)
+    ggsave(file.path(OUT, paste0(name, ".png")), plot_object, width = width, height = height, dpi = 150, bg = "white")
+  }))
+}
+```
+
+# The luciferase table (Suppl. Table T12)
+
+One row per reading: `symbol` (gene of the insert; NO_INSERT = empty plasmid), `stop_codon` (TGA / TAG / TAA; CGA or
+CAG = sense version; TAAA = frameshift version), `ATG_mutated`, `cells`, `experiment`, `Fluc`, `Rluc` (luminescence
+counts), `SCR_rate_normalised_to_sense` (Fluc/Rluc as % of the sense version of the same construct and experiment).
+The reading code is the same as in the S38/S39/S42 notebook (`1_build_screen_inputs.R` T12 part +
+`7_suppl_luciferase_data.R` lines 1-50), repeated so that this notebook runs on its own.
+
+```{r t12}
+# turn a column into numbers if no entry is lost by doing so; the columns named in text_columns stay text
+convert_numeric_columns <- function(readings, text_columns) { for (column_name in setdiff(names(readings), text_columns)) {
+    numeric_values <- suppressWarnings(as.numeric(readings[[column_name]]))
+    if (all(is.na(numeric_values) == is.na(readings[[column_name]]))) readings[[column_name]] <- numeric_values }; readings }
+t12_raw <- read.delim(input_file("luciferase_T12.tsv"), quote = "", colClasses = "character")
+save_table(convert_numeric_columns(t12_raw, c("symbol", "stop_codon", "ATG_mutated", "cells")), "T12_luciferase.tsv", raw = TRUE)   # as step 5.1
+# luciferase_table: the T12 readings with tidied names and the version ("condition") of each construct
+luciferase_table <- read.delim(file.path(OUT, "T12_luciferase.tsv"), stringsAsFactors = FALSE) %>%
+  mutate(row = row_number(),
+         symbol = toupper(symbol), symbol = ifelse(grepl("^NACHR", symbol), "NACHRALPHA1", symbol),
+         stop_codon = toupper(stop_codon), ATG_mutated = toupper(ATG_mutated), cells = toupper(cells),
+         new_RT_rate = SCR_rate_normalised_to_sense, RT_rate = Fluc / Rluc * 1000,
+         condition = case_when(stop_codon %in% c("CAG", "CGA") ~ "sense",
+                               stop_codon %in% c("TGA", "TAA", "TAG") & ATG_mutated == "NO"  ~ "stop",
+                               stop_codon %in% c("TGA", "TAA", "TAG") & ATG_mutated == "YES" ~ "stop_ATGmut",
+                               stop_codon == "TAAA" & ATG_mutated == "NO"  ~ "TAAA",
+                               stop_codon == "TAAA" & ATG_mutated == "YES" ~ "TAAA_ATGmut"),
+         construct = paste(symbol, condition, sep = "_"))
+experiments_by_cell_line <- list(S2 = c(8, 9), HEK293 = c(4, 5, 6), C2C12 = 2)           # experiments used per cell line
+in_cell_experiments <- function(readings, cell_line) readings$cells == cell_line & readings$experiment %in% experiments_by_cell_line[[cell_line]]
+cat(nrow(luciferase_table), "readings\n")
+```
+
+# Values and summary
+
+```{r values}
+empty_reporter_values <- luciferase_table %>% filter(symbol == "NO_INSERT", RT_rate < 200, !experiment %in% c(2, 7), stop_codon %in% c("TGA", "TAG", "TAA")) %>%
+  select(cells, experiment, stop_codon, Fluc, Rluc) %>% pivot_longer(c(Fluc, Rluc), names_to = "variable", values_to = "value")
+save_table(empty_reporter_values, "S45_values.tsv", raw = TRUE)
+empty_reporter_summary <- empty_reporter_values %>% group_by(variable, cells, stop_codon) %>% summarise(n = n(), mean = mean(value), se = sd(value) / sqrt(n()), .groups = "drop")
+save_table(empty_reporter_summary, "S45_summary.tsv", raw = TRUE)
+check_table("S45_values.tsv"); check_table("S45_summary.tsv")
+empty_reporter_summary
+```
+
+# Plot (`8_suppl_luciferase_figures.R`)
+
+```{r plot, fig.width = 9, fig.height = 5}
+read_output <- function(file_name) read.delim(file.path(OUT, file_name), stringsAsFactors = FALSE)
+empty_reporter_values <- read_output("S45_values.tsv") %>% mutate(stop = factor(c(TGA = "UGA", TAG = "UAG", TAA = "UAA")[stop_codon], c("UGA", "UAG", "UAA")),
+                                       cells = factor(cells, c("S2", "24B5-B8", "BG3", "HEK293", "C2C12")))
+cell_line_colours <- c(S2 = "grey", "24B5-B8" = "grey40", BG3 = "grey20", HEK293 = "#55A665", C2C12 = "white")
+# one row of plots (Fluc or Rluc): one panel per cell line; values are divided by unit_size
+luciferase_panels <- function(luciferase, unit_size, y_label) {
+  plot_values <- filter(empty_reporter_values, variable == luciferase) %>% mutate(value = value / unit_size)
+  ggplot(plot_values, aes(stop, value, fill = cells)) +
+    stat_summary(fun = mean, geom = "col", width = 0.7, colour = "black", alpha = 0.8) +
+    stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.2) +
+    geom_jitter(position = position_jitter(width = 0.08, height = 0, seed = 20261204), size = 0.8) + facet_wrap(~ cells, scales = "free", nrow = 1) +
+    scale_fill_manual(values = cell_line_colours, guide = "none") + labs(x = NULL, y = y_label) + theme_classic(base_size = 10)
+}
+figure_plot <- luciferase_panels("Fluc", 1e3, expression(Fluc~(after~stop)~"*"~10^3)) / luciferase_panels("Rluc", 1e6, expression(Rluc~(before~stop)~"*"~10^6))
+figure_plot; save_fig(figure_plot, "S45", 9, 5)
+```
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+n_bad <- sum(summary_tbl$result == "DIFFERENT")
+if (n_bad == 0) cat("\u2714 All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+  cat("\u2718", n_bad, "table(s) differ: see the details above.\n")
+write.table(summary_tbl, file.path(OUT, paste0("CHECKS_", FIGURE, ".tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published page (for visual comparison)
+
+```{r published, out.width = "100%"}
+knitr::include_graphics(file.path("static", FIGURE, "S45_published_V06.png"))
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, paste0("sessionInfo_", FIGURE, ".txt")))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

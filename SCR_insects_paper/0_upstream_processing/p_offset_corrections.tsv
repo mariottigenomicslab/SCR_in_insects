@@ -1,0 +1,21 @@
+project	sample	read_length	original_offset	corrected_offset	reason
+Kronja2014	png_egg_noCHX_RPF	32	36	13	author decision (2026-11-27): intended correction never saved; plot shows no usable peak at 36
+Kronja2014	png_egg_noCHX_RPF	33	37	exclude	author decision: offset > read length; no start-codon peak
+Kronja2014	png_egg_noCHX_RPF	34	3	exclude	author decision: no start-codon peak
+Kronja2014	png_egg_noCHX_RPF	35	39	exclude	author decision: offset > read length; no start-codon peak
+Kronja2014	activated_egg_noCHX_RPF	34	5	15	same library as Eichhorn2016 Activated_egg_wt_No_chx_RPF_8, which the author corrected to 15
+Kronja2014	activated_egg_noCHX_RPF	35	3	15	same library as Eichhorn2016 Activated_egg_wt_No_chx_RPF_8, which the author corrected to 15
+Luo2018	Ribo-seq_of_S2_cells_under_starvation_condition	33	6	12	plot: clear start peak at -12; -6 is an isolated spike
+Zhang2018	em_2_6h_ribo	34	1	exclude	plot: no start-codon peak
+Zhang2018	head_female_fly_ribo	34	10	exclude	plot: flat, no start-codon peak
+Zhang2018	head_female_fly_ribo	35	13	exclude	plot: flat, no start-codon peak (13 = Plastid default)
+Jang2021	WT1_RP_S1	29	8	exclude	plot: several competing peaks (-11/-8/-5)
+Jang2021	WT2_RP_S2	29	6	exclude	plot: no start-codon peak
+Jang2021	WT2_RP_S2	32	10	exclude	plot: no start-codon peak
+Jang2021	WT2_RP_S2	33	11	exclude	plot: no start-codon peak
+Jang2021	m5B1_RP_S3	33	8	exclude	plot: ambiguous double peak (-11/-8)
+Jang2021	m5B1_RP_S3	34	9	exclude	plot: ambiguous double peak (-13/-9)
+Jang2021	m5B2_RP_S4	29	12	exclude	plot: flat, no start-codon peak
+Patraquim2020	early_polysome_T	29	7	exclude	plot: weak hump at -12 vs spike at -7; inconsistent with neighbouring lengths
+Patraquim2020	early_polysome_T	31	9	exclude	plot: double peak (-13/-9)
+Patraquim2020	early_polysome_T	35	10	exclude	plot: spike at -10 inconsistent with 34-mer peak at -14

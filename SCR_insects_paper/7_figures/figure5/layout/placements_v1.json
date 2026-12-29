@@ -1,0 +1,307 @@
+{
+ "hm_coltop": {
+  "pdf": "results/versions/V01_faithful/figures/fig5_work/output/fig4_heatmap_optionB_greys.pdf",
+  "box": [
+   175,
+   34,
+   451,
+   79.5
+  ],
+  "sx": 0.67,
+  "sy": 0.67,
+  "dest": [
+   31.789,
+   43.798,
+   216.636,
+   74.174
+  ],
+  "ncc": 0.921
+ },
+ "hm_matrix": {
+  "pdf": "results/versions/V01_faithful/figures/fig5_work/output/fig4_heatmap_optionB_greys.pdf",
+  "box": [
+   175.5,
+   96,
+   451,
+   637
+  ],
+  "sx": 0.67,
+  "sy": 0.67,
+  "dest": [
+   32.024,
+   75.352,
+   216.636,
+   437.745
+  ],
+  "ncc": 0.977
+ },
+ "hm_nuclease": {
+  "pdf": "results/versions/V01_faithful/figures/fig5_work/output/fig4_heatmap_optionB_greys.pdf",
+  "box": [
+   175.5,
+   80.25,
+   450.5,
+   94.25
+  ],
+  "sx": 0.67,
+  "sy": 0.2521,
+  "dest": [
+   32.024,
+   438.47,
+   216.165,
+   442.0
+  ],
+  "ncc": 0.463,
+  "note": "published row flattened by hand (sy 0.252 vs sx 0.67) and moved below the matrix; measured from the reference rows (NCC registration not applicable)"
+ },
+ "hm_rowdend": {
+  "pdf": "results/versions/V01_faithful/figures/fig5_work/output/fig4_heatmap_optionB_greys.pdf",
+  "box": [
+   32.5,
+   96,
+   52,
+   637
+  ],
+  "sx": 0.67,
+  "sy": 0.67,
+  "dest": [
+   9.419,
+   75.352,
+   22.37,
+   437.745
+  ],
+  "ncc": 0.956
+ },
+ "tracks": {
+  "pdf": "results/versions/V01_faithful/figures/fig5_work/output/fig4_combined_left_annotations_v38_thicker_medians_score_black.pdf",
+  "box": [
+   17,
+   0,
+   236.2,
+   720
+  ],
+  "sx": 0.502,
+  "sy": 0.502,
+  "dest": [
+   217.164,
+   76.058,
+   327.202,
+   437.51
+  ],
+  "ncc": 0.51,
+  "erase": [
+   [
+    32,
+    709,
+    47,
+    721
+   ]
+  ],
+  "note": "box x1=237 stops before the script's V/X validation column (the published figure has hand-drawn o/x markers and connectors there instead, kept from the reference image); erase = stray page-clipped cluster-8 '%' label of the v38 script, absent from the published figure (OQ60); erase bottom 721 (1 pt past the box edge, 2026-12-09): with 720 a faint green anti-aliasing seam of that label showed under cluster 7 at some resolutions",
+  "mask_margin": 0
+ },
+ "vio_C1": {
+  "pdf": "results/versions/V01_faithful/figures/fig5_work/boost_top_rotated_compact_threshold6_v6_xmin1p5.pdf",
+  "box": [
+   54.16,
+   2.5,
+   118,
+   66.5
+  ],
+  "sx": 0.67,
+  "sy": 0.67,
+  "dest": [
+   436.6,
+   76.293,
+   479.424,
+   119.15
+  ],
+  "ncc": 0.619
+ },
+ "vio_C2": {
+  "pdf": "results/versions/V01_faithful/figures/fig5_work/boost_top_rotated_compact_threshold6_v6_xmin1p5.pdf",
+  "box": [
+   54.16,
+   67,
+   118,
+   131
+  ],
+  "sx": 0.67,
+  "sy": 0.67,
+  "dest": [
+   436.6,
+   132.101,
+   479.424,
+   174.957
+  ],
+  "ncc": 0.567
+ },
+ "vio_C3": {
+  "pdf": "results/versions/V01_faithful/figures/fig5_work/boost_top_rotated_compact_threshold6_v6_xmin1p5.pdf",
+  "box": [
+   54.16,
+   131.5,
+   118,
+   196
+  ],
+  "sx": 0.67,
+  "sy": 0.67,
+  "dest": [
+   436.6,
+   187.202,
+   479.424,
+   230.529
+  ],
+  "ncc": 0.541
+ },
+ "vio_C6": {
+  "pdf": "results/versions/V01_faithful/figures/fig5_work/boost_top_rotated_compact_threshold6_v6_xmin1p5.pdf",
+  "box": [
+   54.51,
+   196.5,
+   118,
+   260.5
+  ],
+  "sx": 0.67,
+  "sy": 0.67,
+  "dest": [
+   436.6,
+   306.116,
+   479.189,
+   348.972
+  ],
+  "ncc": 0.583
+ },
+ "vio_C7": {
+  "pdf": "results/versions/V01_faithful/figures/fig5_work/boost_top_rotated_compact_threshold6_v6_xmin1p5.pdf",
+  "box": [
+   54.51,
+   261,
+   118,
+   325
+  ],
+  "sx": 0.67,
+  "sy": 0.67,
+  "dest": [
+   436.6,
+   349.443,
+   479.189,
+   392.299
+  ],
+  "ncc": 0.49
+ },
+ "vio_C8": {
+  "pdf": "results/versions/V01_faithful/figures/fig5_work/boost_top_rotated_compact_threshold6_v6_xmin1p5.pdf",
+  "box": [
+   54.16,
+   325.5,
+   118,
+   392
+  ],
+  "sx": 0.67,
+  "sy": 0.67,
+  "dest": [
+   436.6,
+   392.535,
+   479.424,
+   437.039
+  ],
+  "ncc": 0.565
+ },
+ "vio_axis": {
+  "pdf": "results/versions/V01_faithful/figures/fig5_work/boost_top_rotated_compact_threshold6_v6_xmin1p5.pdf",
+  "box": [
+   54.51,
+   393,
+   118,
+   401.6
+  ],
+  "sx": 0.67,
+  "sy": 0.67,
+  "dest": [
+   436.6,
+   438.216,
+   479.189,
+   443.978
+  ],
+  "ncc": 0.271,
+  "note": "tick labels only; the published axis title ('log2FC', edited by hand from the script's 'log2FC (SCR+ vs SCR-)') is kept from the reference"
+ },
+ "_reference_keep": {
+  "rects": [
+   [
+    435.3,
+    76.43,
+    443.7,
+    83.83
+   ],
+   [
+    435.3,
+    133.18,
+    443.7,
+    140.58
+   ],
+   [
+    435.3,
+    188.51,
+    443.7,
+    195.91
+   ],
+   [
+    435.3,
+    307.43,
+    443.7,
+    314.83
+   ],
+   [
+    435.3,
+    350.76,
+    443.7,
+    358.16
+   ],
+   [
+    435.3,
+    393.38,
+    443.7,
+    400.78
+   ],
+   [
+    436.0,
+    305.31,
+    475.0,
+    306.21
+   ],
+   [
+    436.0,
+    348.88,
+    475.0,
+    349.78
+   ],
+   [
+    436.0,
+    391.73,
+    475.0,
+    392.63
+   ],
+   [
+    20.0,
+    43.4,
+    32.0,
+    75.0
+   ],
+   [
+    32.0,
+    43.4,
+    45.5,
+    56.5
+   ],
+   [
+    45.5,
+    43.4,
+    75.5,
+    50.5
+   ]
+  ],
+  "note": "figure-pt rectangles (y from top) redrawn from the reference image on top of the pieces: hand-made circled cluster numbers and separator lines of the violin column; the brown legend arrow crossing the column-annotation area"
+ }
+}

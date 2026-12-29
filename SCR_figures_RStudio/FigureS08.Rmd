@@ -1,0 +1,243 @@
+---
+title: "Supplementary Figure S8 - Model agreement on the training genes, and overlap with published readthrough sets"
+subtitle: "Venn diagrams A-D with the Fisher tests behind them"
+date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start
+
+## What the figure shows
+
+- **A** - Positive training set (conserved SCR genes): how many are called readthrough by GBM, LR and NNET, and by
+  several of them. These are "in-sample" calls (the models were trained on these genes), so most should be called.
+- **B** - Negative training set (ultrastop genes, whose "extension" is a pseudo-extension): ideally called by no
+  model; the circles show the few false calls.
+- **C** - All genes of the current catalogue (all tiers) compared with two published readthrough sets: Jungreis et
+  al. 2016 (readthrough inferred from evolutionary conservation, PhyloCSF) and Dunn et al. 2013 (ribosome profiling in
+  fly embryos and cells).
+- **D** - The same with tiers 1-2 only.
+
+For C and D, a one-sided Fisher's exact test asks whether the overlap with each published set is larger than
+expected by chance, given all annotated genes as background. The numbers are in the table at the end of section 4
+(and in `S08_numbers.tsv`).
+
+## How to run
+
+Open `SCR_figures_RStudio.Rproj`, run `00_setup.Rmd` once, then run the chunks top to bottom (a few seconds).
+Results go to `output/FigureS08/`.
+
+## Levels of reproduction
+
+| Step | Level here |
+|---|---|
+| Model calls of the training genes; the catalogue | from `Figure1.Rmd` (`output/Figure1/`) if you ran it, otherwise the paper's tables (`expected/Figure1/`) |
+| Published gene sets (Jungreis 2016, Dunn 2013) | processed input: one annotation table listing, per gene, the transcripts reported by each study |
+| Overlaps, Fisher tests, Venn diagrams | **recomputed here** |
+
+## Source of the code
+
+`SCR_insects_paper/7_figures/supplementary/s08_venn_page.R` (copy of the working project's
+`workflow/figures/suppl/s08_venn_page.R`; port of the authors' `final_paper_figures.Rmd` l.230-505). Only file paths and
+chunk boundaries differ. The set titles and panel letters were page edits in the published figure; the production
+script draws them in R, and so does this notebook.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(dplyr); library(ggplot2); library(ggvenn); library(patchwork) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS08"
+OUT <- make_output_dir(FIGURE)
+read_figure1_table <- function(name) {
+  table_file <- file.path("output", "Figure1", name)
+  if (file.exists(table_file)) { cat("reading", table_file, "(recomputed by Figure1.Rmd)\n"); read.delim(table_file, stringsAsFactors = FALSE) }
+  else { cat("reading the paper's", name, "(expected/Figure1/)\n"); read.delim(expected_file("Figure1", name), stringsAsFactors = FALSE) }
+}
+# record_number() collects every reported number (one row each) in number_rows
+number_rows <- list(); record_number <- function(panel, item, value) number_rows[[length(number_rows) + 1]] <<- data.frame(panel, item, value = as.character(value))
+```
+
+# Data
+
+- `predictions.tsv`: one row per gene given to the models; `role = training_in_sample` marks the training genes,
+  `label` YES (conserved SCR) / NO (ultrastop), `pred_GBM`, `pred_LR`, `pred_NNET` the calls (YES = probability >= 0.5).
+- `scored_candidates_T3.tsv`: the catalogue (2,377 genes) with `tier_group`.
+- `three_sources_annotation_3UTR_extension.csv`: one row per gene (`Gene.ID`) of the authors' annotation table, with
+  `Transcript.ID` filled when Jungreis et al. 2016 report readthrough, `Transcript.ID.Dunn2013` when Dunn et al. 2013 do.
+- `CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv`: all annotated transcripts (column 2 = gene).
+- `ml_matrix.tsv`: the V06 machine-learning matrix (one row per gene); used only to define the background of the Fisher
+  tests: the genes that could enter the catalogue, i.e. mean canonical-CDS Ribo-Seq density (`mean_coverage_main`)
+  >= 1e-3, or conserved SCR (`Jungreis_detected_Ribo_detected` = YES), the catalogue rule (authors' decision 2026-12-16).
+  The Venn diagrams still draw the full published lists; only the Fisher tests are restricted to this background.
+
+```{r data}
+predictions <- read_figure1_table("predictions.tsv")
+catalogue <- read_figure1_table("scored_candidates_T3.tsv")                 # V06: carries score_max, so tier_group is used as it is
+stopifnot("score_max" %in% names(catalogue))
+annotation_table <- read.delim(input_file("three_sources_annotation_3UTR_extension.csv"), stringsAsFactors = FALSE)
+jungreis_genes <- unique(as.character(annotation_table$Gene.ID[!is.na(annotation_table$Transcript.ID) & annotation_table$Transcript.ID != ""]))
+dunn_genes <- unique(as.character(annotation_table$Gene.ID[!is.na(annotation_table$Transcript.ID.Dunn2013) & annotation_table$Transcript.ID.Dunn2013 != ""]))
+annotated_genes <- unique(read.delim(input_file("CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv"), header = FALSE, stringsAsFactors = FALSE)$V2)
+ml_matrix <- read.delim(input_file("ml_matrix.tsv"), stringsAsFactors = FALSE)
+background_genes <- unique(as.character(ml_matrix$gene_ID[ml_matrix$mean_coverage_main >= 1e-3 | ml_matrix$Jungreis_detected_Ribo_detected == "YES"]))
+record_number("C-D", "universe", "catalogue-eligible genes (ML matrix, CDS density >= 1e-3 or conserved SCR label)")
+record_number("C-D", "universe genes", length(background_genes))
+record_number("C-D", "Jungreis 2016 genes drawn / in Fisher test", paste(length(jungreis_genes), length(intersect(jungreis_genes, background_genes)), sep = " / "))
+record_number("C-D", "Dunn genes drawn / in Fisher test", paste(length(dunn_genes), length(intersect(dunn_genes, background_genes)), sep = " / "))
+c(Jungreis_2016 = length(jungreis_genes), Dunn_2013 = length(dunn_genes), annotated_genes = length(annotated_genes), background_genes = length(background_genes))
+```
+
+# Calculations
+
+## Counting the Venn regions, and the Fisher test
+
+```{r functions}
+count_venn_regions <- function(panel, sets) {        # the 7 regions of a 3-set Venn diagram
+  set_a <- sets[[1]]; set_b <- sets[[2]]; set_c <- sets[[3]]; set_labels <- gsub("\n", " ", names(sets))
+  region_counts <- c(sum(!set_a %in% union(set_b, set_c)), sum(!set_b %in% union(set_a, set_c)), sum(!set_c %in% union(set_a, set_b)),
+         length(setdiff(intersect(set_a, set_b), set_c)), length(setdiff(intersect(set_a, set_c), set_b)), length(setdiff(intersect(set_b, set_c), set_a)),
+         length(Reduce(intersect, sets)))
+  region_names <- c(paste(set_labels[1], "only"), paste(set_labels[2], "only"), paste(set_labels[3], "only"), paste(set_labels[1], set_labels[2]), paste(set_labels[1], set_labels[3]),
+           paste(set_labels[2], set_labels[3]), "all three")
+  for (i in seq_along(region_counts)) record_number(panel, region_names[i], region_counts[i])
+}
+# 2 x 2 table: in A and in B / in A only / in B only / neither, among the background genes; one-sided ("greater")
+fisher_overlap <- function(panel, query_genes, published_genes, set_label) {
+  query_genes <- intersect(query_genes, background_genes); published_genes <- intersect(published_genes, background_genes); n_overlap <- length(intersect(query_genes, published_genes))
+  contingency_table <- matrix(c(n_overlap, length(query_genes) - n_overlap, length(published_genes) - n_overlap, length(background_genes) - length(query_genes) - length(published_genes) + n_overlap), 2, byrow = TRUE)
+  fisher_result <- fisher.test(contingency_table, alternative = "greater")
+  record_number(panel, paste("Fisher vs", set_label), sprintf("overlap %d of %d; OR %.2f; p = %.2g", n_overlap, length(query_genes), fisher_result$estimate, fisher_result$p.value))
+}
+```
+
+## Panels A and B: model calls on the training genes
+
+```{r sets-AB}
+training_genes <- predictions %>% filter(role == "training_in_sample")
+calls_by_model <- function(class_label) { class_genes <- training_genes[training_genes$label == class_label, ]
+  list(GBM = class_genes$gene_ID[class_genes$pred_GBM == "YES"], LR = class_genes$gene_ID[class_genes$pred_LR == "YES"], NNET = class_genes$gene_ID[class_genes$pred_NNET == "YES"]) }
+sets_a <- calls_by_model("YES"); sets_b <- calls_by_model("NO")
+record_number("A", "positive training genes", sum(training_genes$label == "YES")); record_number("B", "negative training genes", sum(training_genes$label == "NO"))
+count_venn_regions("A", sets_a); count_venn_regions("B", sets_b)
+sapply(sets_a, length); sapply(sets_b, length)
+```
+
+Note from the production script: the published counts of A are the in-sample training predictions (in the preprint,
+364 positives - 30 called by no model = 334 = the sum of panel A); positives called by no model do not appear in a Venn
+diagram.
+
+## Panels C and D: the catalogue vs the published sets
+
+```{r sets-CD}
+catalogue_genes <- unique(catalogue$gene_ID); tier12_genes <- unique(catalogue$gene_ID[catalogue$tier_group %in% c("tier1", "tier2")])
+sets_c <- setNames(list(catalogue_genes, jungreis_genes, dunn_genes), c("current study\n(all tiers)", "Jungreis et al.\n2016", "Dunn et al."))
+sets_d <- setNames(list(tier12_genes, jungreis_genes, dunn_genes), c("current study\n(tier1,2)", "Jungreis et al.\n2016", "Dunn et al."))
+record_number("C", "current study genes", length(catalogue_genes)); record_number("D", "tier 1-2 genes", length(tier12_genes))
+count_venn_regions("C", sets_c); count_venn_regions("D", sets_d)
+```
+
+## Statistics: is the overlap larger than chance?
+
+```{r fisher}
+fisher_overlap("C", catalogue_genes, jungreis_genes, "Jungreis 2016 (PhyloCSF)"); fisher_overlap("C", catalogue_genes, dunn_genes, "Dunn (ribosome profiling)")
+fisher_overlap("D", tier12_genes, jungreis_genes, "Jungreis 2016 (PhyloCSF)"); fisher_overlap("D", tier12_genes, dunn_genes, "Dunn (ribosome profiling)")
+numbers_table <- bind_rows(number_rows)
+numbers_table
+```
+
+OR = odds ratio (how many times higher the odds of being in the published set are for catalogue genes than for other
+genes); p = one-sided Fisher P value.
+
+**What the legend says** (revised supplementary text): C, 2,377 genes from all tiers, Fisher p = 2.7 x 10^-168
+(PhyloCSF set) and 2.3 x 10^-65 (ribosome profiling set); D, 999 genes from tiers 1-2, p = 9.4 x 10^-252 and
+3.7 x 10^-52. These values used all annotated genes as background; with the catalogue background (current S4, r5) the
+paper's numbers are C: p = 2 x 10^-80 and 2.5 x 10^-25; D: p = 5.4 x 10^-166 and 1.3 x 10^-25 (S08_numbers.tsv).
+
+```{r legend-check}
+legend_p_values <- data.frame(panel = c("C", "C", "D", "D"), set = rep(c("Jungreis 2016 (PhyloCSF)", "Dunn (ribosome profiling)"), 2),
+                     legend_p = c("2.7e-168", "2.3e-65", "9.4e-252", "3.7e-52"))
+legend_p_values$computed <- sapply(seq_len(nrow(legend_p_values)), function(i)
+  numbers_table$value[numbers_table$panel == legend_p_values$panel[i] & numbers_table$item == paste("Fisher vs", legend_p_values$set[i])])
+legend_p_values
+```
+
+# Plots
+
+```{r venn-style}
+# set names with italic "et al." (published style): ggvenn writes plain text, so its name layer is replaced by
+# plotmath labels at ggvenn's own coordinates
+SET_TITLE_PLOTMATH <- c("current study\n(all tiers)" = 'atop("current study", "(all tiers)")', "current study\n(tier1,2)" = 'atop("current study", "(tier1,2)")',
+        "Jungreis et al.\n2016" = 'atop("Jungreis"~italic("et al."), "2016")', "Dunn et al." = '"Dunn"~italic("et al.")')
+italicise <- function(venn_plot, sets) {
+  built_plot <- ggplot_build(venn_plot); label_layer <- which(vapply(built_plot$data, function(layer_data) "label" %in% names(layer_data) && all(names(sets) %in% layer_data$label), TRUE))
+  if (length(label_layer) != 1 || !all(names(sets) %in% names(SET_TITLE_PLOTMATH))) return(venn_plot)
+  label_data <- built_plot$data[[label_layer]]; label_data <- label_data[label_data$label %in% names(sets), ]
+  venn_plot$layers <- venn_plot$layers[-label_layer]
+  venn_plot + annotate("text", x = label_data$x, y = label_data$y, label = SET_TITLE_PLOTMATH[label_data$label], parse = TRUE, size = 5.2, hjust = label_data$hjust, vjust = label_data$vjust)
+}
+draw_venn <- function(sets, title = NULL, title_colour = "black") {
+  ggvenn(sets, fill_color = rep("white", length(sets)), fill_alpha = 0.3, stroke_size = 0.6, set_name_size = 5.2,
+         text_size = 5.2, show_percentage = FALSE) + theme_void() +
+    labs(title = title) + theme(legend.position = "none", plot.title = element_text(hjust = 0.5, size = 15, colour = title_colour),
+                                plot.margin = margin(14, 4, 4, 4), plot.tag = element_text(size = 15, face = "bold")) +
+    coord_fixed(clip = "off")
+}
+```
+
+```{r plot, fig.width = 10, fig.height = 10}
+page_plot <- (draw_venn(sets_a, "Conserved SCR\nPositive set", "darkgreen") + labs(tag = "A") |
+       draw_venn(sets_b, "Pseudoextensions\nNegative set", "darkred") + labs(tag = "B")) /
+      (italicise(draw_venn(sets_c), sets_c) + labs(tag = "C") | italicise(draw_venn(sets_d), sets_d) + labs(tag = "D"))
+page_plot
+```
+
+# Save and check
+
+```{r check}
+save_panel(page_plot, "S08", 10, 10)
+save_table(numbers_table, "S08_numbers.tsv", raw = TRUE)
+check_table("S08_numbers.tsv")
+```
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+if (all(summary_tbl$result != "DIFFERENT")) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+  cat("✘ some tables differ: see above.\n")
+write.table(summary_tbl, file.path(OUT, "CHECKS_FigureS08.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published page
+
+```{r published-page, out.width = "100%"}
+knitr::include_graphics("static/FigureS08/S08_published_layout_V06.png")
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, "sessionInfo_FigureS08.txt"))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

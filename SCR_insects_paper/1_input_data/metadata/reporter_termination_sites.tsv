@@ -1,0 +1,13 @@
+SCR element	Sequence at test site	First stop codon	First stop position (nt)	First stop to poly(A) signal (nt)	Second stop codon	Second stop position (nt)	Second stop to poly(A) signal (nt)
+No insert	CGA (sense)	UAA	4236–4238	163	NA	NA	NA
+No insert	UAA	UAA	2526–2528	1873	UAA	4236–4238	163
+No insert	UGA	UGA	2526–2528	1873	UAA	4236–4238	163
+No insert	UAG	UAG	2526–2528	1873	UAA	4236–4238	163
+Adgf-A	CGA (sense)	UAA	4362–4364	163	NA	NA	NA
+Adgf-A	UGA	UGA	2589–2591	1936	UAA	4362–4364	163
+Adgf-A	UAAA (FS)	UAA	2589–2591	1938	UAG	2595–2597	1932
+yem	CGA (sense)	UAA	4362–4364	163	NA	NA	NA
+yem	UGA	UGA	2538–2540	1987	UAA	4362–4364	163
+yem	UAAA (FS)	UAA	2538–2540	1988	UGA	2691–2693	1835
+nAChRα1	UAG	UAG	2583–2585	1942	UAA	4362–4364	163
+nAChRα1	UAAA (FS)	UAA	2583–2585	1943	UGA	2691–2693	1835

@@ -1,0 +1,207 @@
+---
+title: "Supplementary Figure S35 - quality of the reporter screen"
+subtitle: "Replicate agreement of the sorted fractions, and of unsorted cells vs the plasmid library"
+date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start
+
+**What it shows.** How reproducible the screen is.
+
+- **A:** for each fraction (ultralow, low, medium, high), the enrichment of each insert over unsorted cells (logFC) in
+  sorting replicate 1 vs replicate 2. Grey: all inserts; coloured: controls (frameshift, sense; top row) and the "bona
+  fide" readthrough elements (bottom row). Pearson R and P are shown for each group.
+- **B:** CPM of unsorted cells, replicate 1 vs 2 (how reproducible the library representation is before sorting).
+- **C:** CPM of unsorted cells vs the plasmid library (how much integration changed the library).
+
+**The paper:** the initial analyses "revealed poor replicate concordance and no depletion of frameshifted controls
+(Figure 3E, Supplementary Figure S35)".
+
+**Bona fide set:** structures 1119, 1195, 1157 (around-stop elements of Dark, mIF3, tadr) + 104 (tadr CDS & 3'UTR),
+21 inserts. This set was recovered by an exhaustive search (the only set that reproduces all four published R and P
+values) and confirmed by the user on 2026-12-04. The published n of all inserts is 10,052; T9 has 9,937 (open
+question OQ16 of the project; **Unresolved**).
+
+**Code:** release `5_experiments/9_suppl_screen_data.R` (section S35) and `10_suppl_screen_figures.R` (section S35),
+copies of the working project's `workflow/figures/suppl_wetlab/l30_screen_suppl_data.R` and `l40_screen_suppl_plots.R`.
+The original plotting code of the screen supplementary figures was not found; the production scripts **reconstruct**
+them from the legends and Suppl. Table T9 (choices listed in the script headers).
+Level: counts given (T9); fold changes, CPM, correlations and plot **recomputed**.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(patchwork) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS35"
+OUT <- make_output_dir(FIGURE)
+save_fig <- function(plot_object, name, width, height) {   # sizes in inches, as the production script; cairo PDF when available
+  pdf_device <- if (capabilities("cairo")) grDevices::cairo_pdf else grDevices::pdf
+  suppressMessages(suppressWarnings({
+    ggsave(file.path(OUT, paste0(name, ".pdf")), plot_object, width = width, height = height, device = pdf_device)
+    ggsave(file.path(OUT, paste0(name, ".png")), plot_object, width = width, height = height, dpi = 150, bg = "white")
+  }))
+}
+```
+
+# The screen table (Suppl. Table T9 with statistics)
+
+One row per insert, with its read counts, CPM (`norm_*`), fold changes over unsorted cells (`logFC_*`) and the statistics
+of its element (`p_`, `log2mfc_`, `fdr_` for replicates 1 and 2). As the accepted figure, this notebook reads the
+**published** T9 (`screen_T9_published.tsv`). The Figure 3 notebook recomputes the same table from the raw counts and
+shows that it agrees with the published one (CPM and fold changes to floating-point precision; P values within
+3.1 x 10^-5 relative; identical hits). To use your recomputed table instead, run `Figure3.Rmd` first and set
+`T9_SOURCE <- "recomputed"` below.
+
+```{r t9}
+T9_SOURCE <- "published"     # or "recomputed" (needs output/Figure3/T9_screen.tsv from Figure3.Rmd)
+t9_file <- if (T9_SOURCE == "published") input_file("screen_T9_published.tsv") else file.path("output", "Figure3", "T9_screen.tsv")
+cat("T9 read from:", t9_file, "\n")
+T9 <- read.delim(t9_file, colClasses = c(structure_id = "character"), stringsAsFactors = FALSE)
+names(T9)[names(T9) == "norm_high2"] <- "norm_high02"                     # T9 header typo
+gene_symbols <- read.delim(input_file("screen_gene_symbols.tsv"), header = FALSE)[, 1:2] %>%
+  distinct() %>% setNames(c("symbol", "gene_ID")) %>% distinct(gene_ID, .keep_all = TRUE)
+T9 <- T9 %>% left_join(gene_symbols, by = "gene_ID")
+# hits: FDR < 0.1 and log2 fold change > 0 in both replicates, medium vs low + ultralow (the paper's rule)
+hit_structures <- T9 %>% distinct(structure_id, .keep_all = TRUE) %>%
+  filter(!is.na(fdr_rep1_mediumVSlow2), !is.na(fdr_rep2_mediumVSlow2), fdr_rep1_mediumVSlow2 < 0.1, fdr_rep2_mediumVSlow2 < 0.1,
+         log2mfc_rep1_mediumVSlow2 > 0, log2mfc_rep2_mediumVSlow2 > 0) %>% pull(structure_id)
+stopifnot(length(hit_structures) == 27)
+cat(nrow(T9), "inserts;", length(hit_structures), "hit elements\n")
+```
+
+# Data and correlations (`9_suppl_screen_data.R`)
+
+```{r data}
+is_bona_fide <- T9$structure_id %in% c("1119", "1195", "1157", "104")
+insert_group <- case_when(T9$is_control == "negative" ~ "frameshift", T9$is_control == "positive" ~ "sense", is_bona_fide ~ "bona-fide", TRUE ~ "other")
+table(insert_group)
+fractions <- c("ultralow", "low", "medium", "high")
+logfc_long <- bind_rows(lapply(fractions, function(fraction_name) tibble(nt_seq_id = T9$nt_seq_id, group = insert_group, fraction = fraction_name,
+                                             rep1 = T9[[paste0("logFC_", fraction_name, "_rep1")]], rep2 = T9[[paste0("logFC_", fraction_name, "_rep2")]])))
+save_table(logfc_long, "S35A_logFC.tsv", raw = TRUE)
+# Pearson correlation of replicate 1 vs replicate 2
+correlate_replicates <- function(inserts) { test_result <- cor.test(inserts$rep1, inserts$rep2); tibble(n = nrow(inserts), r = unname(test_result$estimate), p = test_result$p.value) }
+correlations_a <- bind_rows(logfc_long %>% group_by(fraction) %>% group_modify(~ correlate_replicates(.x)) %>% mutate(set = "all"),
+                  logfc_long %>% filter(group %in% c("frameshift", "sense")) %>% group_by(fraction) %>% group_modify(~ correlate_replicates(.x)) %>% mutate(set = "controls"),
+                  logfc_long %>% filter(group == "bona-fide") %>% group_by(fraction) %>% group_modify(~ correlate_replicates(.x)) %>% mutate(set = "bona-fide")) %>%
+  ungroup() %>% mutate(published_r = c(0.25, 0.19, 0.15, 0.26, 0.49, 0.53, -0.05, 0.36, -0.12, -0.04, 0.38, -0.006)[
+                         match(paste(set, fraction), paste(rep(c("all", "controls", "bona-fide"), each = 4), rep(fractions, 3)))],
+                       published_p = c(NA, NA, NA, NA, 0.054, 0.035, 0.85, 0.17, 0.59, 0.87, 0.086, 0.98)[
+                         match(paste(set, fraction), paste(rep(c("all", "controls", "bona-fide"), each = 4), rep(fractions, 3)))])
+save_table(correlations_a, "S35A_correlations.tsv", raw = TRUE)
+cpm_bc <- tibble(nt_seq_id = T9$nt_seq_id, group = insert_group, unsorted1 = T9$norm_Unsorted01, unsorted2 = T9$norm_Unsorted02, plasmid = T9$norm_plasmid)
+save_table(cpm_bc, "S35BC_cpm.tsv", raw = TRUE)
+# Pearson correlation of log10 CPM, over the inserts with CPM > 0 in both samples
+correlate_log_cpm <- function(x, y) { both_positive <- x > 0 & y > 0; test_result <- cor.test(log10(x[both_positive]), log10(y[both_positive])); tibble(n = sum(both_positive), r = unname(test_result$estimate), p = test_result$p.value) }
+correlations_bc <- bind_rows(correlate_log_cpm(cpm_bc$unsorted1, cpm_bc$unsorted2) %>% mutate(panel = "B unsorted rep1 vs rep2", published_r = 0.99),
+                   correlate_log_cpm(cpm_bc$unsorted1, cpm_bc$plasmid) %>% mutate(panel = "C unsorted rep1 vs plasmid", published_r = 0.81))
+save_table(correlations_bc, "S35BC_correlations.tsv", raw = TRUE)
+for (table_file in c("S35A_logFC.tsv", "S35A_correlations.tsv", "S35BC_cpm.tsv", "S35BC_correlations.tsv")) check_table(table_file)
+correlations_a %>% mutate(across(c(r, p), ~ signif(.x, 3)))
+correlations_bc
+```
+
+The columns `published_r` and `published_p` hold the values printed on the published page, so you can compare them
+with the recomputed `r` and `p` row by row.
+
+# Plot (`10_suppl_screen_figures.R`)
+
+```{r plot, fig.width = 8, fig.height = 7.5}
+read_output <- function(file_name) read.delim(file.path(OUT, file_name), stringsAsFactors = FALSE)
+fraction_labels <- c(ultralow = "ultralow", low = "low", medium = "medium", high = "high")
+logfc_long  <- read_output("S35A_logFC.tsv") %>% mutate(fraction = factor(fraction, names(fraction_labels)))
+correlations_a <- read_output("S35A_correlations.tsv") %>% mutate(fraction = factor(fraction, names(fraction_labels)))
+group_colours <- c(frameshift = "#961A1A", sense = "#1A7319", "bona-fide" = "#6A75DE")
+# two-line plot label (R and P with a subscript naming the group), written as an R plot expression
+format_r_p_expression <- function(r, p, subscript) sprintf('atop(R[%s]*" = %.2f", p[%s]*" %s")', subscript, r, subscript,
+                                     ifelse(p < 2.2e-16, "< 2.2e-16", sprintf("= %.2g", p)))
+# one row of panel A: the four fractions, with the inserts of `groups` highlighted
+panel_a_row <- function(groups, highlight_set, line_colour, subscript) {
+  highlighted_inserts <- filter(logfc_long, group %in% groups)
+  ggplot(logfc_long, aes(rep1, rep2)) + geom_point(colour = "grey80", size = 0.25, alpha = 0.5) +
+    geom_abline(slope = 1, intercept = 0, linetype = "dashed", linewidth = 0.3) +
+    geom_hline(yintercept = 0, linewidth = 0.2) + geom_vline(xintercept = 0, linewidth = 0.2) +
+    geom_smooth(data = highlighted_inserts, method = "lm", formula = y ~ x, se = FALSE, colour = line_colour, linewidth = 0.5) +
+    geom_point(data = highlighted_inserts, aes(colour = group), size = 0.9) +
+    geom_label(data = filter(correlations_a, set == !!highlight_set), aes(x = -Inf, y = Inf, label = format_r_p_expression(r, p, subscript)), hjust = 0, vjust = 1,
+               size = 2.2, colour = line_colour, fill = alpha("white", 0.8), parse = TRUE, inherit.aes = FALSE) +
+    geom_label(data = filter(correlations_a, set == "all"), aes(x = Inf, y = -Inf, label = format_r_p_expression(r, p, "all")), hjust = 1, vjust = 0,
+               size = 2.2, colour = "grey50", fill = alpha("white", 0.8), parse = TRUE, inherit.aes = FALSE) +
+    facet_wrap(~ fraction, nrow = 1, labeller = as_labeller(fraction_labels)) + coord_equal(xlim = c(-8, 8), ylim = c(-8, 8)) +
+    scale_colour_manual(values = group_colours, limits = names(group_colours), guide = "none") + labs(x = "LogFC (rep1)", y = "LogFC (rep2)") + theme_classic(base_size = 8)
+}
+cpm_bc <- read_output("S35BC_cpm.tsv"); correlations_bc <- read_output("S35BC_correlations.tsv")
+cpm_scatter <- function(x_column, y_column, x_label, y_label, correlation) {
+  plot_data <- cpm_bc %>% filter(.data[[x_column]] > 0, .data[[y_column]] > 0) %>%
+    mutate(x = log10(.data[[x_column]]), y = log10(.data[[y_column]]))
+  ggplot(plot_data, aes(x, y)) + geom_point(colour = "grey80", size = 0.25) +
+    geom_abline(slope = 1, intercept = 0, linetype = "dashed", linewidth = 0.3) +
+    geom_smooth(method = "lm", formula = y ~ x, se = FALSE, colour = "black", linewidth = 0.5) +
+    geom_point(data = filter(plot_data, group != "other"), aes(colour = group), size = 0.7) +
+    annotate("label", x = Inf, y = -Inf, hjust = 1, vjust = 0, size = 2.4, colour = "grey40", label = format_r_p_expression(correlation$r, correlation$p, "all"),
+             parse = TRUE) +
+    scale_colour_manual(values = group_colours, limits = names(group_colours), guide = "none") + labs(x = x_label, y = y_label) + theme_classic(base_size = 8)
+}
+panel_b <- cpm_scatter("unsorted1", "unsorted2", "log10 CPM (unsorted rep1)", "log10 CPM (unsorted rep2)", correlations_bc[1, ])
+panel_c <- cpm_scatter("unsorted1", "plasmid", "log10 CPM (unsorted rep1)", "log10 CPM (plasmid)", correlations_bc[2, ])
+draw_legend_key <- function() {          # one hand-built boxed key (Controls / SCR), as on the published page
+  x <- unit(0.5, "npc") - unit(11, "mm"); y <- function(mm) unit(0.5, "npc") + unit(mm, "mm")
+  key_heading <- function(heading, mm) grid::textGrob(heading, y = y(mm), gp = grid::gpar(fontsize = 9, fontface = "bold"))
+  key_item <- function(group_name, mm) grid::gList(
+    grid::pointsGrob(x, y(mm), pch = 16, size = unit(2.6, "mm"), gp = grid::gpar(col = group_colours[[group_name]])),
+    grid::textGrob(group_name, x + unit(3, "mm"), y(mm), just = "left", gp = grid::gpar(fontsize = 9)))
+  grid::grobTree(grid::rectGrob(width = unit(30, "mm"), height = unit(30, "mm"), gp = grid::gpar(fill = NA, lwd = 1.2)),
+                 key_heading("Controls", 11), key_item("frameshift", 6), key_item("sense", 1.5), key_heading("SCR", -4), key_item("bona-fide", -9))
+}
+figure_plot <- (panel_a_row(c("frameshift", "sense"), "controls", "black", "ctrl") /
+          panel_a_row("bona-fide", "bona-fide", group_colours[["bona-fide"]], "bf")) /
+       (panel_b | panel_c | wrap_elements(full = draw_legend_key(), ignore_tag = TRUE)) +
+       plot_layout(heights = c(1, 1, 1.1)) + plot_annotation(tag_levels = list(c("A", "", "B", "C")))
+figure_plot; save_fig(figure_plot, "S35", 8, 7.5)
+```
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+n_bad <- sum(summary_tbl$result == "DIFFERENT")
+if (n_bad == 0) cat("\u2714 All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+  cat("\u2718", n_bad, "table(s) differ: see the details above.\n")
+write.table(summary_tbl, file.path(OUT, paste0("CHECKS_", FIGURE, ".tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published page (for visual comparison)
+
+```{r published, out.width = "100%"}
+knitr::include_graphics(file.path("static", FIGURE, "S35_published_V06.png"))
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, paste0("sessionInfo_", FIGURE, ".txt")))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

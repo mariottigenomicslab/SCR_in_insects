@@ -1,0 +1,204 @@
+---
+title: "Supplementary Figure S18 - The Ribo-seq and codon metrics of the readthrough score, by tier"
+subtitle: "Stop reads, in-frame stop reads, second-stop peak, and G/C-ending codons"
+date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start
+
+## What the figure shows
+
+The readthrough score (0-15, see `Figure1.Rmd`) adds up yes/no pieces of evidence. S18 shows four of the metrics
+behind them, for the genes of each tier:
+
+- **Top left, "Stop reads"**: ribosome footprints whose P-site (the ribosome site holding the tRNA with the growing
+  protein) lies on the stop codon itself, i.e. ribosomes decoding the stop; mean over the Ribo-seq samples.
+- **Top right, "In-frame stop reads"**: the subset of those footprints in the reading frame of the CDS.
+- **Bottom left, "Second-stop peak"**: fold change between the highest coverage in the last 12 nt of the extension and
+  the mean coverage of that window; a sharp peak is expected where ribosomes terminate at the second stop.
+- **Bottom right**: % of codons ending in G or C (GC3) in the canonical CDS (light grey background) and in the
+  extension (dark grey background).
+
+The first three panels compare tiers 1-3 with tier 4 (two-sided Wilcoxon rank-sum test). If the score works,
+these metrics should be higher in the top tiers.
+
+## How to run
+
+Open `SCR_figures_RStudio.Rproj`, run `00_setup.Rmd` once, then run the chunks top to bottom (about 20 s).
+Results go to `output/FigureS18/`.
+
+## Levels of reproduction
+
+| Step | Level here |
+|---|---|
+| The catalogue with its per-gene metrics | from `Figure1.Rmd` (`output/Figure1/`) if you ran it, otherwise the paper's table (`expected/Figure1/`) |
+| Trimming, Wilcoxon tests, medians, plots | **recomputed here** |
+| The per-gene metrics themselves (stop reads, second-stop peak, GC3) | computed upstream: reads from the BAM files (release step 2); GC3 from the sequences |
+
+## Source of the code
+
+`SCR_insects_paper/7_figures/supplementary/s18_scoring_metrics_page.R` (copy of the working project's
+`workflow/figures/suppl/s18_scoring_metrics_page.R`; port of the authors' `final_paper_figures.Rmd` l.866-896 and
+l.1117-1275). Only file paths and chunk boundaries differ. The "Canonical CDS / SCR extension" key was added on the
+published page; the production script draws it in R, and so does this notebook.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(ggsignif); library(ggnewscale); library(gridExtra); library(grid) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS18"
+OUT <- make_output_dir(FIGURE)
+read_figure1_table <- function(name) {
+  table_file <- file.path("output", "Figure1", name)
+  if (file.exists(table_file)) { cat("reading", table_file, "(recomputed by Figure1.Rmd)\n"); read.delim(table_file, stringsAsFactors = FALSE) }
+  else { cat("reading the paper's", name, "(expected/Figure1/)\n"); read.delim(expected_file("Figure1", name), stringsAsFactors = FALSE) }
+}
+# record_number() collects every reported number (one row each) in number_rows
+number_rows <- list(); record_number <- function(panel, item, value) number_rows[[length(number_rows) + 1]] <<- data.frame(panel, item, value = as.character(value))
+```
+
+# Data: the catalogue and its tiers
+
+Columns used: `tier_group`, `how_many_models_predicted`, `mean_spanning_stop_codon` (stop reads),
+`mean_spanning_stop_codon_in_frame`, `fold_change` (second-stop peak), `percentage_of_GC_codons.main` / `.second`.
+
+```{r data}
+catalogue <- read_figure1_table("scored_candidates_T3.tsv")
+tiers_from_table <- "score_max" %in% names(catalogue) || any(grepl("^ax_.*_score$", names(catalogue)))   # V06: TRUE (tiers 12/9/6 stored in the table)
+record_number("all", "tiers_from", if (tiers_from_table) "T3 tier_group" else "final_score 12/8/4")
+scored_genes <- catalogue %>% filter(how_many_models_predicted != 0) %>% mutate(final_score_group = factor(tier_group, levels = paste0("tier", 1:4)))
+for (tier_name in levels(scored_genes$final_score_group)) record_number("all", paste0("n ", tier_name), sum(scored_genes$final_score_group == tier_name))
+table(scored_genes$final_score_group)
+```
+
+# Three Ribo-seq metrics: trimming, tests and violins
+
+For display, the highest 5 % of the values of each tier are left out (as in the original code). Each of tiers 1-3 is
+compared with tier 4 (two-sided Wilcoxon rank-sum test on the trimmed values; \*\*\* P < 0.001, \*\* P < 0.01,
+\* P < 0.05, NS. not significant; not corrected for multiple tests).
+
+```{r violin-function}
+tier_colours <- c("#5e3c99", "#b2abd2", "#fdb863", "#e66101", "grey")
+trim_outliers <- function(data, value_col, group_col = "final_score_group", lower = 0, upper = 0.95) {
+  data %>% group_by(.data[[group_col]]) %>%
+    mutate(q_low = quantile(.data[[value_col]], lower, na.rm = TRUE), q_high = quantile(.data[[value_col]], upper, na.rm = TRUE)) %>%
+    ungroup() %>% filter(.data[[value_col]] >= q_low, .data[[value_col]] <= q_high)
+}
+significance_stars <- function(p) ifelse(p < 0.001, "***", ifelse(p < 0.01, "**", ifelse(p < 0.05, "*", "NS.")))
+make_violin <- function(gene_table, metric_column, y_label, y_cap, bracket_offset) {
+  violin_theme <- theme_classic(base_size = 24) + theme(panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA), axis.text = element_text(color = "black"), legend.position = "none")
+  trimmed <- trim_outliers(gene_table, metric_column); tier_levels <- levels(trimmed$final_score_group)
+  comparisons <- lapply(tier_levels[tier_levels != "tier4"], function(tier_name) c("tier4", tier_name))
+  for (pair in comparisons) {                                  # the test geom_signif draws, written down explicitly
+    p <- wilcox.test(trimmed[[metric_column]][trimmed$final_score_group == pair[1]], trimmed[[metric_column]][trimmed$final_score_group == pair[2]])$p.value
+    record_number(metric_column, paste0("tier4 vs ", pair[2]), sprintf("%s (p=%.3g)", significance_stars(p), p))
+  }
+  for (tier_name in tier_levels) record_number(metric_column, paste0("median ", tier_name), signif(median(trimmed[[metric_column]][trimmed$final_score_group == tier_name], na.rm = TRUE), 4))
+  y_top <- if (y_cap == 0) max(trimmed[[metric_column]], na.rm = TRUE) + bracket_offset else min(y_cap, max(trimmed[[metric_column]], na.rm = TRUE)) + bracket_offset
+  violin_plot <- ggplot(trimmed, aes(x = final_score_group, y = .data[[metric_column]], fill = final_score_group, color = final_score_group)) +
+    geom_violin(trim = FALSE, alpha = 0.6, width = 0.9) +
+    geom_boxplot(fill = NA, width = 0.5, outlier.shape = NA, linewidth = 0.8, color = "black") +
+    scale_fill_manual(values = tier_colours, guide = "none") + scale_color_manual(values = tier_colours, guide = "none") +
+    labs(x = NULL, y = y_label) + violin_theme +
+    geom_signif(comparisons = comparisons, map_signif_level = TRUE, y_position = seq(y_top * 0.7, y_top * 0.9, length.out = length(comparisons)),
+                test = wilcox.test, tip_length = 0.01, colour = "black", textsize = 5.2)
+  if (y_cap == 0) violin_plot else violin_plot + coord_cartesian(ylim = c(0, y_top * 1.2), clip = "on")   # y axis capped as in the original
+}
+```
+
+```{r violins, fig.width = 18, fig.height = 5}
+panel_a <- make_violin(scored_genes, "mean_spanning_stop_codon", "Reads (psite = stop)", 10, 1)
+panel_b <- make_violin(scored_genes, "mean_spanning_stop_codon_in_frame", "Reads (psite = stop) \n in frame", 5, 1)
+panel_c <- make_violin(scored_genes, "fold_change", "second stop peak", 10, 1)
+gridExtra::grid.arrange(panel_a, panel_b, panel_c, ncol = 3)
+bind_rows(number_rows) %>% filter(panel != "all")      # tests and medians
+```
+
+# G/C-ending codons, canonical CDS vs extension
+
+```{r gc3}
+long_table <- scored_genes %>% pivot_longer(cols = c("percentage_of_GC_codons.main", "percentage_of_GC_codons.second"), names_to = c("metric", "orf"),
+                          names_pattern = "(.+)[\\._](main|second)$", values_to = "value") %>%
+  mutate(orf = factor(ifelse(orf == "main", "Canonical", "SCR extension"), levels = c("Canonical", "SCR extension")))
+median_table <- long_table %>% group_by(orf, final_score_group) %>% summarise(n = sum(!is.na(value)), median = round(median(value, na.rm = TRUE), 2), .groups = "drop")
+median_table
+```
+
+```{r gc3-plot, fig.width = 6, fig.height = 4.5}
+background_rects <- long_table %>% distinct(final_score_group, orf) %>% mutate(x = as.numeric(final_score_group),
+  xmin = ifelse(orf == "Canonical", x - 0.5, x), xmax = ifelse(orf == "Canonical", x, x + 0.5), ymin = -Inf, ymax = Inf, bg = orf)
+panel_d <- ggplot(long_table, aes(x = final_score_group, y = value, group = interaction(final_score_group, orf))) +
+  geom_rect(data = background_rects, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = bg), inherit.aes = FALSE, alpha = 0.4, color = "black") +
+  scale_fill_manual(values = c(Canonical = "grey", `SCR extension` = "grey25"), labels = c("Canonical CDS", "SCR extension"), name = NULL) +
+  new_scale_fill() +
+  geom_violin(aes(fill = final_score_group), position = position_dodge(width = 1), width = 1, trim = TRUE, color = "black", linewidth = 0.5) +
+  geom_boxplot(aes(fill = final_score_group), position = position_dodge(width = 1), width = 0.25, outlier.size = 0.5, alpha = 0.6,
+               color = "black", linewidth = 0.4) +
+  scale_fill_manual(values = tier_colours, guide = "none") + labs(x = "", y = "% of codons with 3G/C") +
+  theme_classic(base_size = 24) + theme(axis.text = element_text(colour = "black"), axis.title.y = element_text(margin = margin(r = 5)),
+    plot.margin = margin(0, 0, 0, 0), legend.position = "bottom", legend.text = element_text(size = 18), legend.margin = margin(0, 0, 0, 0))
+panel_d
+```
+
+# The page (as the production script draws it), save and check
+
+```{r page, fig.width = 12, fig.height = 8}
+clip_to_panel <- function(panel_plot) { grob <- ggplotGrob(panel_plot); grob$layout$clip[grob$layout$name == "panel"] <- "on"; grob }
+page_grob <- arrangeGrob(arrangeGrob(clip_to_panel(panel_a), clip_to_panel(panel_b + theme(axis.title.x = element_blank())), ncol = 2),
+                   arrangeGrob(clip_to_panel(panel_c), ggplotGrob(panel_d), ncol = 2), ncol = 1)
+grid.newpage(); grid.draw(page_grob)
+save_panel(page_grob, "S18", 12, 8)
+```
+
+```{r check}
+save_table(median_table, "S18_medians.tsv", raw = TRUE)
+save_table(scored_genes %>% select(gene_ID, transcript_id, final_score_group, mean_spanning_stop_codon, mean_spanning_stop_codon_in_frame, fold_change,
+                         percentage_of_GC_codons.main, percentage_of_GC_codons.second), "S18_data.tsv", raw = TRUE)
+save_table(bind_rows(number_rows), "S18_numbers.tsv", raw = TRUE)
+check_table("S18_data.tsv"); check_table("S18_medians.tsv"); check_table("S18_numbers.tsv")
+```
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+if (all(summary_tbl$result != "DIFFERENT")) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+  cat("✘ some tables differ: see above.\n")
+write.table(summary_tbl, file.path(OUT, "CHECKS_FigureS18.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published page
+
+```{r published-page, out.width = "100%"}
+knitr::include_graphics("static/FigureS18/S18_published_layout_V06.png")
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, "sessionInfo_FigureS18.txt"))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

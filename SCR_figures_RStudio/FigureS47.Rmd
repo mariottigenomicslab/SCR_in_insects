@@ -1,0 +1,195 @@
+---
+title: "Supplementary Figure S47 - Which codon position mismatches when a stop codon is decoded?"
+subtitle: "Mismatch position of the amino acids found at the stop codon, with identification confidence"
+date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start
+
+## What this figure shows
+
+During readthrough, a tRNA reads the stop codon as if it were a sense codon. Proteomics (Figure 4) tells us which
+amino acid was put in. For each amino acid we can ask which of its codons is **closest** to the stop codon, and where
+the difference lies: at codon position 1, 2 or 3 (or several). A difference at position 3 corresponds to the classical
+"wobble" mismatch, but a mismatch at position 1 is also possible.
+
+- **Top:** for each stop codon (UAA, UAG, UGA) and each mismatch class (1, 2, 3, 1+2, ...), the identification
+  confidence of the peptides (PeptideProphet probability, 0-1; higher = more reliable), one dot per peptide-codon pair.
+- **Bottom heatmaps:** number of spectra, number of genes, and spectra per gene (median over amino acids) per class.
+
+The paper: "peptides involving first or third codon position mismatches showed higher identification confidence
+scores for all stop codons (Supplementary Figure S47), suggesting that such decoding mechanism may not be restricted to
+UGA."
+
+## Code and levels
+
+Code: release `SCR_insects_paper/5_experiments/11_suppl_proteomics_mismatch_data.R` (data) and
+`12_suppl_proteomics_mismatch_figure.R` (plot), copies of the working project's `l50_s33_mismatch_data.R` /
+`l60_s33_mismatch_plot.R`, themselves ports of the authors' `final_paper_figures.Rmd` l.13490-13700. It does not use
+tiers, so it does not depend on the catalogue version.
+
+| Step | Level here |
+|---|---|
+| MS search, peptide table (`final_data`) | given: the 397 stop-spanning peptide rows of the Figure 4 peptide cache (exact subset; see `Figure4.Rmd`, section "The peptide input") |
+| Codon distances, mismatch classes, all counts and medians | **recomputed** |
+| Plot | **recomputed** with the original ggplot code (jitter seeded with `set.seed(1)`, so the dots fall in the same place) |
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(patchwork) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS47"
+OUT <- make_output_dir(FIGURE)
+```
+
+# Data
+
+The stop-spanning peptides (one row per peptide, data set and gene), and the genetic code (`amino_acids.tsv`: codon,
+amino acid name, three-letter and one-letter code).
+
+```{r data}
+column_classes <- c(gene_ID = "character", symbol = "character", peptide_location = "character", jungreis_detected = "character",
+         Covers_Stop = "logical", N_Spectra = "integer", Replaced_AA = "character", stop_codon = "character", length_orf = "integer",
+         Peptide = "character", Dataset = "character", PeptideProphet_Probability = "numeric")
+peptide_rows <- read.delim(input_file("fig4_peptides_stop_codon_rows.tsv"), colClasses = column_classes, na.strings = "NA")
+replaced_rows <- peptide_rows[peptide_rows$Replaced_AA != "" & !is.na(peptide_rows$Replaced_AA), ]
+cat(nrow(replaced_rows), "stop-spanning peptide rows,", n_distinct(replaced_rows$gene_ID), "genes\n")
+codon_table <- read.delim(input_file("amino_acids.tsv")); colnames(codon_table)[4] <- "Replaced_AA"; colnames(codon_table)[1] <- "Codon"
+head(codon_table)
+```
+
+# Calculation: mismatch positions (`11_suppl_proteomics_mismatch_data.R` l.21-31)
+
+Each amino acid is expanded to all its codons; the positions where the codon differs from the stop codon are listed;
+per gene, amino acid and stop codon only the codon(s) at the **minimal** number of differences are kept. When several
+codons tie at the **same** mismatch position(s), the peptide counts once. Codons tied at different positions stay in both
+classes (the position is ambiguous), once in each.
+
+```{r positions}
+replaced_rows$row_id <- seq_len(nrow(replaced_rows))                                   # one number per peptide row
+replaced_rows <- merge(replaced_rows, codon_table[, c("Replaced_AA", "Codon")], "Replaced_AA", all.x = TRUE)
+# codon positions (1, 2, 3) at which two codons differ
+mismatch_positions <- function(codon_a, codon_b) which(strsplit(codon_a, "")[[1]] != strsplit(codon_b, "")[[1]])
+replaced_rows$positions <- mapply(mismatch_positions, replaced_rows$stop_codon, replaced_rows$Codon, SIMPLIFY = FALSE)
+replaced_rows$distance  <- lengths(replaced_rows$positions)
+replaced_rows <- replaced_rows %>% group_by(gene_ID, Replaced_AA, stop_codon) %>% filter(distance == min(distance, na.rm = TRUE)) %>% ungroup()
+replaced_rows$positions_label <- factor(sapply(replaced_rows$positions, function(positions) paste(sort(positions), collapse = "+")),
+                             levels = c("1", "2", "3", "1+2", "1+3", "2+3", "1+2+3"))
+replaced_rows <- replaced_rows[!duplicated(replaced_rows[, c("row_id", "positions_label")]), ]   # count each peptide once per class
+peptide_codon_points <- replaced_rows %>% select(gene_ID, symbol, stop_codon, Replaced_AA, Codon, positions_label, PeptideProphet_Probability, N_Spectra, Peptide, Dataset)
+table(stop = peptide_codon_points$stop_codon, mismatch = peptide_codon_points$positions_label)
+```
+
+# Calculation: the heatmap values (l.32-38)
+
+```{r heatmap}
+heatmap_table <- replaced_rows %>% group_by(stop_codon, positions_label, Replaced_AA) %>%
+  summarise(n_spectra = sum(N_Spectra, na.rm = TRUE), n_genes = n_distinct(gene_ID), .groups = "drop") %>%
+  mutate(spectra_per_gene = n_spectra / n_genes) %>%
+  group_by(stop_codon, positions_label) %>%
+  summarise(n_spectra = sum(n_spectra), n_genes = sum(n_genes), spectra_per_gene = round(median(spectra_per_gene), 2), .groups = "drop")
+heatmap_table
+```
+
+The production script also compares the counts with those of the published (preprint) figure:
+
+```{r published-counts}
+published_counts <- c(TAA = "119 10 48 141 48 38 12 | 21 7 7 46 17 17 9", TAG = "274 14 46 77 50 24 18 | 23 8 7 34 12 10 6",
+         TGA = "310 1 241 43 2 8 | 26 1 12 13 1 4")
+for (stop_name in c("TAA", "TAG", "TGA")) { stop_rows <- heatmap_table[heatmap_table$stop_codon == stop_name, ]
+  cat(stop_name, ": recomputed", paste(stop_rows$n_spectra, collapse = " "), "|", paste(stop_rows$n_genes, collapse = " "), "  published", published_counts[[stop_name]], "\n") }
+```
+
+# Statement check: confidence by mismatch position
+
+Median PeptideProphet probability per stop codon and mismatch class (the dots of the top panel):
+
+```{r statement}
+peptide_codon_points %>% group_by(stop_codon, positions_label) %>% summarise(n = n(), median_probability = round(median(PeptideProphet_Probability), 3), .groups = "drop") %>%
+  pivot_wider(id_cols = positions_label, names_from = stop_codon, values_from = median_probability)
+```
+
+No statistical test was made for this statement in the original analysis; it is a visual comparison of the
+distributions. With the V06 data the medians are about 1.0 in almost every class (for UAA, 1.0 in all classes), so
+the medians alone do not show higher confidence for position 1 or 3 mismatches; any difference lies in the lower tail
+of the distributions. Status: **Uncertain** - the wording is a question for the authors (reported, nothing changed).
+
+# Save and check
+
+```{r check}
+save_table(peptide_codon_points, "S47_points.tsv", raw = TRUE); save_table(heatmap_table, "S47_heatmap.tsv", raw = TRUE)
+check_table("S47_points.tsv"); check_table("S47_heatmap.tsv")
+```
+
+# Plot (`12_suppl_proteomics_mismatch_figure.R` l.15-33)
+
+```{r plot, fig.width = 8, fig.height = 5.5}
+mismatch_levels <- c("1", "2", "3", "1+2", "1+3", "2+3", "1+2+3"); stop_codon_labels <- c(TGA = "UGA", TAG = "UAG", TAA = "UAA")
+peptide_codon_points <- read.delim(file.path(OUT, "S47_points.tsv")) %>% mutate(positions_label = factor(positions_label, mismatch_levels))   # as the original: read back
+heatmap_table <- read.delim(file.path(OUT, "S47_heatmap.tsv")) %>% mutate(positions_label = factor(positions_label, mismatch_levels))
+set.seed(1)                                                     # fixes the horizontal jitter of the dots
+confidence_plot <- ggplot(peptide_codon_points, aes(positions_label, PeptideProphet_Probability)) +
+  geom_jitter(alpha = 0.5, width = 0.4, size = 0.6) + geom_boxplot(width = 0.4, outlier.shape = NA, fill = NA) +
+  geom_violin(fill = NA, linewidth = 0.3) + facet_wrap(~ stop_codon, labeller = labeller(stop_codon = stop_codon_labels)) +
+  theme_classic(base_size = 9) + theme(axis.title.x = element_blank(), axis.text.x = element_blank(), axis.ticks.x = element_blank())
+# one heatmap strip below the dot plot; show_x_axis is TRUE only for the lowest one
+heatmap_strip <- function(value_column, row_label, high_colour, show_x_axis = FALSE) {
+  ggplot(heatmap_table, aes(positions_label, row_label, fill = .data[[value_column]])) + geom_tile(colour = "white", linewidth = 0.4) +
+    geom_text(aes(label = .data[[value_column]]), size = 2.4) + facet_grid(. ~ stop_codon) +
+    scale_fill_gradient(low = "white", high = high_colour, guide = "none") + theme_classic(base_size = 9) +
+    theme(strip.text = element_blank(), strip.background = element_blank(), axis.title = element_blank(),
+          axis.text.x = if (show_x_axis) element_text() else element_blank(), axis.ticks.x = if (show_x_axis) element_line() else element_blank())
+}
+figure_plot <- confidence_plot / heatmap_strip("n_spectra", "# spectra", "#2166AC") / heatmap_strip("n_genes", "# genes", "#1B9E77") /
+  heatmap_strip("spectra_per_gene", "spectra/gene", "#D95F02", TRUE) + plot_layout(heights = c(3, 0.55, 0.55, 0.55))
+figure_plot
+save_panel(figure_plot, "S47", 8, 5.5)
+```
+
+(The jitter is drawn when the plot is printed; printing it again in RStudio moves the dots slightly unless `set.seed(1)`
+is run again just before. The numbers are not affected.)
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+n_bad <- sum(summary_tbl$result == "DIFFERENT")
+if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+  cat("✘", n_bad, "table(s) differ.\n")
+write.table(summary_tbl, file.path(OUT, "CHECKS_FigureS47.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published figure
+
+```{r published-page, out.width = "100%"}
+knitr::include_graphics("static/FigureS47/FigureS47_published_V06.png")
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, "sessionInfo_FigureS47.txt"))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

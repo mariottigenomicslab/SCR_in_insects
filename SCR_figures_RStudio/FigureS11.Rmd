@@ -1,0 +1,131 @@
+---
+title: "Supplementary Figure S11 - Thresholds for calling readthrough in a single sample"
+subtitle: "Minimum coverage and maximum drop-off, depending on extension expression and length "
+date: "Notebook version 4 (2026-12-11) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    code_folding: show
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# What this figure shows
+
+Whether SCR is detected in one sample depends partly on the shape of the footprints in the extension:
+
+- **A** - the fraction of extension nucleotides with reads must be at least the 5th percentile of the reference genes;
+- **B** - the drop-off (control / extension) must be at most their 95th percentile.
+
+Both limits are curves that depend on the extension FPKM **and** length (quantile regression on natural splines; every
+gene has the same total weight), fitted on the reference observations: conserved SCR genes of tiers 1-2 (outlined
+points). The fitted range of extension FPKM is 0.44-223 (dotted lines). Below it the value at 0.44 FPKM is used; above
+it the fitted curve is continued, never less strict than at 223 FPKM (faint parts of the curves; DECISIONS S35). Each
+point is one candidate gene in one sample (extension FPKM >= 0.1), coloured by conserved SCR and by whether it passed all
+single-sample criteria. One column per extension-length group (cut at 95, 260 and 636 nt), each with the curve of its
+representative length (60, 150, 450 or 900 nt). These limits are only part of the call; `Figure5.Rmd` Part 4 shows the rest.
+
+**Run `Figure5.Rmd` first** (it fits the curves). **Code:** the same calculation as the production script
+`workflow/figures/fig5/fig5_two_block/4_S41_thresholds.R`.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(data.table); library(splines); library(ggplot2); library(patchwork) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS11"
+OUT <- make_output_dir(FIGURE)
+fig5_file <- file.path("output", "Figure5", "fig5_two_block_objects.rds")
+if (!file.exists(fig5_file)) stop("Run Figure5.Rmd first: it computes what this notebook draws (", fig5_file, ")")
+fig5 <- readRDS(fig5_file)
+```
+
+# The curves
+
+```{r curves}
+reference_obs <- as.data.table(fig5$reference); reference_range <- fig5$reference_range
+if (is.null(fig5$points)) stop("Re-run Figure5.Rmd (notebook version of 2026-12-11 or later): it now also saves the per-sample points")
+clamp_log_expression <- function(v) log(pmin(pmax(v, reference_range$E[1]), reference_range$E[2])); clamp_log_length <- function(v) log(pmin(pmax(v, reference_range$L[1]), reference_range$L[2]))
+inner_knots <- function(x, df) quantile(x, seq(0, 1, length.out = df + 1))[2:df]
+ref_log_expression <- clamp_log_expression(reference_obs$expression); ref_log_length <- clamp_log_length(reference_obs$length)
+spline_part <- function(log_x, ref, limits) ns(log_x, knots = inner_knots(ref, 3), Boundary.knots = log(limits))
+design_matrix <- function(log_expression, new) unname(cbind(1, spline_part(log_expression, ref_log_expression, reference_range$E), spline_part(clamp_log_length(new$length), ref_log_length, reference_range$L)))
+coverage_of <- function(X) pmin(exp(drop(X %*% fig5$coef_coverage)), 1); dropoff_of <- function(X) pmax(exp(drop(X %*% fig5$coef_dropoff)) - .001, 0)
+curves <- CJ(length = c(60, 150, 450, 900), expression = exp(seq(log(.1), log(1000), length.out = 400)))
+X_held <- design_matrix(clamp_log_expression(curves$expression), curves)                 # FPKM held within the fitted range
+curves[, `:=`(cov_clamp = coverage_of(X_held), drop_clamp = dropoff_of(X_held))]
+above <- curves$expression > reference_range$E[2]; X_cont <- design_matrix(log(curves$expression[above]), curves[above])   # curve continued above it
+curves[, `:=`(cov = cov_clamp, drop = drop_clamp)]
+curves[above, `:=`(cov = pmax(coverage_of(X_cont), cov_clamp), drop = pmin(dropoff_of(X_cont), drop_clamp))]
+curves[, region := fifelse(expression < reference_range$E[1], "held at the boundary (below the fitted range)", fifelse(expression > reference_range$E[2], "extrapolated (above the fitted range)", "fitted range"))]
+curves[, fitted := expression >= reference_range$E[1] & expression <= reference_range$E[2]]
+curves <- curves[, .(length, expression, cov, drop, cov_clamp, drop_clamp, region, fitted)]
+save_table(curves, "S11_threshold_curves.tsv"); check_table("S11_threshold_curves.tsv")
+
+points <- as.data.table(fig5$points)
+points[, fit := paste(gene_ID, library) %in% reference_obs[, paste(gene_ID, library)]]
+CLASSES <- c("Conserved SCR + passed all thresholds", "Conserved SCR + not passed", "non conserved SCR + passed all thresholds", "non conserved + not passed")
+points[, class := factor(fifelse(conserved & passed, CLASSES[1], fifelse(conserved, CLASSES[2], fifelse(passed, CLASSES[3], CLASSES[4]))), CLASSES)]
+setorder(points, -class)                                                                  # faint classes first, passed on top
+numbers <- points[, .(points = .N, genes = uniqueN(gene_ID), used_for_fit = sum(fit)), by = .(cls = class)][order(cls)]
+save_table(numbers, "S11_numbers.tsv"); check_table("S11_numbers.tsv")
+cat("reference observations:", nrow(reference_obs), "from", uniqueN(reference_obs$gene_ID), "genes;", sum(points$fit), "of them among the points\n")
+```
+
+# The figure
+
+```{r figure, fig.width = 15, fig.height = 8, out.width = "100%"}
+COLOURS <- setNames(c("darkgreen", "#B5DE00", "black", "grey80"), CLASSES); ALPHAS <- setNames(c(1, .2, 1, .2), CLASSES)
+# facets = extension-length groups, cut at the geometric midpoints between the four curve lengths (95, 260 and 636 nt); each facet shows the
+# threshold curve for its representative length (60 / 150 / 450 / 900 nt); points are the observations whose own length falls in the group
+CUT <- c(0, sqrt(60 * 150), sqrt(150 * 450), sqrt(450 * 900), Inf); REP <- c(60, 150, 450, 900)
+LAB <- c("shorter than 95 nt (curve: 60 nt)", "95-260 nt (curve: 150 nt)", "260-636 nt (curve: 450 nt)", "longer than 636 nt (curve: 900 nt)")
+points[, grp := cut(length, CUT, labels = LAB, right = FALSE)]; curves[, grp := factor(LAB[match(length, REP)], LAB)]
+length_groups <- points[, .(points = .N, used_for_fit = sum(fit), passed = sum(passed)), by = grp][order(grp)]
+save_table(length_groups, "S11_length_groups.tsv"); check_table("S11_length_groups.tsv")
+p <- function(v, lab, ylim, by, last) ggplot(points, aes(expression, .data[[v]])) +
+  geom_vline(xintercept = reference_range$E, linetype = "dotted", colour = "grey40") +
+  geom_point(data = points[fit == FALSE], aes(colour = class, alpha = class), size = 1.3) +
+  geom_point(data = points[fit == TRUE], aes(fill = class, alpha = class, shape = "Used to fit the thresholds"), colour = "black", size = 1.3, stroke = .2) +
+  geom_line(data = curves, aes(y = .data[[v]], group = length), colour = "darkred", linewidth = 1.1, alpha = .35) +
+  geom_line(data = curves[fitted == TRUE], aes(y = .data[[v]], group = length), colour = "darkred", linewidth = 1.1) +
+  facet_wrap(~grp, nrow = 1) +
+  scale_x_log10(breaks = c(.1, 1, 10, 100, 1000), labels = c("0.1", "1", "10", "100", "1000")) +
+  scale_y_continuous(breaks = seq(0, ylim, by), expand = expansion(mult = c(0, .02))) + coord_cartesian(ylim = c(0, ylim), xlim = c(.1, 1000)) +
+  scale_colour_manual(values = COLOURS, name = NULL) + scale_fill_manual(values = COLOURS, guide = "none") + scale_alpha_manual(values = ALPHAS, guide = "none") +
+  scale_shape_manual(values = 21, name = NULL) +
+  guides(colour = guide_legend(order = 1, nrow = 1, override.aes = list(size = 4, alpha = 1)), shape = guide_legend(order = 2, override.aes = list(size = 3, fill = "grey60", alpha = 1))) +
+  labs(x = if (last) "FPKM (SCR extension)" else NULL, y = lab) + theme_classic(base_size = 14) +
+  theme(legend.position = "bottom", strip.background = element_blank(), strip.text = element_text(face = "bold", size = 11), panel.spacing = unit(.8, "lines"),
+        axis.text.x = if (last) element_text() else element_blank(), axis.ticks.x = if (last) element_line() else element_blank())
+figure <- p("cov", "% of nt with reads", .5, .1, FALSE) / p("drop", "Drop off", 3.5, .5, TRUE) + plot_layout(guides = "collect") + plot_annotation(tag_levels = "A") & theme(legend.position = "bottom", legend.box = "vertical")
+figure
+save_panel(figure, "S11", 15, 8)
+```
+
+# Summary of the checks and the published figure
+
+```{r summary}
+check_summary()
+```
+
+```{r published, out.width = "100%"}
+knitr::include_graphics("static/FigureS11/FigureS11_published_layout_V06.png")
+```
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, "sessionInfo_FigureS11.txt"))
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

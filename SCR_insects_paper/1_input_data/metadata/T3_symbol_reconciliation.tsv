@@ -1,0 +1,2378 @@
+gene_ID	established_symbol	r5.57_symbol	r5.57_fullname	established_in_r5.57_names	status
+FBgn0003254	rib	rib	ribbon	yes	same as r5.57 symbol
+FBgn0011672	Mvl	Mvl	Malvolio	yes	same as r5.57 symbol
+FBgn0013759	CASK	CASK	CASK ortholog	yes	same as r5.57 symbol
+FBgn0014343	mirr	mirr	mirror	yes	same as r5.57 symbol
+FBgn0016930	Dyrk2	Dyrk2	Dual-specificity tyrosine phosphorylation-regulated kinase 2	yes	same as r5.57 symbol
+FBgn0019968	Khc-73	Khc-73	Kinesin heavy chain 73	yes	same as r5.57 symbol
+FBgn0020767	Spred	Spred	Sprouty-related protein with EVH-1 domain	yes	same as r5.57 symbol
+FBgn0027581	CG6191	CG6191		yes	same as r5.57 symbol
+FBgn0032172	CG5850	CG5850		yes	same as r5.57 symbol
+FBgn0033639	CG9003	CG9003		yes	same as r5.57 symbol
+FBgn0034396	CG15097	CG15097		yes	same as r5.57 symbol
+FBgn0034606	ASPP	ASPP	Ankyrin-repeat, SH3-domain, and Proline-rich-region containing Protein	yes	same as r5.57 symbol
+FBgn0035593	Yod1	CG4603		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036746	Crtc	Crtc	CREB-regulated transcription coactivator	yes	same as r5.57 symbol
+FBgn0037848	Tsp86D	Tsp86D	Tetraspanin 86D	yes	same as r5.57 symbol
+FBgn0038504	Sur-8	Sur-8	Sur-8	yes	same as r5.57 symbol
+FBgn0038603	PKD	PKD	Protein Kinase D	yes	same as r5.57 symbol
+FBgn0052446	Atox1	Atox1		yes	same as r5.57 symbol
+FBgn0083962	CG34126	CG34126		yes	same as r5.57 symbol
+FBgn0086680	vvl	vvl	ventral veins lacking	yes	same as r5.57 symbol
+FBgn0259150	OtopLc	CG42265		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0259823	CG42404	CG42404		yes	same as r5.57 symbol
+FBgn0261285	Ppcs	Ppcs	Phosphopantothenoylcysteine synthetase	yes	same as r5.57 symbol
+FBgn0266377	Pde8	Pde8	Phosphodiesterase 8	yes	same as r5.57 symbol
+FBgn0000015	Abd-B	Abd-B	Abdominal B	yes	same as r5.57 symbol
+FBgn0000179	bi	bi	bifid	yes	same as r5.57 symbol
+FBgn0000180	bib	bib	big brain	yes	same as r5.57 symbol
+FBgn0000257	car	car	carnation	yes	same as r5.57 symbol
+FBgn0000565	MsrA	Eip71CD	Ecdysone-induced protein 28/29kD	yes	established symbol is an r5.57 alias (kept)
+FBgn0000964	tj	tj	traffic jam	yes	same as r5.57 symbol
+FBgn0001291	Jra	Jra	Jun-related antigen	yes	same as r5.57 symbol
+FBgn0004395	unk	unk	unkempt	yes	same as r5.57 symbol
+FBgn0004449	Ten-m	Ten-m	Tenascin major	yes	same as r5.57 symbol
+FBgn0005596	yem	yem	yemanuclein	yes	same as r5.57 symbol
+FBgn0010452	trn	trn	tartan	yes	same as r5.57 symbol
+FBgn0015838	Vang	Vang	Van Gogh	yes	same as r5.57 symbol
+FBgn0016797	fz2	fz2	frizzled 2	yes	same as r5.57 symbol
+FBgn0024944	Oamb	Oamb	Octopamine receptor in mushroom bodies	yes	same as r5.57 symbol
+FBgn0025777	homer	homer	homer	yes	same as r5.57 symbol
+FBgn0026428	HDAC6	HDAC6	HDAC6	yes	same as r5.57 symbol
+FBgn0030345	CG1847	CG1847		yes	same as r5.57 symbol
+FBgn0030812	wcy	CG8949		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030891	Ada3	dik	diskette	yes	established symbol is an r5.57 alias (kept)
+FBgn0031897	CG13784	CG13784		yes	same as r5.57 symbol
+FBgn0032451	spict	spict	spichthyin	yes	same as r5.57 symbol
+FBgn0032694	MESR3	MESR3	Misexpression suppressor of ras 3	yes	same as r5.57 symbol
+FBgn0032796	cyst	CG10188		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033252	CG12769	CG12769		yes	same as r5.57 symbol
+FBgn0033884	CG13344	CG13344		yes	same as r5.57 symbol
+FBgn0034570	CG10543	CG10543		yes	same as r5.57 symbol
+FBgn0035432	ZnT63C	ZnT63C	Zinc transporter 63C	yes	same as r5.57 symbol
+FBgn0035816	CG13685	CG13685		yes	same as r5.57 symbol
+FBgn0035914	CG6282	CG6282		yes	same as r5.57 symbol
+FBgn0035995	CG3529	CG3529		yes	same as r5.57 symbol
+FBgn0036381	CG8745	CG8745		yes	same as r5.57 symbol
+FBgn0038740	Mrp5	CG4562		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0038948	JMJD6	PSR	phosphatidylserine receptor	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0039286	dan	dan	distal antenna	yes	same as r5.57 symbol
+FBgn0040344	Lztr1	CG3711		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0045823	vsg	vsg	visgun	yes	same as r5.57 symbol
+FBgn0051140	CG31140	CG31140		yes	same as r5.57 symbol
+FBgn0051163	SKIP	SKIP	Shal K[+] channel interacting protein	yes	same as r5.57 symbol
+FBgn0052206	CG32206	CG32206		yes	same as r5.57 symbol
+FBgn0053179	beat-IIIb	beat-IIIb	beat-IIIb	yes	same as r5.57 symbol
+FBgn0085400	side-V	CG34371		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0086362	spn-F	spn-F	spn-F	yes	same as r5.57 symbol
+FBgn0259824	Hip14	Hip14	Huntingtin-interacting protein 14	yes	same as r5.57 symbol
+FBgn0260970	Ubr3	CG42593		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0261444	CG3638	CG3638		yes	same as r5.57 symbol
+FBgn0262114	RanBPM	RanBPM	Ran-binding protein M	yes	same as r5.57 symbol
+FBgn0263102	psq	psq	pipsqueak	yes	same as r5.57 symbol
+FBgn0263220	Hk	Hk	Hyperkinetic	yes	same as r5.57 symbol
+FBgn0263706	CG43658	CG43658		yes	same as r5.57 symbol
+FBgn0264089	sli	sli	slit	yes	same as r5.57 symbol
+FBgn0266354	CG45002	CG45002		yes	same as r5.57 symbol
+FBgn0000036	nAChRalpha1	nAChRalpha1	nicotinic Acetylcholine Receptor alpha1	yes	same as r5.57 symbol
+FBgn0000251	cad	cad	caudal	yes	same as r5.57 symbol
+FBgn0002543	robo2	lea	leak	yes	established symbol is an r5.57 alias (kept)
+FBgn0003204	ras	ras	raspberry	yes	same as r5.57 symbol
+FBgn0003499	sr	sr	stripe	yes	same as r5.57 symbol
+FBgn0004028		wupA	wings up A	NA	no established symbol: r5.57 symbol used
+FBgn0004390	RasGAP1	RasGAP1	Ras GTPase activating protein 1	yes	same as r5.57 symbol
+FBgn0004510	Ets97D	Ets97D	Ets at 97D	yes	same as r5.57 symbol
+FBgn0004575	Syn	Syn	Synapsin	yes	same as r5.57 symbol
+FBgn0004622	TkR99D	TkR99D	Tachykinin-like receptor at 99D	yes	same as r5.57 symbol
+FBgn0005636	nvy	nvy	nervy	yes	same as r5.57 symbol
+FBgn0005658	Ets65A	Ets65A	Ets at 65A	yes	same as r5.57 symbol
+FBgn0010415	Sdc	Sdc	Syndecan	yes	same as r5.57 symbol
+FBgn0015380	drl	drl	derailed	yes	same as r5.57 symbol
+FBgn0015600	toc	toc	toucan	yes	same as r5.57 symbol
+FBgn0015774	NetB	NetB	Netrin-B	yes	same as r5.57 symbol
+FBgn0020304	drongo	drongo	drongo	yes	same as r5.57 symbol
+FBgn0020372	TM4SF	TM4SF	Transmembrane 4 superfamily	yes	same as r5.57 symbol
+FBgn0023095	caps	caps	capricious	yes	same as r5.57 symbol
+FBgn0027339	jim	jim	jim	yes	same as r5.57 symbol
+FBgn0027508	Tnks	Tnks	tankyrase	yes	same as r5.57 symbol
+FBgn0028538	Sec71	Sec71	Sec71 ortholog (S. cerevisiae)	yes	same as r5.57 symbol
+FBgn0028646	aralar1	aralar1	aralar1	yes	same as r5.57 symbol
+FBgn0028836	CSN7	CSN7	COP9 complex homolog subunit 7	yes	same as r5.57 symbol
+FBgn0028968	gammaCOP	gammaCOP	Coat Protein (coatomer) gamma	yes	same as r5.57 symbol
+FBgn0030151	CG1354	CG1354		yes	same as r5.57 symbol
+FBgn0030269	CDK2AP1	CG18292		yes	established symbol is an r5.57 alias (kept)
+FBgn0030400	Pits	CG11138		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030434	Brms1	Brms1	BRMS1 ortholog	yes	same as r5.57 symbol
+FBgn0030613	Rab3-GEF	Rab3-GEF	Rab3 GDP-GTP exchange factor	yes	same as r5.57 symbol
+FBgn0030791	CG9132	CG9132		yes	same as r5.57 symbol
+FBgn0030992	CG33253	CG33253		yes	same as r5.57 symbol
+FBgn0031245	CG3625	CG3625		yes	same as r5.57 symbol
+FBgn0031395	CG10874	CG10874		yes	same as r5.57 symbol
+FBgn0031683	CG4230	CG4230		yes	same as r5.57 symbol
+FBgn0031698	Ncoa6	Ncoa6		yes	same as r5.57 symbol
+FBgn0032129	jp	jp	junctophilin	yes	same as r5.57 symbol
+FBgn0033466		Pal1	Peptidyl-alpha-hydroxyglycine-alpha-amidating lyase 1	NA	no established symbol: r5.57 symbol used
+FBgn0033971	CG10209	CG10209		yes	same as r5.57 symbol
+FBgn0033998	row	row	relative of woc	yes	same as r5.57 symbol
+FBgn0034110	Atg9	Atg9	Autophagy-specific gene 9	yes	same as r5.57 symbol
+FBgn0034304	CG5742	CG5742		yes	same as r5.57 symbol
+FBgn0035155	RabX6	RabX6	RabX6	yes	same as r5.57 symbol
+FBgn0035435	PIG-C	PIG-C	Phosphatidylinositol glycan anchor biosynthesis, class C ortholog (H. sapiens)	yes	same as r5.57 symbol
+FBgn0036239	Pop2	Pop2	Pop2	yes	same as r5.57 symbol
+FBgn0036411	Sox21a	Sox21a	Sox21a	yes	same as r5.57 symbol
+FBgn0036980	RhoBTB	RhoBTB	Rho-related BTB domain containing	yes	same as r5.57 symbol
+FBgn0037556	CG9636	CG9636		yes	same as r5.57 symbol
+FBgn0038540	CG14321	CG14321		yes	same as r5.57 symbol
+FBgn0038653	Octalpha2R	CG18208		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0038872	Nelf-A	Nelf-A	Negative elongation factor A	yes	same as r5.57 symbol
+FBgn0039111	PTPMT1	Plip	PTEN-like phosphatase	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0039126	CG13601	CG13601		yes	same as r5.57 symbol
+FBgn0039130	CG5854	CG5854		yes	same as r5.57 symbol
+FBgn0039169	Spps	Spps	Sp1-like factor for pairing sensitive-silencing	yes	same as r5.57 symbol
+FBgn0039486	CAH9	CG6074		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0042135	Gdap2	CG18812		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0050109	CG30109	CG30109		yes	same as r5.57 symbol
+FBgn0052666	Drak	Drak	Death-associated protein kinase related	yes	same as r5.57 symbol
+FBgn0085380	dcma	CG34351		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0085390	Dgk	Dgk	Diacyl glycerol kinase	yes	same as r5.57 symbol
+FBgn0260866	dnr1	dnr1	defense repressor 1	yes	same as r5.57 symbol
+FBgn0261445	sgl	sgl	sugarless	yes	same as r5.57 symbol
+FBgn0261509	haf	haf	hattifattener	yes	same as r5.57 symbol
+FBgn0261673	nemy	nemy	no extended memory	yes	same as r5.57 symbol
+FBgn0262126	Sec24CD	Sec24CD	Sec24CD ortholog (H. sapiens)	yes	same as r5.57 symbol
+FBgn0262473	Tl	Tl	Toll	yes	same as r5.57 symbol
+FBgn0262869	Gfrl	Gfrl	Glial cell line-derived neurotrophic family receptor-like	yes	same as r5.57 symbol
+FBgn0263231	bel	bel	belle	yes	same as r5.57 symbol
+FBgn0263355	CG31688	CG31688		yes	same as r5.57 symbol
+FBgn0264090	CG43759	CG43759		yes	same as r5.57 symbol
+FBgn0264574	Glut1	Glut1	Glucose transporter 1	yes	same as r5.57 symbol
+FBgn0264978	Slh	Slh	SLY-1 homologous	yes	same as r5.57 symbol
+FBgn0265276	l(3)neo38	l(3)neo38	lethal (3) neo38	yes	same as r5.57 symbol
+FBgn0266137	Dop1R2	Dop1R2	Dopamine 1-like receptor 2	yes	same as r5.57 symbol
+FBgn0267002	unc-104	unc-104	unc-104 ortholog (C. elegans)	yes	same as r5.57 symbol
+FBgn0267252	Ggamma30A	Ggamma30A		yes	same as r5.57 symbol
+FBgn0267336	Glut4EF	Glut4EF		yes	same as r5.57 symbol
+FBgn0000017	Abl	Abl	Abl tyrosine kinase	yes	same as r5.57 symbol
+FBgn0000054		Adf1	Adh transcription factor 1	NA	no established symbol: r5.57 symbol used
+FBgn0000320	eya	eya	eyes absent	yes	same as r5.57 symbol
+FBgn0000659	fkh	fkh	fork head	yes	same as r5.57 symbol
+FBgn0001085	fz	fz	frizzled	yes	same as r5.57 symbol
+FBgn0001138	grn	grn	grain	yes	same as r5.57 symbol
+FBgn0001301	kel	kel	kelch	yes	same as r5.57 symbol
+FBgn0002940	ninaE	ninaE	neither inactivation nor afterpotential E	yes	same as r5.57 symbol
+FBgn0003178		PyK	Pyruvate kinase	NA	no established symbol: r5.57 symbol used
+FBgn0003339	Scr	Scr	Sex combs reduced	yes	same as r5.57 symbol
+FBgn0003435	sm	sm	smooth	yes	same as r5.57 symbol
+FBgn0003888		betaTub60D	beta-Tubulin at 60D	NA	no established symbol: r5.57 symbol used
+FBgn0004606	zfh1	zfh1	Zn finger homeodomain 1	yes	same as r5.57 symbol
+FBgn0005642	wdn	wdn	wings down	yes	same as r5.57 symbol
+FBgn0008635	betaCOP	betaCOP	Coat Protein (coatomer) beta	yes	same as r5.57 symbol
+FBgn0010113	heca	hdc	headcase	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0010303	hep	hep	hemipterous	yes	same as r5.57 symbol
+FBgn0010313	corto	corto	corto	yes	same as r5.57 symbol
+FBgn0010575		sbb	scribbler	NA	no established symbol: r5.57 symbol used
+FBgn0010768	sqz	sqz	squeeze	yes	same as r5.57 symbol
+FBgn0011259	Sema1a	Sema-1a	Sema-1a	yes	established symbol is an r5.57 alias (kept)
+FBgn0011260	Sema2a	Sema-2a	Sema-2a	yes	established symbol is an r5.57 alias (kept)
+FBgn0011582	Dop1R1	Dop1R1	Dopamine 1-like receptor 1	yes	same as r5.57 symbol
+FBgn0011640	lark	lark	lark	yes	same as r5.57 symbol
+FBgn0011763	Dp	Dp	DP transcription factor	yes	same as r5.57 symbol
+FBgn0011818	oaf	oaf	out at first	yes	same as r5.57 symbol
+FBgn0014455	Ahcy	Ahcy13	Adenosylhomocysteinase at 13	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0014870	Psi	Psi	P-element somatic inhibitor	yes	same as r5.57 symbol
+FBgn0015805	HDAC1	Rpd3	Rpd3	yes	established symbol is an r5.57 alias (kept)
+FBgn0015903	apt	apt	apontic	yes	same as r5.57 symbol
+FBgn0017418	ari-1	ari-1	ariadne	yes	same as r5.57 symbol
+FBgn0019662	qm	qm	quemao	yes	same as r5.57 symbol
+FBgn0020389	Papss	Papss	PAPS synthetase	yes	same as r5.57 symbol
+FBgn0020412	JIL-1	JIL-1	JIL-1	yes	same as r5.57 symbol
+FBgn0020620	RN-tre	RN-tre	Related to the N terminus of tre oncogene	yes	same as r5.57 symbol
+FBgn0020912	Ptx1	Ptx1	Ptx1	yes	same as r5.57 symbol
+FBgn0023023	CRMP	CRMP	Collapsin Response Mediator Protein	yes	same as r5.57 symbol
+FBgn0024555	flfl	flfl	falafel	yes	same as r5.57 symbol
+FBgn0024732	Drep1	Drep-1	DNA fragmentation factor-related protein 1	yes	established symbol is an r5.57 alias (kept)
+FBgn0024947	NTPase	NTPase	NTPase	yes	same as r5.57 symbol
+FBgn0026206	mei-P26	mei-P26	mei-P26	yes	same as r5.57 symbol
+FBgn0026376	Rgl	Rgl	Ral guanine nucleotide dissociation stimulator-like ortholog (M. musculus)	yes	same as r5.57 symbol
+FBgn0026441	ear	ear	ENL/AF9-related	yes	same as r5.57 symbol
+FBgn0027491	Cdk5alpha	Cdk5alpha	Cdk5 activator-like protein	yes	same as r5.57 symbol
+FBgn0027619	eIF3j	Adam	Adam	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0027621	Pfrx	Pfrx	6-phosphofructo-2-kinase	yes	same as r5.57 symbol
+FBgn0027660	blot	blot	bloated tubules	yes	same as r5.57 symbol
+FBgn0027865	Tsp96F	Tsp96F	Tetraspanin 96F	yes	same as r5.57 symbol
+FBgn0027951	MTA1-like	MTA1-like	MTA1-like	yes	same as r5.57 symbol
+FBgn0028978	trbl	trbl	tribbles	yes	same as r5.57 symbol
+FBgn0029123	SoxN	SoxN	SoxNeuro	yes	same as r5.57 symbol
+FBgn0029824	CG3726	CG3726		yes	same as r5.57 symbol
+FBgn0029893	CG14442	CG14442		yes	same as r5.57 symbol
+FBgn0029996	UbcE2H	Ubc-E2H	Ubc-E2H	yes	established symbol is an r5.57 alias (kept)
+FBgn0030309	CG1572	CG1572		yes	same as r5.57 symbol
+FBgn0030668	CG8128	CG8128		yes	same as r5.57 symbol
+FBgn0030680	CG8944	CG8944		yes	same as r5.57 symbol
+FBgn0030973	CG7332	CG7332		yes	same as r5.57 symbol
+FBgn0030990	CG7556	CG7556		yes	same as r5.57 symbol
+FBgn0031535	CG12795	CG12795		yes	same as r5.57 symbol
+FBgn0031637	mxt	mxt	mextli	yes	same as r5.57 symbol
+FBgn0031707	CG14020	CG14020		yes	same as r5.57 symbol
+FBgn0031760	Tsp26A	Tsp26A	Tetraspanin 26A	yes	same as r5.57 symbol
+FBgn0031969	pes	pes	peste	yes	same as r5.57 symbol
+FBgn0031971	Sirup	Sirup	Starvation-upregulated protein	yes	same as r5.57 symbol
+FBgn0032407	Pex19	Pex19	Peroxin 19	yes	same as r5.57 symbol
+FBgn0032665	CG15152	CG15152		yes	same as r5.57 symbol
+FBgn0032783	CG10237	CG10237		yes	same as r5.57 symbol
+FBgn0033693	CG13175	CG13175		yes	same as r5.57 symbol
+FBgn0033739	Dyb	Dyb	Dystrobrevin-like	yes	same as r5.57 symbol
+FBgn0033751	CG8818	CG8818		yes	same as r5.57 symbol
+FBgn0033802	CG17724	CG17724		yes	same as r5.57 symbol
+FBgn0033925	CG8617	CG8617		yes	same as r5.57 symbol
+FBgn0034300	CG5098	CG5098		yes	same as r5.57 symbol
+FBgn0034389	Mctp	Mctp	Multiple C2 domain and transmembrane region protein	yes	same as r5.57 symbol
+FBgn0034501	CG13868	CG13868		yes	same as r5.57 symbol
+FBgn0034535	CG11110	CG11110		yes	same as r5.57 symbol
+FBgn0034577	cpa	cpa	capping protein alpha	yes	same as r5.57 symbol
+FBgn0034626	bisc	CG10795		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0034643	CG10321	CG10321		yes	same as r5.57 symbol
+FBgn0035228	CG12091	CG12091		yes	same as r5.57 symbol
+FBgn0035253	Srrm234	CG7971		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035540	Syx17	Syx17	Syntaxin 17	yes	same as r5.57 symbol
+FBgn0035558	CG11357	CG11357		yes	same as r5.57 symbol
+FBgn0035845	CG13675	CG13675		yes	same as r5.57 symbol
+FBgn0036134	FoxK	fd68A	forkhead domain 68A	yes	established symbol is an r5.57 alias (kept)
+FBgn0036202	loaf	CG6024		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036752	Adgf-A	Adgf-A	Adenosine deaminase-related growth factor A	yes	same as r5.57 symbol
+FBgn0036824	CG3902	CG3902		yes	same as r5.57 symbol
+FBgn0036851	CG14082	CG14082		yes	same as r5.57 symbol
+FBgn0037092	M6	M6	M6	yes	same as r5.57 symbol
+FBgn0037135	eIF2A	CG7414		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037603	Sys1	CG11753		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037766	Teh1	Teh1	tipE homolog 1	yes	same as r5.57 symbol
+FBgn0038237	Pde6	Pde6	Phosphodiesterase 6	yes	same as r5.57 symbol
+FBgn0038421	CG17931	CG17931		yes	same as r5.57 symbol
+FBgn0038922	Idh3b	CG6439		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0038965	mats	mats	mob as tumor suppressor	yes	same as r5.57 symbol
+FBgn0039056	CenB1A	CenB1A	Centaurin beta 1A	yes	same as r5.57 symbol
+FBgn0039135	CG13603	CG13603		yes	same as r5.57 symbol
+FBgn0039213	atl	atl	atlastin	yes	same as r5.57 symbol
+FBgn0039214	puf	puf	puffyeye	yes	same as r5.57 symbol
+FBgn0039232	sosie	sosie	sosie	yes	same as r5.57 symbol
+FBgn0039303	CG11857	CG11857		yes	same as r5.57 symbol
+FBgn0039427	CG5447	CG5447		yes	same as r5.57 symbol
+FBgn0039451	CG6420	CG6420		yes	same as r5.57 symbol
+FBgn0039561	mfrn	mfrn	mitoferrin	yes	same as r5.57 symbol
+FBgn0039584	beat-VI	beat-VI	beat-VI	yes	same as r5.57 symbol
+FBgn0040212	Gnpat	Dhap-at	Dihydroxyacetone phosphate acyltransferase	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0040319	Gclc	Gclc	Glutamate-cysteine ligase catalytic subunit	yes	same as r5.57 symbol
+FBgn0040334	Tsp3A	Tsp3A	Tetraspanin 3A	yes	same as r5.57 symbol
+FBgn0041184	Socs36E	Socs36E	Suppressor of cytokine signaling at 36E	yes	same as r5.57 symbol
+FBgn0042630	Sox21b	Sox21b	Sox21b	yes	same as r5.57 symbol
+FBgn0044823	Spec2	Spec2	Spec2	yes	same as r5.57 symbol
+FBgn0051038	CG31038	CG31038		yes	same as r5.57 symbol
+FBgn0051221	CG31221	CG31221		yes	same as r5.57 symbol
+FBgn0052425	CG32425	CG32425		yes	same as r5.57 symbol
+FBgn0053126	NLaz	NLaz	Neural Lazarillo	yes	same as r5.57 symbol
+FBgn0066365	dyl	dyl	dusky-like	yes	same as r5.57 symbol
+FBgn0085397	Fili	Fili	Fish-lips	yes	same as r5.57 symbol
+FBgn0085478	Zdhhc8	CG34449		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0086676	spin	spin	spinster	yes	same as r5.57 symbol
+FBgn0086758	chinmo	chinmo	Chronologically inappropriate morphogenesis	yes	same as r5.57 symbol
+FBgn0087008	e(y)3	e(y)3	enhancer of yellow 3	yes	same as r5.57 symbol
+FBgn0250869	CG42240	CG42240		yes	same as r5.57 symbol
+FBgn0259170	alpha-Man-Ia	alpha-Man-I	alpha Mannosidase I	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0259242	CG42340	CG42340		yes	same as r5.57 symbol
+FBgn0260632	dl	dl	dorsal	yes	same as r5.57 symbol
+FBgn0260971	CG42594	CG42594		yes	same as r5.57 symbol
+FBgn0261086	Syt14	Syt14	Synaptotagmin 14	yes	same as r5.57 symbol
+FBgn0261274	Ero1L	Ero1L	Endoplasmic reticulum oxidoreductin-1-like	yes	same as r5.57 symbol
+FBgn0262518	Rab8	Rab8	Rab8	yes	same as r5.57 symbol
+FBgn0262730	dtn	CG14446		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0262732	mbf1	mbf1	multiprotein bridging factor 1	yes	same as r5.57 symbol
+FBgn0263511	Vsx1	Vsx1	Visual system homeobox 1 ortholog	yes	same as r5.57 symbol
+FBgn0263934	esn	esn	espinas	yes	same as r5.57 symbol
+FBgn0263980	Stacl	CG43729		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0263995	cpo	cpo	couch potato	yes	same as r5.57 symbol
+FBgn0264000	GluRIB	GluRIB	Glutamate receptor IB	yes	same as r5.57 symbol
+FBgn0264490	Eip93F	Eip93F	Ecdysone-induced protein 93F	yes	same as r5.57 symbol
+FBgn0265974	ttv	ttv	tout-velu	yes	same as r5.57 symbol
+FBgn0266019	rudhira	rudhira	rudhira	yes	same as r5.57 symbol
+FBgn0000183	BicD	BicD	Bicaudal D	yes	same as r5.57 symbol
+FBgn0000212	brm	brm	brahma	yes	same as r5.57 symbol
+FBgn0000313		chp	chaoptin	NA	no established symbol: r5.57 symbol used
+FBgn0000413		da	daughterless	NA	no established symbol: r5.57 symbol used
+FBgn0000448	Hr3	Hr46	Hormone receptor-like in 46	yes	established symbol is an r5.57 alias (kept)
+FBgn0000479	dnc	dnc	dunce	yes	same as r5.57 symbol
+FBgn0000575	emc	emc	extra macrochaetae	yes	same as r5.57 symbol
+FBgn0001248	Idh	Idh	Isocitrate dehydrogenase	yes	same as r5.57 symbol
+FBgn0002023	Lim3	Lim3	Lim3	yes	same as r5.57 symbol
+FBgn0002633	E(spl)m7-HLH	E(spl)m7-HLH	Enhancer of split m7, helix-loop-helix	yes	same as r5.57 symbol
+FBgn0002787	Rpn8	Rpn8	Regulatory particle non-ATPase 8	yes	same as r5.57 symbol
+FBgn0003175	px	px	plexus	yes	same as r5.57 symbol
+FBgn0003651	svp	svp	seven up	yes	same as r5.57 symbol
+FBgn0003716	tkv	tkv	thickveins	yes	same as r5.57 symbol
+FBgn0003963	ush	ush	u-shaped	yes	same as r5.57 symbol
+FBgn0004397	Vinc	Vinc	Vinculin	yes	same as r5.57 symbol
+FBgn0004569	aos	aos	argos	yes	same as r5.57 symbol
+FBgn0004837	Su(H)	Su(H)	Suppressor of Hairless	yes	same as r5.57 symbol
+FBgn0010226	GstS1	GstS1	Glutathione S transferase S1	yes	same as r5.57 symbol
+FBgn0010422	TfIIS	TfIIS	RNA polymerase II elongation factor	yes	same as r5.57 symbol
+FBgn0010651	MFS14	l(2)08717	lethal (2) 08717	yes	established symbol is an r5.57 alias (kept)
+FBgn0010741	Pfdn2	l(3)01239	lethal (3) 01239	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0011481	Ssdp	Ssdp	Sequence-specific single-stranded DNA-binding protein	yes	same as r5.57 symbol
+FBgn0011656	Mef2	Mef2	Myocyte enhancer factor 2	yes	same as r5.57 symbol
+FBgn0014006	Ask1	Pk92B	Protein kinase at 92B	yes	established symbol is an r5.57 alias (kept)
+FBgn0015379	dod	dod	dodo	yes	same as r5.57 symbol
+FBgn0016078	wun	wun	wunen	yes	same as r5.57 symbol
+FBgn0016754	sba	sba	six-banded	yes	same as r5.57 symbol
+FBgn0017567	ND-23	ND23	NADH:ubiquinone reductase 23kD subunit precursor	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0019886		Letm1	LETM1 ortholog	NA	no established symbol: r5.57 symbol used
+FBgn0019925	Surf4	Surf4	Surfeit 4	yes	same as r5.57 symbol
+FBgn0019948		Phm	Peptidylglycine-alpha-hydroxylating monooxygenase	NA	no established symbol: r5.57 symbol used
+FBgn0019972	Drice	Ice	Ice	yes	established symbol is an r5.57 alias (kept)
+FBgn0020257	Ppa	ppa	partner of paired	yes	established symbol is an r5.57 alias (kept)
+FBgn0020378	Sp1	Sp1	Sp1	yes	same as r5.57 symbol
+FBgn0020379	Rfx	Rfx	Rfx	yes	same as r5.57 symbol
+FBgn0020493	Dad	Dad	Daughters against dpp	yes	same as r5.57 symbol
+FBgn0021760	chb	chb	chromosome bows	yes	same as r5.57 symbol
+FBgn0021895	ytr	ytr	yantar	yes	same as r5.57 symbol
+FBgn0023097	bon	bon	bonus	yes	same as r5.57 symbol
+FBgn0024179	wit	wit	wishful thinking	yes	same as r5.57 symbol
+FBgn0024315	Picot	Picot	Picot	yes	same as r5.57 symbol
+FBgn0024836	stan	stan	starry night	yes	same as r5.57 symbol
+FBgn0024994	Ugalt	Csat	Csat	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0026196	nop5	nop5	nop5	yes	same as r5.57 symbol
+FBgn0026593	CG5707	CG5707		yes	same as r5.57 symbol
+FBgn0027493	Adss	AdSS	Adenylosuccinate Synthetase	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0027525	LTV1	CG7686		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0027528	goe	CG9634		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0027616	Ythdc1	YT521-B	YT521-B	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0028482	bdl	CG16857		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0028540	CG9008	CG9008		yes	same as r5.57 symbol
+FBgn0028953	CG14478	CG14478		yes	same as r5.57 symbol
+FBgn0029105	alpha-Catr	alpha-catenin-related	alpha-catenin related	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0029170	TwdlT	TwdlT	TweedleT	yes	same as r5.57 symbol
+FBgn0029912	Tmf	CG4557		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030017	CG2278	CG2278		yes	same as r5.57 symbol
+FBgn0030753	rngo	rngo	rings lost	yes	same as r5.57 symbol
+FBgn0030788	Sap30	Sap30	SIN3-associated polypeptide 30	yes	same as r5.57 symbol
+FBgn0030991	CG7453	CG7453		yes	same as r5.57 symbol
+FBgn0031036	CG14220	CG14220		yes	same as r5.57 symbol
+FBgn0031054	Ssu72	Ssu72	Ssu72 ortholog	yes	same as r5.57 symbol
+FBgn0031065	CG14234	CG14234		yes	same as r5.57 symbol
+FBgn0031375	erm	erm	earmuff	yes	same as r5.57 symbol
+FBgn0031814	retm	retm	real-time	yes	same as r5.57 symbol
+FBgn0031988	CG8668	CG8668		yes	same as r5.57 symbol
+FBgn0032600	BuGZ	CG17912		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0032911	tadr	tadr	torn and diminished rhabdomeres	yes	same as r5.57 symbol
+FBgn0032935	Atg18b	Atg18b	Autophagy-specific gene 18b	yes	same as r5.57 symbol
+FBgn0033155	Br140	Br140		yes	same as r5.57 symbol
+FBgn0033188	Drat	Drat	Death resistor Adh domain containing target	yes	same as r5.57 symbol
+FBgn0033244	CG8726	CG8726		yes	same as r5.57 symbol
+FBgn0033337	CG8272	CG8272		yes	same as r5.57 symbol
+FBgn0033738	DUBAI	DUBAI	Deubiquitinating apoptotic inhibitor	yes	same as r5.57 symbol
+FBgn0033782	sug	sug	sugarbabe	yes	same as r5.57 symbol
+FBgn0034021	CG8180	CG8180		yes	same as r5.57 symbol
+FBgn0034237	eIF3b	eIF3-S9	eIF3-S9	yes	established symbol is an r5.57 alias (kept)
+FBgn0034400	CG15099	CG15099		yes	same as r5.57 symbol
+FBgn0034543	galla-1	CG30152		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0034564	CG9344	CG9344		yes	same as r5.57 symbol
+FBgn0034894	sigmar	CG4091		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0034946	CG3065	CG3065		yes	same as r5.57 symbol
+FBgn0035001	Slik	slik	Sterile20-like kinase	yes	established symbol is an r5.57 alias (kept)
+FBgn0035357	MEP-1	MEP-1		yes	same as r5.57 symbol
+FBgn0035359	CG1143	CG1143		yes	same as r5.57 symbol
+FBgn0035400	CG11537	CG11537		yes	same as r5.57 symbol
+FBgn0035498	Fit1	Fit1	Fermitin 1	yes	same as r5.57 symbol
+FBgn0035708	axed	CG8398		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035713	velo	velo	veloren	yes	same as r5.57 symbol
+FBgn0035720	CG10077	CG10077		yes	same as r5.57 symbol
+FBgn0035917	Zasp66	Zasp66	Z band alternatively spliced PDZ-motif protein 66	yes	same as r5.57 symbol
+FBgn0035918	Cdc6	Cdc6	Cdc6	yes	same as r5.57 symbol
+FBgn0035936	Tsp66E	Tsp66E	Tetraspanin 66E	yes	same as r5.57 symbol
+FBgn0035978	UGP	UGP	UGP	yes	same as r5.57 symbol
+FBgn0036008	CG3408	CG3408		yes	same as r5.57 symbol
+FBgn0036272	Sms	CG4300		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036697	rogdi	rogdi	rogdi	yes	same as r5.57 symbol
+FBgn0036726	QIL1	CG7603		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036789	AstC-R2	AstC-R2	Allatostatin C receptor 1	yes	same as r5.57 symbol
+FBgn0036844	Mkp3	Mkp3	Mitogen-activated protein kinase phosphatase 3	yes	same as r5.57 symbol
+FBgn0037182	ArfGAP3	ArfGAP3	ADP-ribosylation factor GTPase activating protein 3	yes	same as r5.57 symbol
+FBgn0037574	Coq2	Coq2	Coenzyme Q biosynthesis protein 2	yes	same as r5.57 symbol
+FBgn0037780	ohgt	CG3925		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037944	CG6923	CG6923		yes	same as r5.57 symbol
+FBgn0037980	DCAF12	CG3313		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0038063	Octbeta2R	Octbeta2R	Octopamine beta2 receptor	yes	same as r5.57 symbol
+FBgn0038341		AdamTS-A	ADAM metallopeptidase with thrombospondin type 1 motif A	NA	no established symbol: r5.57 symbol used
+FBgn0038755	Hs6st	Hs6st	Heparan sulfate 6-O-sulfotransferase	yes	same as r5.57 symbol
+FBgn0039434	TwdlM	TwdlM	TweedleM	yes	same as r5.57 symbol
+FBgn0039743	Jasper	CG7946		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0039876	CG2126	CG2126		yes	same as r5.57 symbol
+FBgn0040227	eIF3d1	eIF-3p66	Eukaryotic initiation factor 3 p66 subunit	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0040382	CG5273	CG5273		yes	same as r5.57 symbol
+FBgn0043884	mask	mask	multiple ankyrin repeats single KH domain	yes	same as r5.57 symbol
+FBgn0044826	Pak3	Pak3	Pak3	yes	same as r5.57 symbol
+FBgn0045862	btz	btz	barentsz	yes	same as r5.57 symbol
+FBgn0046704	Liprin-alpha	Liprin-alpha	Liprin-alpha	yes	same as r5.57 symbol
+FBgn0050463	Pgant9	CG30463		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0051191	CG31191	CG31191		yes	same as r5.57 symbol
+FBgn0051676	CG31676	CG31676		yes	same as r5.57 symbol
+FBgn0052177	Ndfip	Ndfip	Nedd4 family interacting protein	yes	same as r5.57 symbol
+FBgn0052204	CG32204	CG32204		yes	same as r5.57 symbol
+FBgn0052485	CG32485	CG32485		yes	same as r5.57 symbol
+FBgn0052638	CG32638	CG32638		yes	same as r5.57 symbol
+FBgn0052758	Snx27	CG32758		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0052767	CG32767	CG32767		yes	same as r5.57 symbol
+FBgn0052813	CG32813	CG32813		yes	same as r5.57 symbol
+FBgn0052843	Dh31-R	Dh31-R	Diuretic hormone 31 Receptor	yes	same as r5.57 symbol
+FBgn0053208	Mical	Mical	Molecule interacting with CasL	yes	same as r5.57 symbol
+FBgn0053523	CG33523	Vap-33B	VAMP-associated protein of 33kDa ortholog B	yes	established symbol is an r5.57 alias (kept)
+FBgn0053526	PNUTS	PNUTS	PNUTS	yes	same as r5.57 symbol
+FBgn0083971	CG34135	CG34135		yes	same as r5.57 symbol
+FBgn0085430	Dora	CG34401		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0085436	Not1	Not1	Not1	yes	same as r5.57 symbol
+FBgn0085470	lmgB	lmgB	lemming B	yes	same as r5.57 symbol
+FBgn0086377		Syx7	Syntaxin 7	NA	no established symbol: r5.57 symbol used
+FBgn0086675	fne	fne	found in neurons	yes	same as r5.57 symbol
+FBgn0086899		tlk	Tousled-like kinase	NA	no established symbol: r5.57 symbol used
+FBgn0259171	Pde9	Pde9	Phosphodiesterase 9	yes	same as r5.57 symbol
+FBgn0259733	tal-AA	tal-AA		yes	same as r5.57 symbol
+FBgn0260972	alc	alc	alicorn	yes	same as r5.57 symbol
+FBgn0261609	eIF2alpha	eIF-2alpha	eukaryotic translation Initiation Factor 2alpha	yes	established symbol is an r5.57 alias (kept)
+FBgn0261698	SLO2	CG42732		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0261850	Xpd	Xpd	Xeroderma pigmentosum D ortholog (H. sapiens)	yes	same as r5.57 symbol
+FBgn0261854	aPKC	aPKC	atypical protein kinase C	yes	same as r5.57 symbol
+FBgn0261929	5-HT2B	5-HT2B	5-hydroxytryptamine (serotonin) receptor 2B	yes	same as r5.57 symbol
+FBgn0262139	trh	trh	trachealess	yes	same as r5.57 symbol
+FBgn0262871	lute	lute	lute	yes	same as r5.57 symbol
+FBgn0263396	sqd	sqd	squid	yes	same as r5.57 symbol
+FBgn0263740	eIF2gamma	eIF-2gamma	Eukaryotic initiation factor 2gamma	yes	established symbol is an r5.57 alias (kept)
+FBgn0263864	Dark	Ark	Apaf-1-related-killer	yes	established symbol is an r5.57 alias (kept)
+FBgn0264078	Flo2	Flo2	Flotillin 2	yes	same as r5.57 symbol
+FBgn0264294	Cyt-b5	Cyt-b5	Cytochrome b5	yes	same as r5.57 symbol
+FBgn0264562	Hr4	Hr4	Hr4	yes	same as r5.57 symbol
+FBgn0266409	CG45049	CG45049		yes	same as r5.57 symbol
+FBgn0266492	SclB	SclB	Sarcolamban B	yes	same as r5.57 symbol
+FBgn0266557	kis	kis	kismet	yes	same as r5.57 symbol
+FBgn0000114	bru1	aret	arrest	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0000247	ca	ca	claret	yes	same as r5.57 symbol
+FBgn0000250	cact	cact	cactus	yes	same as r5.57 symbol
+FBgn0000546	EcR	EcR	Ecdysone receptor	yes	same as r5.57 symbol
+FBgn0000557	eEF1alpha2	Ef1alpha100E	Elongation factor 1alpha100E	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0000562	egl	egl	egalitarian	yes	same as r5.57 symbol
+FBgn0000581	E(Pc)	E(Pc)	Enhancer of Polycomb	yes	same as r5.57 symbol
+FBgn0000711	flw	flw	flapwing	yes	same as r5.57 symbol
+FBgn0001296	kar	kar	karmoisin	yes	same as r5.57 symbol
+FBgn0001297	kay	kay	kayak	yes	same as r5.57 symbol
+FBgn0001977	CIAPIN1	CIAPIN1	CIAPIN1 ortholog	yes	same as r5.57 symbol
+FBgn0002031	Phb1	l(2)37Cc	lethal (2) 37Cc	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0002183	dre4	dre4	dre4	yes	same as r5.57 symbol
+FBgn0002531	Lcp1	Lcp1	Larval cuticle protein 1	yes	same as r5.57 symbol
+FBgn0002565	Lsp2	Lsp2	Larval serum protein 2	yes	same as r5.57 symbol
+FBgn0002567	Rab32	ltd	lightoid	yes	established symbol is an r5.57 alias (kept)
+FBgn0003345	sd	sd	scalloped	yes	same as r5.57 symbol
+FBgn0003430	slp1	slp1	sloppy paired 1	yes	same as r5.57 symbol
+FBgn0003557	Su(dx)	Su(dx)	Suppressor of deltex	yes	same as r5.57 symbol
+FBgn0003997	hid	W	Wrinkled	yes	r5.57 symbol W conflicts with aliases hid/head involution defective and locus; hid kept, name overridden (see README)
+FBgn0004055	uzip	uzip	unzipped	yes	same as r5.57 symbol
+FBgn0004133	blow	blow	blown fuse	yes	same as r5.57 symbol
+FBgn0004374	neb	neb	nebbish	yes	same as r5.57 symbol
+FBgn0004456	mew	mew	multiple edematous wings	yes	same as r5.57 symbol
+FBgn0004832	Xpac	Xpac	Xeroderma pigmentosum group A-like	yes	same as r5.57 symbol
+FBgn0004889	tws	tws	twins	yes	same as r5.57 symbol
+FBgn0004921	Ggamma1	Ggamma1	G protein gamma 1	yes	same as r5.57 symbol
+FBgn0004957	por	por	porcupine	yes	same as r5.57 symbol
+FBgn0005640	Eip63E	Eip63E	Ecdysone-induced protein 63E	yes	same as r5.57 symbol
+FBgn0005694	Aef1	Aef1	Adult enhancer factor 1	yes	same as r5.57 symbol
+FBgn0010238	Lac	Lac	Lachesin	yes	same as r5.57 symbol
+FBgn0010263	Rbp9	Rbp9	RNA-binding protein 9	yes	same as r5.57 symbol
+FBgn0010314	Cks30A	Cks30A	Cyclin-dependent kinase subunit 30A	yes	same as r5.57 symbol
+FBgn0010328	woc	woc	without children	yes	same as r5.57 symbol
+FBgn0011288	Snap25	Snap25	Synaptosomal-associated protein 25kDa	yes	same as r5.57 symbol
+FBgn0011296	l(2)efl	l(2)efl	lethal (2) essential for life	yes	same as r5.57 symbol
+FBgn0011666	msi	msi	musashi	yes	same as r5.57 symbol
+FBgn0011701	repo	repo	reversed polarity	yes	same as r5.57 symbol
+FBgn0011817	nmo	nmo	nemo	yes	same as r5.57 symbol
+FBgn0013342	nSyb	nSyb	neuronal Synaptobrevin	yes	same as r5.57 symbol
+FBgn0013531	MED20	MED20	Mediator complex subunit 20	yes	same as r5.57 symbol
+FBgn0013751	Awh	Awh	Arrowhead	yes	same as r5.57 symbol
+FBgn0013756	Mgtor	Mtor	Megator	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0013764	Chi	Chi	Chip	yes	same as r5.57 symbol
+FBgn0013973	Gycbeta100B	Gycbeta100B	Guanylyl cyclase beta-subunit at 100B	yes	same as r5.57 symbol
+FBgn0014269	prod	prod	proliferation disrupter	yes	same as r5.57 symbol
+FBgn0014391	sun	sun	stunted	yes	same as r5.57 symbol
+FBgn0014857	His3.3A	His3.3A	Histone H3.3A	yes	same as r5.57 symbol
+FBgn0014863	Mlp84B	Mlp84B	Muscle LIM protein at 84B	yes	same as r5.57 symbol
+FBgn0015320	Ubc2	UbcD2	Ubiquitin conjugating enzyme 2	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0015737	Hmu	Hmu	Hemomucin	yes	same as r5.57 symbol
+FBgn0015776	nrv1	nrv1	nervana 1	yes	same as r5.57 symbol
+FBgn0016120	ATPsynD	ATPsyn-d	ATP synthase, subunit d	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0016641	PTP-ER	PTP-ER	Protein tyrosine phosphatase-ERK/Enhancer of Ras1	yes	same as r5.57 symbol
+FBgn0016926	Pino	Pino	Pinocchio	yes	same as r5.57 symbol
+FBgn0016978	snRNP-U1-70K	snRNP-U1-70K	small ribonucleoprotein particle U1 subunit 70K	yes	same as r5.57 symbol
+FBgn0017578	Max	Max	Max	yes	same as r5.57 symbol
+FBgn0020279	lig	lig	lingerer	yes	same as r5.57 symbol
+FBgn0020388	Gcn5	Gcn5	Gcn5 ortholog	yes	same as r5.57 symbol
+FBgn0020887	Su(z)12	Su(z)12	Su(z)12	yes	same as r5.57 symbol
+FBgn0022770	Peritrophin-A	Peritrophin-A	Peritrophin A	yes	same as r5.57 symbol
+FBgn0022986	qkr58E-1	qkr58E-1	quaking related 58E-1	yes	same as r5.57 symbol
+FBgn0022987	qkr54B	qkr54B	quaking related 54B	yes	same as r5.57 symbol
+FBgn0023423		slmb	supernumerary limbs	NA	no established symbol: r5.57 symbol used
+FBgn0023508	Ocrl	Ocrl	Oculocerebrorenal syndrome of Lowe ortholog (H. sapiens)	yes	same as r5.57 symbol
+FBgn0023524	CG3078	CG3078		yes	same as r5.57 symbol
+FBgn0023531	CG32809	CG32809		yes	same as r5.57 symbol
+FBgn0023537	CG17896	CG17896		yes	same as r5.57 symbol
+FBgn0025634	CG13367	CG13367		yes	same as r5.57 symbol
+FBgn0025864	Crag	Crag	Calmodulin-binding protein related to a Rab3 GDP/GTP exchange protein	yes	same as r5.57 symbol
+FBgn0026250	eIF1A	eIF-1A	Eukaryotic initiation factor 1A	yes	established symbol is an r5.57 alias (kept)
+FBgn0026439	Eaat1	Eaat1	Excitatory amino acid transporter 1	yes	same as r5.57 symbol
+FBgn0027553	NELF-B	NELF-B	NELF-B	yes	same as r5.57 symbol
+FBgn0027585		CG8740		NA	no established symbol: r5.57 symbol used
+FBgn0027790	GV1	GV1	GV1	yes	same as r5.57 symbol
+FBgn0027836	Dgp-1	Dgp-1	Dgp-1	yes	same as r5.57 symbol
+FBgn0027844	CAH1	CAH1	Carbonic anhydrase 1	yes	same as r5.57 symbol
+FBgn0028476	Usp1	CG15817		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0028479	Mtpalpha	Mtpalpha	Mitochondrial trifunctional protein alpha subunit	yes	same as r5.57 symbol
+FBgn0028550	Atf3	Atf3	Activating transcription factor 3	yes	same as r5.57 symbol
+FBgn0028692	Rpn2	Rpn2	Regulatory particle non-ATPase 2	yes	same as r5.57 symbol
+FBgn0029161	slmo	slmo	slowmo	yes	same as r5.57 symbol
+FBgn0029681	CG15239	CG15239		yes	same as r5.57 symbol
+FBgn0029771	CG12730	CG12730		yes	same as r5.57 symbol
+FBgn0029820	CG16721	CG16721		yes	same as r5.57 symbol
+FBgn0029867	CG3847	CG3847		yes	same as r5.57 symbol
+FBgn0029881	pigs	pigs	pickled eggs	yes	same as r5.57 symbol
+FBgn0029897	RpL17	RpL17	Ribosomal protein L17	yes	same as r5.57 symbol
+FBgn0029903	pod1	pod1	pod1	yes	same as r5.57 symbol
+FBgn0029939	Cph	CG9650		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0029969	Acat1	CG10932		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0029992	Upf2	Upf2	Upf2	yes	same as r5.57 symbol
+FBgn0030086	CCT2	CG7033		yes	established symbol is an r5.57 alias (kept)
+FBgn0030263	CG2076	CG2076		yes	same as r5.57 symbol
+FBgn0030294		Pa1	PTIP associated 1	NA	no established symbol: r5.57 symbol used
+FBgn0030327	FucT6	FucT6	alpha1,6-fucosyltransferase	yes	same as r5.57 symbol
+FBgn0030328	Amun	Amun	Amun	yes	same as r5.57 symbol
+FBgn0030617	CG9095	CG9095		yes	same as r5.57 symbol
+FBgn0030699	CG8578	CG8578		yes	same as r5.57 symbol
+FBgn0030701	CG16952	CG16952		yes	same as r5.57 symbol
+FBgn0030761	CG9784	CG9784		yes	same as r5.57 symbol
+FBgn0030960	Atg101	Atg101	Autophagy-specific gene 101	yes	same as r5.57 symbol
+FBgn0031037	CG14207	CG14207		yes	same as r5.57 symbol
+FBgn0031051	Ranbp21	Ranbp21	Ranbp21	yes	same as r5.57 symbol
+FBgn0031188	CG14613	CG14613		yes	same as r5.57 symbol
+FBgn0031359	Rim2	Rim2	Rim2 ortholog (S. cerevisiae)	yes	same as r5.57 symbol
+FBgn0031374	Wdr62	CG7337		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031450	Hrs	Hrs	Hepatocyte growth factor regulated tyrosine kinase substrate	yes	same as r5.57 symbol
+FBgn0031474	CG2991	CG2991		yes	same as r5.57 symbol
+FBgn0031530	Pgant2	pgant2	polypeptide GalNAc transferase 2	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031629		Clect27	C-type lectin 27kD	NA	no established symbol: r5.57 symbol used
+FBgn0031635	tank	tank	tank	yes	same as r5.57 symbol
+FBgn0031645	CG3036	CG3036		yes	same as r5.57 symbol
+FBgn0031681	Pgant5	pgant5	polypeptide GalNAc transferase 5	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031702	fusl	fusl	fuseless	yes	same as r5.57 symbol
+FBgn0031779	CG9175	CG9175		yes	same as r5.57 symbol
+FBgn0032224	Sps2	Sps2	Selenophosphate synthetase 2	yes	same as r5.57 symbol
+FBgn0032350	CG6287	CG6287		yes	same as r5.57 symbol
+FBgn0032635	CG15141	CG15141		yes	same as r5.57 symbol
+FBgn0032656	CG5674	CG5674		yes	same as r5.57 symbol
+FBgn0033095	chk	CG3409		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033250	CG14762	CG14762		yes	same as r5.57 symbol
+FBgn0033463	CG1513	CG1513		yes	same as r5.57 symbol
+FBgn0033480	mRpL42	mRpL42	mitochondrial ribosomal protein L42	yes	same as r5.57 symbol
+FBgn0033636	tou	tou	toutatis	yes	same as r5.57 symbol
+FBgn0033919	CG8547	CG8547		yes	same as r5.57 symbol
+FBgn0034140	Lst	CG8317		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0034201	CG17290	CG17290		yes	same as r5.57 symbol
+FBgn0034474	Obp56g	Obp56g	Odorant-binding protein 56g	yes	same as r5.57 symbol
+FBgn0034583	CG10527	CG10527		yes	same as r5.57 symbol
+FBgn0034718	wdp	wdp	windpipe	yes	same as r5.57 symbol
+FBgn0034723	CG13506	CG13506		yes	same as r5.57 symbol
+FBgn0034854	Golgin245	Golgin245	Golgin-245 ortholog (H. sapiens)	yes	same as r5.57 symbol
+FBgn0034918	Pym	wibg	within bgcn	yes	established symbol is an r5.57 alias (kept)
+FBgn0035153	ebd1	ebd1	earthbound 1	yes	same as r5.57 symbol
+FBgn0035246	CG13928	CG13928		yes	same as r5.57 symbol
+FBgn0035267	CG13921	CG13921		yes	same as r5.57 symbol
+FBgn0035281	Cpr62Bc	Cpr62Bc	Cuticular protein 62Bc	yes	same as r5.57 symbol
+FBgn0035331	MsR1	MsR1	Myosuppressin receptor 1	yes	same as r5.57 symbol
+FBgn0035477	CG14982	CG14982		yes	same as r5.57 symbol
+FBgn0035582	CG13705	CG13705		yes	same as r5.57 symbol
+FBgn0035763	mrva	CG8602		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035850	Atg18a	Atg18a	Autophagy-specific gene 18a	yes	same as r5.57 symbol
+FBgn0036032	CG16711	CG16711		yes	same as r5.57 symbol
+FBgn0036289	CG10657	CG10657		yes	same as r5.57 symbol
+FBgn0036589	CG13067	CG13067		yes	same as r5.57 symbol
+FBgn0036592	CG13049	CG13049		yes	same as r5.57 symbol
+FBgn0036913	Usp32	CG8334		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037093	Cdk12	Cdk12		yes	same as r5.57 symbol
+FBgn0037109	MED1	MED1	Mediator complex subunit 1	yes	same as r5.57 symbol
+FBgn0037374	jagn	jagn	jagunal	yes	same as r5.57 symbol
+FBgn0037386	CG1208	CG1208		yes	same as r5.57 symbol
+FBgn0037414	Osi7	Osi7	Osiris 7	yes	same as r5.57 symbol
+FBgn0037843	CG4511	CG4511		yes	same as r5.57 symbol
+FBgn0037844	CG4570	CG4570		yes	same as r5.57 symbol
+FBgn0037847		SelR	SelR	NA	no established symbol: r5.57 symbol used
+FBgn0038039	CG5196	CG5196		yes	same as r5.57 symbol
+FBgn0038105	yellow-f2	yellow-f2	yellow-f2	yes	same as r5.57 symbol
+FBgn0038196	CG9922	CG9922		yes	same as r5.57 symbol
+FBgn0038220		CG12207		NA	no established symbol: r5.57 symbol used
+FBgn0038223	Afti	Afti	Aftiphilin	yes	same as r5.57 symbol
+FBgn0038683	CG11779	CG11779		yes	same as r5.57 symbol
+FBgn0038720	CG6231	CG6231		yes	same as r5.57 symbol
+FBgn0038855	Tbc1d22	CG5745		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0038870	Oga	Oga	O-GlcNAcase	yes	same as r5.57 symbol
+FBgn0038893		CG6353		NA	no established symbol: r5.57 symbol used
+FBgn0038903	Polr1H	RpI12	RpI12	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0038976	Pfdn5	CG7048		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0039136	CG5902	CG5902		yes	same as r5.57 symbol
+FBgn0039137	Epp	CG13604		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0039536	unc80	unc80		yes	same as r5.57 symbol
+FBgn0039633	Bicra	CG11873		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0039831	CG12054	CG12054		yes	same as r5.57 symbol
+FBgn0039851	mey	mey	morpheyus	yes	same as r5.57 symbol
+FBgn0040066	wds	wds	will die slowly	yes	same as r5.57 symbol
+FBgn0040068	Vav	Vav	Vav ortholog (H. sapiens)	yes	same as r5.57 symbol
+FBgn0040340	TRAM	TRAM	TRAM	yes	same as r5.57 symbol
+FBgn0040637	CG11458	CG11458		yes	same as r5.57 symbol
+FBgn0040890	ksh	ksh	kish	yes	same as r5.57 symbol
+FBgn0040942	CG12643	CG12643		yes	same as r5.57 symbol
+FBgn0041210	HDAC4	HDAC4	HDAC4	yes	same as r5.57 symbol
+FBgn0041582	tamo	tamo	tamo	yes	same as r5.57 symbol
+FBgn0041781	SCAR	SCAR	SCAR	yes	same as r5.57 symbol
+FBgn0042111	CG18766	CG18766		yes	same as r5.57 symbol
+FBgn0042180	CG18870	CG18870		yes	same as r5.57 symbol
+FBgn0043001	Chrac-16	Chrac-16	Chromatin accessibility complex 16kD protein	yes	same as r5.57 symbol
+FBgn0043456	Ndf	CG4747		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0046763	peg	CG17278		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0050011	gem	gem	gemini	yes	same as r5.57 symbol
+FBgn0050389	CG30389	CG30389		yes	same as r5.57 symbol
+FBgn0051523	CG31523	CG31523		yes	same as r5.57 symbol
+FBgn0051760	CG31760	CG31760		yes	same as r5.57 symbol
+FBgn0051908	CG31908	CG31908		yes	same as r5.57 symbol
+FBgn0051992	gw	gw	gawky	yes	same as r5.57 symbol
+FBgn0052062	Rbfox1	A2bp1	Ataxin-2 binding protein 1	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0052103	SCaMC	CG32103		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0052133	Ptip	ptip		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0052225	CG32225	CG32225		yes	same as r5.57 symbol
+FBgn0052451	SPoCk	SPoCk	Secretory Pathway Calcium atpase	yes	same as r5.57 symbol
+FBgn0052570	TwdlY	TwdlY	TweedleY	yes	same as r5.57 symbol
+FBgn0052708	CG32708	CG32708		yes	same as r5.57 symbol
+FBgn0052831	CG33695	CG33695		yes	same as r5.57 symbol
+FBgn0053100	eIF4EHP	4EHP	eIF4E-Homologous Protein	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0053193	sav	sav	salvador	yes	same as r5.57 symbol
+FBgn0053199	CG33199	CG33199		yes	same as r5.57 symbol
+FBgn0053203	CG33203	CG33203		yes	same as r5.57 symbol
+FBgn0053527	SIFa	SIFa	SIFamide	yes	same as r5.57 symbol
+FBgn0083228	Frq2	Frq2	Frequenin 2	yes	same as r5.57 symbol
+FBgn0085409	smal	CG34380		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0085424	nub	nub	nubbin	yes	same as r5.57 symbol
+FBgn0086711	mol	mol	moladietz	yes	same as r5.57 symbol
+FBgn0243486	rdo	rdo	reduced ocelli	yes	same as r5.57 symbol
+FBgn0250788	beta-Spec	beta-Spec	beta Spectrin	yes	same as r5.57 symbol
+FBgn0259745	wech	wech	wech	yes	same as r5.57 symbol
+FBgn0260793	2mit	2mit		yes	same as r5.57 symbol
+FBgn0260855	Sec22	Sec22	Sec22 ortholog (S. cerevisiae)	yes	same as r5.57 symbol
+FBgn0260934	par-1	par-1	par-1	yes	same as r5.57 symbol
+FBgn0261383	IntS6	IntS6	Integrator 6	yes	same as r5.57 symbol
+FBgn0261545	CG42663	CG42663		yes	same as r5.57 symbol
+FBgn0261550	Orp8	CG42668		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0261710	nocte	nocte	no circadian temperature entrainment	yes	same as r5.57 symbol
+FBgn0261934	dikar	dikar	dikar	yes	same as r5.57 symbol
+FBgn0262562	CG43102	CG43102		yes	same as r5.57 symbol
+FBgn0262582	cic	cic	capicua	yes	same as r5.57 symbol
+FBgn0262738	norpA	norpA	no receptor potential A	yes	same as r5.57 symbol
+FBgn0263846	CG43707	CG43707		yes	same as r5.57 symbol
+FBgn0263993	CG43736	CG43736		yes	same as r5.57 symbol
+FBgn0264002	MsR2	MsR2	Myosuppressin receptor 2	yes	same as r5.57 symbol
+FBgn0264005	Hmx	Hmx	H6-like-homeobox	yes	same as r5.57 symbol
+FBgn0264324	spg	spg	sponge	yes	same as r5.57 symbol
+FBgn0264443	CG43861	CG43861		yes	same as r5.57 symbol
+FBgn0264712	CG1172	CG1172		yes	same as r5.57 symbol
+FBgn0265052	St3	St3	Sulfotransferase 3	yes	same as r5.57 symbol
+FBgn0265274	Inx3	Inx3	Innexin 3	yes	same as r5.57 symbol
+FBgn0265784	CrebB	CrebB	Cyclic-AMP response element binding protein B	yes	same as r5.57 symbol
+FBgn0266100	CG44837	CG44837		yes	same as r5.57 symbol
+FBgn0267033	mamo	mamo	maternal gene required for meiosis	yes	same as r5.57 symbol
+FBgn0000047	Act88F	Act88F	Actin 88F	yes	same as r5.57 symbol
+FBgn0000099		ap	apterous	NA	no established symbol: r5.57 symbol used
+FBgn0000216	Brd	Brd	Bearded	yes	same as r5.57 symbol
+FBgn0000253	Cam	Cam	Calmodulin	yes	same as r5.57 symbol
+FBgn0000414	Dab	Dab	Disabled	yes	same as r5.57 symbol
+FBgn0000447	Dhod	Dhod	Dihydroorotate dehydrogenase	yes	same as r5.57 symbol
+FBgn0000527	e	e	ebony	yes	same as r5.57 symbol
+FBgn0000567	Eip74EF	Eip74EF	Ecdysone-induced protein 74EF	yes	same as r5.57 symbol
+FBgn0000611	exd	exd	extradenticle	yes	same as r5.57 symbol
+FBgn0000996	dup	dup	double parked	yes	same as r5.57 symbol
+FBgn0001077	ftz	ftz	fushi tarazu	yes	same as r5.57 symbol
+FBgn0001079	fu	fu	fused	yes	same as r5.57 symbol
+FBgn0001112	Gld	Gld	Glucose dehydrogenase	yes	same as r5.57 symbol
+FBgn0001224	Hsp23	Hsp23	Heat shock protein 23	yes	same as r5.57 symbol
+FBgn0001311	kkv	kkv	krotzkopf verkehrt	yes	same as r5.57 symbol
+FBgn0001316	klar	klar	klarsicht	yes	same as r5.57 symbol
+FBgn0001624	dlg1	dlg1	discs large 1	yes	same as r5.57 symbol
+FBgn0001961	Arpc1	Arpc1	Actin-related protein 2/3 complex, subunit 1	yes	same as r5.57 symbol
+FBgn0001994	crp	crp	cropped	yes	same as r5.57 symbol
+FBgn0002044	swm	swm	second mitotic wave missing	yes	same as r5.57 symbol
+FBgn0002723	Met	Met	Methoprene-tolerant	yes	same as r5.57 symbol
+FBgn0002732	E(spl)malpha-BFM	E(spl)malpha-BFM	Enhancer of split malpha, Bearded family member	yes	same as r5.57 symbol
+FBgn0003093	Pkc98E	Pkc98E	Protein C kinase 98E	yes	same as r5.57 symbol
+FBgn0003189	r	r	rudimentary	yes	same as r5.57 symbol
+FBgn0003205	Ras85D	Ras85D	Ras oncogene at 85D	yes	same as r5.57 symbol
+FBgn0003206	Ras64B	Ras64B	Ras oncogene at 64B	yes	same as r5.57 symbol
+FBgn0003209	raw	raw	raw	yes	same as r5.57 symbol
+FBgn0003310	S	S	Star	yes	same as r5.57 symbol
+FBgn0003396	shn	shn	schnurri	yes	same as r5.57 symbol
+FBgn0003429	slo	slo	slowpoke	yes	same as r5.57 symbol
+FBgn0003502	Btk	Btk29A	Btk family kinase at 29A	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0004102	oc	oc	ocelliless	yes	same as r5.57 symbol
+FBgn0004103	Pp1-87B	Pp1-87B	Protein phosphatase 1 at 87B	yes	same as r5.57 symbol
+FBgn0004364		18w	18 wheeler	NA	no established symbol: r5.57 symbol used
+FBgn0004373	fwd	fwd	four wheel drive	yes	same as r5.57 symbol
+FBgn0004396	CrebA	CrebA	Cyclic-AMP response element binding protein A	yes	same as r5.57 symbol
+FBgn0004436	Ubc6	UbcD6	Ubiquitin conjugating enzyme	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0004618	gl	gl	glass	yes	same as r5.57 symbol
+FBgn0004656	fs(1)h	fs(1)h	female sterile (1) homeotic	yes	same as r5.57 symbol
+FBgn0004868	Gdi	Gdi	GDP dissociation inhibitor	yes	same as r5.57 symbol
+FBgn0004914	Hnf4	Hnf4	Hepatocyte nuclear factor 4	yes	same as r5.57 symbol
+FBgn0004924	Top1	Top1	Topoisomerase 1	yes	same as r5.57 symbol
+FBgn0005427	ewg	ewg	erect wing	yes	same as r5.57 symbol
+FBgn0005630		lola	longitudinals lacking	NA	no established symbol: r5.57 symbol used
+FBgn0005771	noc	noc	no ocelli	yes	same as r5.57 symbol
+FBgn0010222	Nmdmc	Nmdmc	NAD-dependent methylenetetrahydrofolate dehydrogenase	yes	same as r5.57 symbol
+FBgn0010235	Klc	Klc	Kinesin light chain	yes	same as r5.57 symbol
+FBgn0010280	Taf4	Taf4	TBP-associated factor 4	yes	same as r5.57 symbol
+FBgn0010380	AP-1-2beta	AP-1-2beta	Adaptor Protein complex 1/2, beta subunit	yes	same as r5.57 symbol
+FBgn0010470	Fkbp14	Fkbp14	FK506-binding protein 14 ortholog	yes	same as r5.57 symbol
+FBgn0010501	Dcp-1	Dcp-1	Death caspase-1	yes	same as r5.57 symbol
+FBgn0011016	SsRbeta	SsRbeta	Signal sequence receptor beta	yes	same as r5.57 symbol
+FBgn0011236	ken	ken	ken and barbie	yes	same as r5.57 symbol
+FBgn0011277	HLH4C	HLH4C	Helix loop helix protein 4C	yes	same as r5.57 symbol
+FBgn0011837	Tis11	Tis11	Tis11 homolog	yes	same as r5.57 symbol
+FBgn0012036	Aldh	Aldh	Aldehyde dehydrogenase	yes	same as r5.57 symbol
+FBgn0014002		Pdi	Protein disulfide isomerase	NA	no established symbol: r5.57 symbol used
+FBgn0014010	Rab5	Rab5	Rab5	yes	same as r5.57 symbol
+FBgn0014380	RhoL	RhoL	Rho-like	yes	same as r5.57 symbol
+FBgn0014411	Vps26	Vps26	Vacuolar protein sorting 26	yes	same as r5.57 symbol
+FBgn0014465	Cp7Fb	Cp7Fb	Chorion protein b at 7F	yes	same as r5.57 symbol
+FBgn0014869	Pglym78	Pglym78	Phosphoglyceromutase	yes	same as r5.57 symbol
+FBgn0015024	CkIalpha	CkIalpha	Casein kinase Ialpha	yes	same as r5.57 symbol
+FBgn0015321	Ubc4	UbcD4	Ubiquitin conjugating enzyme 4	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0015790	Rab11	Rab11	Rab11	yes	same as r5.57 symbol
+FBgn0015791	Rab14	Rab14	Rab14	yes	same as r5.57 symbol
+FBgn0015926	dah	dah	discontinuous actin hexagon	yes	same as r5.57 symbol
+FBgn0015949	hrg	hrg	hiiragi	yes	same as r5.57 symbol
+FBgn0016070	smg	smg	smaug	yes	same as r5.57 symbol
+FBgn0020235	ATPsyngamma	ATPsyn-gamma	ATP synthase-gamma chain	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0020622	Pi3K21B	Pi3K21B	Pi3K21B	yes	same as r5.57 symbol
+FBgn0020910	RpL3	RpL3	Ribosomal protein L3	yes	same as r5.57 symbol
+FBgn0021800	Reph	Reph	Regulator of eph expression	yes	same as r5.57 symbol
+FBgn0021906	RFeSP	RFeSP	Rieske iron-sulfur protein	yes	same as r5.57 symbol
+FBgn0022720		zf30C	Zinc finger protein 30C	NA	no established symbol: r5.57 symbol used
+FBgn0022959	yps	yps	ypsilon schachtel	yes	same as r5.57 symbol
+FBgn0023167	SmD3	SmD3	Small ribonucleoprotein particle protein SmD3	yes	same as r5.57 symbol
+FBgn0023212	EloB	EloB	Elongin B	yes	same as r5.57 symbol
+FBgn0023477	Taldo	Tal	Tal	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0024734	PRL-1	PRL-1	PRL-1	yes	same as r5.57 symbol
+FBgn0024957	Irp-1B	Irp-1B	Iron regulatory protein 1B	yes	same as r5.57 symbol
+FBgn0024998	CG2685	CG2685		yes	same as r5.57 symbol
+FBgn0025393	CG14795	CG14795		yes	same as r5.57 symbol
+FBgn0025608	Faf2	Faf	Fas-associated factor	yes	established symbol is an r5.57 alias (kept)
+FBgn0025639	Hmt4-20	Hmt4-20	Histone methyltransferase 4-20	yes	same as r5.57 symbol
+FBgn0025700	CG5885	CG5885		yes	same as r5.57 symbol
+FBgn0025885	Inos	Inos	Inos	yes	same as r5.57 symbol
+FBgn0026084	cib	cib	ciboulot	yes	same as r5.57 symbol
+FBgn0026149	BCL7-like	BCL7-like	BCL7-like	yes	same as r5.57 symbol
+FBgn0026252	msk	msk	moleskin	yes	same as r5.57 symbol
+FBgn0026323	Tak1	Tak1	TGF-beta activated kinase 1	yes	same as r5.57 symbol
+FBgn0026370		SRPK	SRPK	NA	no established symbol: r5.57 symbol used
+FBgn0026753		Vha13	Vacuolar H[+] ATPase 13kD subunit	NA	no established symbol: r5.57 symbol used
+FBgn0027080	TyrRS	Aats-tyr	Tyrosyl-tRNA synthetase	yes	established symbol is an r5.57 alias (kept)
+FBgn0027108	Inx2	Inx2	Innexin 2	yes	same as r5.57 symbol
+FBgn0027348	bgm	bgm	bubblegum	yes	same as r5.57 symbol
+FBgn0027527	Osi6	Osi6	Osiris 6	yes	same as r5.57 symbol
+FBgn0027580	PCB	CG1516		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0027602	CG8611	CG8611		yes	same as r5.57 symbol
+FBgn0027607	CG8230	CG8230		yes	same as r5.57 symbol
+FBgn0027786	Mtch	Mtch	Mitochondrial carrier homolog 1	yes	same as r5.57 symbol
+FBgn0027950	MBD-like	MBD-like	MBD-like	yes	same as r5.57 symbol
+FBgn0028325	Pdha	l(1)G0334	lethal (1) G0334	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0028837	CSN6	CSN6	COP9 complex homolog subunit 6	yes	same as r5.57 symbol
+FBgn0029003	mab-21	mab-21	mab-21	yes	same as r5.57 symbol
+FBgn0029094	asf1	asf1	anti-silencing factor 1	yes	same as r5.57 symbol
+FBgn0029800	lin-52	lin-52	lin-52	yes	same as r5.57 symbol
+FBgn0029818	GAA1	GAA1	Glycosylphosphatidylinositol anchor attachment 1 ortholog (H. sapiens)	yes	same as r5.57 symbol
+FBgn0029868	ND-B16.6	CG3446		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0029891	Pink1	Pink1	PTEN-induced putative kinase 1	yes	same as r5.57 symbol
+FBgn0029896	CG3168	CG3168		yes	same as r5.57 symbol
+FBgn0029935	CG4615	CG4615		yes	same as r5.57 symbol
+FBgn0030034	CG10555	CG10555		yes	same as r5.57 symbol
+FBgn0030048	CG12112	CG12112		yes	same as r5.57 symbol
+FBgn0030089	AP-1gamma	AP-1gamma	Adaptor Protein complex 1, gamma subunit	yes	same as r5.57 symbol
+FBgn0030266	CG11122	CG11122		yes	same as r5.57 symbol
+FBgn0030293	CG1737	CG1737		yes	same as r5.57 symbol
+FBgn0030321	CG1703	CG1703		yes	same as r5.57 symbol
+FBgn0030390	CG15731	CG15731		yes	same as r5.57 symbol
+FBgn0030411	CG2540	CG2540		yes	same as r5.57 symbol
+FBgn0030481	CG1662	CG1662		yes	same as r5.57 symbol
+FBgn0030482	Bcat	CG1673		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030501	BthD	BthD	BthD selenoprotein	yes	same as r5.57 symbol
+FBgn0030608	Lsd-2	Lsd-2	Lipid storage droplet-2	yes	same as r5.57 symbol
+FBgn0030641	CG6299	CG6299		yes	same as r5.57 symbol
+FBgn0030670	Pis	Pis	Phosphatidylinositol synthase	yes	same as r5.57 symbol
+FBgn0030747	CG4301	CG4301		yes	same as r5.57 symbol
+FBgn0030749	AnxB11	AnxB11	Annexin B11	yes	same as r5.57 symbol
+FBgn0030792	CG4789	CG4789		yes	same as r5.57 symbol
+FBgn0030873	CG15814	CG15814		yes	same as r5.57 symbol
+FBgn0030974	Flacc	CG7358		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031090	Rab35	Rab35	Rab35	yes	same as r5.57 symbol
+FBgn0031190	CG12576	CG12576		yes	same as r5.57 symbol
+FBgn0031285	CG3662	CG3662		yes	same as r5.57 symbol
+FBgn0031298	Atg4a	Atg4a	Autophagy-specific gene 4a	yes	same as r5.57 symbol
+FBgn0031495	GABPI	GABPI	beta4GalNAcTB pilot	yes	same as r5.57 symbol
+FBgn0031505	ND-B14.5B	CG12400		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031751	CG9016	CG9016		yes	same as r5.57 symbol
+FBgn0031816	Rchy1	CG16947		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031913	CG5958	CG5958		yes	same as r5.57 symbol
+FBgn0032013	Scgalpha	Scgalpha	Sarcoglycan alpha	yes	same as r5.57 symbol
+FBgn0032020	strat	CG7787		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0032340		Ge-1	Ge-1 ortholog (H. sapiens)	NA	no established symbol: r5.57 symbol used
+FBgn0032363	Dlg5	CG6509		yes	established symbol is an r5.57 alias (kept)
+FBgn0032587	CG5953	CG5953		yes	same as r5.57 symbol
+FBgn0032643	GCS2beta	CG6453		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0032704	Jwa	Jwa	Jwa ortholog	yes	same as r5.57 symbol
+FBgn0032717	CG10600	CG10600		yes	same as r5.57 symbol
+FBgn0032886	CG9328	CG9328		yes	same as r5.57 symbol
+FBgn0033028	hrm	CG11665		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033108	CG15236	CG15236		yes	same as r5.57 symbol
+FBgn0033127	Tsp42Ef	Tsp42Ef	Tetraspanin 42Ef	yes	same as r5.57 symbol
+FBgn0033158	CG12164	CG12164		yes	same as r5.57 symbol
+FBgn0033160	Dhx15	CG11107		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033309	Lnpk	CG8735		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033434	CG1902	CG1902		yes	same as r5.57 symbol
+FBgn0033474	CG1407	CG1407		yes	same as r5.57 symbol
+FBgn0033482	CG1371	CG1371		yes	same as r5.57 symbol
+FBgn0033529	Pef	CG17765		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033631	Sod3	Sod3	Superoxide dismutase 3	yes	same as r5.57 symbol
+FBgn0033788	CG13323	CG13323		yes	same as r5.57 symbol
+FBgn0033903	CG8323	CG8323		yes	same as r5.57 symbol
+FBgn0034060	Tmem131	CG8370		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0034070	SP2353	SP2353	SP2353	yes	same as r5.57 symbol
+FBgn0034176	ste24a	ste24a	prenyl protease type I	yes	same as r5.57 symbol
+FBgn0034180	Ehbp1	Ehbp1	Eps15 homology domain containing protein-binding protein 1	yes	same as r5.57 symbol
+FBgn0034259	P32	P32		yes	same as r5.57 symbol
+FBgn0034390	CG15093	CG15093		yes	same as r5.57 symbol
+FBgn0034451	Tbcb	TBCB	tubulin-binding cofactor B	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0034491	Hsl	Hsl	Hormone-sensitive lipase ortholog	yes	same as r5.57 symbol
+FBgn0034638	CG10433	CG10433		yes	same as r5.57 symbol
+FBgn0034650	NC2alpha	NC2alpha	Negative Cofactor 2alpha	yes	same as r5.57 symbol
+FBgn0034691	Synj	Synj	Synaptojanin	yes	same as r5.57 symbol
+FBgn0034722	Rtf1	Rtf1	Rtf1	yes	same as r5.57 symbol
+FBgn0034885	Eglp4	CG4019		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0034902	CG5532	CG5532		yes	same as r5.57 symbol
+FBgn0035006	CG4563	CG4563		yes	same as r5.57 symbol
+FBgn0035077	CG9083	CG9083		yes	same as r5.57 symbol
+FBgn0035087	CG2765	CG2765		yes	same as r5.57 symbol
+FBgn0035238	CG12104	CG12104		yes	same as r5.57 symbol
+FBgn0035251	Vta1	CG7967		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035268	CG8001	CG8001		yes	same as r5.57 symbol
+FBgn0035283	CG12024	CG12024		yes	same as r5.57 symbol
+FBgn0035520	CG11586	CG11586		yes	same as r5.57 symbol
+FBgn0035528	CG15012	CG15012		yes	same as r5.57 symbol
+FBgn0035542	TP53INP	DOR		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035692	Sf3b6	CG13298		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035767	Cln7	CG8596		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035853	UbcE2M	Ubc12	Ubiquitin conjugating enzyme 12	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035866	Arl5	CG7197		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035989	Atat	CG3967		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036004	Jarid2	Jarid2	Jumonji, AT rich interactive domain 2	yes	same as r5.57 symbol
+FBgn0036165	chrb	chrb	charybde	yes	same as r5.57 symbol
+FBgn0036259	CG9760	CG9760		yes	same as r5.57 symbol
+FBgn0036382	CG13737	CG13737		yes	same as r5.57 symbol
+FBgn0036428	Gbs-70E	CG9238		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036581	MED10	MED10	Mediator complex subunit 10	yes	same as r5.57 symbol
+FBgn0036684	CG3764	CG3764		yes	same as r5.57 symbol
+FBgn0036685	CG6664	CG6664		yes	same as r5.57 symbol
+FBgn0036762	CG7430	CG7430		yes	same as r5.57 symbol
+FBgn0036770	Prestin	Prestin	Prestin	yes	same as r5.57 symbol
+FBgn0037020	Pex14	Pex14	Peroxin 14	yes	same as r5.57 symbol
+FBgn0037069	Cpr78Cc	Cpr78Cc	Cuticular protein 78Cc	yes	same as r5.57 symbol
+FBgn0037071	CG7632	CG7632		yes	same as r5.57 symbol
+FBgn0037255	Fip1	Fip1		yes	same as r5.57 symbol
+FBgn0037364	Rab23	Rab23	Rab23	yes	same as r5.57 symbol
+FBgn0037429	Osi19	Osi19	Osiris 19	yes	same as r5.57 symbol
+FBgn0037430	Osi20	Osi20	Osiris 20	yes	same as r5.57 symbol
+FBgn0037442	gzl	godzilla	godzilla E3 ubiquitin protein ligase	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037472	CG10098	CG10098		yes	same as r5.57 symbol
+FBgn0037635	CG9837	CG9837		yes	same as r5.57 symbol
+FBgn0037636		CG9821		NA	no established symbol: r5.57 symbol used
+FBgn0037637	IscU	CG9836		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037690	Task7	Task7	TWIK-related acid-sensitive K[+] channel 7	yes	same as r5.57 symbol
+FBgn0037709	BckdhA	CG8199		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037749	CG9471	CG9471		yes	same as r5.57 symbol
+FBgn0037878	CG6693	CG6693		yes	same as r5.57 symbol
+FBgn0037890	CG17734	CG17734		yes	same as r5.57 symbol
+FBgn0037912	sea	sea	scheggia	yes	same as r5.57 symbol
+FBgn0038145	Droj2	Droj2	DnaJ-like-2	yes	same as r5.57 symbol
+FBgn0038197	foxo	foxo	forkhead box, sub-group O	yes	same as r5.57 symbol
+FBgn0038202	CG12402	CG12402		yes	same as r5.57 symbol
+FBgn0038286	CG6966	CG6966		yes	same as r5.57 symbol
+FBgn0038339	CG6118	CG6118		yes	same as r5.57 symbol
+FBgn0038347		CG18522		NA	no established symbol: r5.57 symbol used
+FBgn0038381	EndoU	CG3303		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0038747	RhoGAP92B	RhoGAP92B	Rho GTPase activating protein at 92B	yes	same as r5.57 symbol
+FBgn0038790	MtnC	MtnC	Metallothionein C	yes	same as r5.57 symbol
+FBgn0038938	CG7084	CG7084		yes	same as r5.57 symbol
+FBgn0038981	CG5346	CG5346		yes	same as r5.57 symbol
+FBgn0039075	CG4393	CG4393		yes	same as r5.57 symbol
+FBgn0039112	SdhD	CG10219		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0039172	Spase22-23	Spase22-23	Spase 22/23-subunit	yes	same as r5.57 symbol
+FBgn0039175	beta-PheRS	CG5706		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0039187	CG6454	CG6454		yes	same as r5.57 symbol
+FBgn0039257	tnc	tnc	tenectin	yes	same as r5.57 symbol
+FBgn0039290	CG13654	CG13654		yes	same as r5.57 symbol
+FBgn0039635	Pdhb	CG11876		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0039674	CG1907	CG1907		yes	same as r5.57 symbol
+FBgn0039754	CG9747	CG9747		yes	same as r5.57 symbol
+FBgn0039767	CG2218	CG2218		yes	same as r5.57 symbol
+FBgn0039778	Jon99Fi	Jon99Fi	Jonah 99Fi	yes	same as r5.57 symbol
+FBgn0039800	Npc2g	Npc2g	Niemann-Pick type C-2g	yes	same as r5.57 symbol
+FBgn0039858	CycG	CycG	Cyclin G	yes	same as r5.57 symbol
+FBgn0040010	CG17493	CG17493		yes	same as r5.57 symbol
+FBgn0040208	Kat60	Kat60	Katanin 60	yes	same as r5.57 symbol
+FBgn0040237		bor	belphegor	NA	no established symbol: r5.57 symbol used
+FBgn0040660	CG13551	CG13551		yes	same as r5.57 symbol
+FBgn0040799	CG13051	CG13051		yes	same as r5.57 symbol
+FBgn0041194	Prat2	Prat2	Phosphoribosylamidotransferase 2	yes	same as r5.57 symbol
+FBgn0041775	tral	tral	trailer hitch	yes	same as r5.57 symbol
+FBgn0043900	pygo	pygo	pygopus	yes	same as r5.57 symbol
+FBgn0046692	Stlk	Stlk	Ste20-like kinase	yes	same as r5.57 symbol
+FBgn0050115	GEFmeso	GEFmeso	Guanine nucleotide exchange factor in mesoderm	yes	same as r5.57 symbol
+FBgn0051522	CG31522	CG31522		yes	same as r5.57 symbol
+FBgn0051637	CG31637	CG31637		yes	same as r5.57 symbol
+FBgn0051638	CG31638	CG31638		yes	same as r5.57 symbol
+FBgn0051694	Ifrd1	CG31694		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0051869	CG31869	CG31869		yes	same as r5.57 symbol
+FBgn0052266	CG32266	CG32266		yes	same as r5.57 symbol
+FBgn0052380	SMSr	SMSr	SMSr	yes	same as r5.57 symbol
+FBgn0052982	CG32982	CG32982		yes	same as r5.57 symbol
+FBgn0058196		Maf1		NA	no established symbol: r5.57 symbol used
+FBgn0061200	Nup153	Nup153	Nucleoporin 153kD	yes	same as r5.57 symbol
+FBgn0061469	Ube3a	Ube3a	Ubiquitin protein ligase E3A	yes	same as r5.57 symbol
+FBgn0061515	endos	endos	endosulfine	yes	same as r5.57 symbol
+FBgn0067102	GlcT	GlcT-1	Ceramide glucosyltransferase	yes	established symbol is an r5.57 alias (kept)
+FBgn0082582	tmod	tmod	tropomodulin	yes	same as r5.57 symbol
+FBgn0082831	pps	pps	protein partner of snf	yes	same as r5.57 symbol
+FBgn0085271	CG34242	CG34242		yes	same as r5.57 symbol
+FBgn0085322	CG34293	CG34293		yes	same as r5.57 symbol
+FBgn0085370	Pde11	Pde11	Phosphodiesterase 11	yes	same as r5.57 symbol
+FBgn0085421	Epac	Epac	Exchange protein directly activated by cAMP ortholog (H. sapiens)	yes	same as r5.57 symbol
+FBgn0085434	NaCP60E	NaCP60E	Na channel protein 60E	yes	same as r5.57 symbol
+FBgn0086357	Sec61alpha	Sec61alpha	Sec61 alpha subunit	yes	same as r5.57 symbol
+FBgn0086674	Tpst	Tango13	Transport and Golgi organization 13	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0243512	puc	puc	puckered	yes	same as r5.57 symbol
+FBgn0250789	alpha-Spec	alpha-Spec	alpha Spectrin	yes	same as r5.57 symbol
+FBgn0250820	meigo	meigo	medial glomeruli	yes	same as r5.57 symbol
+FBgn0250823	gish	gish	gilgamesh	yes	same as r5.57 symbol
+FBgn0259145	CG42260	CG42260		yes	same as r5.57 symbol
+FBgn0259166	CG42271	CG42271		yes	same as r5.57 symbol
+FBgn0259243	Pka-R1	Pka-R1	cAMP-dependent protein kinase R1	yes	same as r5.57 symbol
+FBgn0259982	Uxt	l(2)35Cc	lethal (2) 35Cc	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0260858	Ykt6	Ykt6	YKT6 ortholog (S. cerevisiae)	yes	same as r5.57 symbol
+FBgn0260945	Atg1	Atg1	Autophagy-specific gene 1	yes	same as r5.57 symbol
+FBgn0261113	Xrp1	Xrp1		yes	same as r5.57 symbol
+FBgn0261260	mgl	mgl	Megalin	yes	same as r5.57 symbol
+FBgn0261439	SdhA	SdhA	Succinate dehydrogenase A	yes	same as r5.57 symbol
+FBgn0261617	nej	nej	nejire	yes	same as r5.57 symbol
+FBgn0261625	GLS	CG42708		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0261885	osa	osa	osa	yes	same as r5.57 symbol
+FBgn0261995	CG42813	CG42813		yes	same as r5.57 symbol
+FBgn0262081	Csk	Csk	C-terminal Src kinase	yes	same as r5.57 symbol
+FBgn0262511		Vha44	Vacuolar H[+] ATPase 44kD subunit	NA	no established symbol: r5.57 symbol used
+FBgn0262512	Vha14-1	Vha14-1	Vacuolar H[+] ATPase 14kD subunit 1	yes	same as r5.57 symbol
+FBgn0262617	Nuak	CG43143		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0262801	twr	twr	twisted bristles roughened eye	yes	same as r5.57 symbol
+FBgn0263006	SERCA	Ca-P60A	Calcium ATPase at 60A	yes	established symbol is an r5.57 alias (kept)
+FBgn0264270	Sxl	Sxl	Sex lethal	yes	same as r5.57 symbol
+FBgn0264389	opm	opm	opossum	yes	same as r5.57 symbol
+FBgn0264817	pre-lola-G	pre-lola-G		yes	same as r5.57 symbol
+FBgn0264855	AP-2alpha	AP-2alpha	Adaptor Protein complex 2, alpha subunit	yes	same as r5.57 symbol
+FBgn0265192	Snp	Snp	Snipper	yes	same as r5.57 symbol
+FBgn0265297	pAbp	pAbp		yes	same as r5.57 symbol
+FBgn0265598	Bx	Bx	Beadex	yes	same as r5.57 symbol
+FBgn0265623	Su(z)2	Su(z)2	Suppressor of zeste 2	yes	same as r5.57 symbol
+FBgn0266129	lov	lov	jim lovell	yes	same as r5.57 symbol
+FBgn0266450	Kr-h1	Kr-h1	Kruppel homolog 1	yes	same as r5.57 symbol
+FBgn0266696	Svil	CG45186		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0000108	Appl	Appl	beta amyloid protein precursor-like	yes	same as r5.57 symbol
+FBgn0000116	Argk1	Argk	Arginine kinase	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0000173	ben	ben	bendless	yes	same as r5.57 symbol
+FBgn0000182	BicC	BicC	Bicaudal C	yes	same as r5.57 symbol
+FBgn0000261	Cat	Cat	Catalase	yes	same as r5.57 symbol
+FBgn0000308	chic	chic	chickadee	yes	same as r5.57 symbol
+FBgn0000376	crm	crm	cramped	yes	same as r5.57 symbol
+FBgn0000416	Sap-r	Sap-r	Saposin-related	yes	same as r5.57 symbol
+FBgn0001086	fzy	fzy	fizzy	yes	same as r5.57 symbol
+FBgn0001099	gdl	gdl	gonadal	yes	same as r5.57 symbol
+FBgn0001174	halo	halo	halo	yes	same as r5.57 symbol
+FBgn0001220	Hsc70-5	Hsc70-5	Heat shock protein cognate 5	yes	same as r5.57 symbol
+FBgn0001233	Hsp83	Hsp83	Heat shock protein 83	yes	same as r5.57 symbol
+FBgn0001989	ND-B17	l(2)35Di	lethal (2) 35Di	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0002534	Lcp3	Lcp3	Larval cuticle protein 3	yes	same as r5.57 symbol
+FBgn0002772	Mlc1	Mlc1	Myosin alkali light chain 1	yes	same as r5.57 symbol
+FBgn0002778	mnd	mnd	minidiscs	yes	same as r5.57 symbol
+FBgn0002783	mor	mor	moira	yes	same as r5.57 symbol
+FBgn0003042	Pc	Pc	Polycomb	yes	same as r5.57 symbol
+FBgn0003060	CG9757	CG9757		yes	same as r5.57 symbol
+FBgn0003074	Pgi	Pgi	Phosphoglucose isomerase	yes	same as r5.57 symbol
+FBgn0003118	pnt	pnt	pointed	yes	same as r5.57 symbol
+FBgn0003134	Pp1alpha-96A	Pp1alpha-96A	Protein phosphatase 1alpha at 96A	yes	same as r5.57 symbol
+FBgn0003149	Prm	Prm	Paramyosin	yes	same as r5.57 symbol
+FBgn0003174	pwn	pwn	pawn	yes	same as r5.57 symbol
+FBgn0003210	rb	rb	ruby	yes	same as r5.57 symbol
+FBgn0003448	sna	sna	snail	yes	same as r5.57 symbol
+FBgn0003507	srp	srp	serpent	yes	same as r5.57 symbol
+FBgn0003511	Sry-beta	Sry-beta	Serendipity beta	yes	same as r5.57 symbol
+FBgn0003944	Ubx	Ubx	Ultrabithorax	yes	same as r5.57 symbol
+FBgn0003977	vir	vir	virilizer	yes	same as r5.57 symbol
+FBgn0004050	z	z	zeste	yes	same as r5.57 symbol
+FBgn0004177	mts	mts	microtubule star	yes	same as r5.57 symbol
+FBgn0004179	Csp	Csp	Cysteine string protein	yes	same as r5.57 symbol
+FBgn0004378	Klp61F	Klp61F	Kinesin-like protein at 61F	yes	same as r5.57 symbol
+FBgn0004432	Cyp1	Cyp1	Cyclophilin 1	yes	same as r5.57 symbol
+FBgn0004462		Pk17E	Protein kinase-like 17E	NA	no established symbol: r5.57 symbol used
+FBgn0004623	Gbeta76C	Gbeta76C	G protein beta-subunit 76C	yes	same as r5.57 symbol
+FBgn0004652	fru	fru	fruitless	yes	same as r5.57 symbol
+FBgn0004655	wapl	wapl	wings apart-like	yes	same as r5.57 symbol
+FBgn0004687	Mlc-c	Mlc-c	Myosin light chain cytoplasmic	yes	same as r5.57 symbol
+FBgn0004782	Ccp84Ab	Ccp84Ab	Ccp84Ab	yes	same as r5.57 symbol
+FBgn0004828	His3.3B	His3.3B	Histone H3.3B	yes	same as r5.57 symbol
+FBgn0004888	Scsalpha1	Scsalpha	Succinyl coenzyme A synthetase alpha subunit	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0005278	Sam-S	Sam-S	S-adenosylmethionine Synthetase	yes	same as r5.57 symbol
+FBgn0005612	Sox14	Sox14	Sox box protein 14	yes	same as r5.57 symbol
+FBgn0005671	Vha55	Vha55	Vacuolar H[+]-ATPase 55kD subunit	yes	same as r5.57 symbol
+FBgn0010051	Itpr	Itp-r83A	Inositol 1,4,5,-tris-phosphate receptor	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0010228	HmgZ	HmgZ	HMG protein Z	yes	same as r5.57 symbol
+FBgn0010339	128up	128up	upstream of RpIII128	yes	same as r5.57 symbol
+FBgn0010341	Cdc42	Cdc42	Cdc42	yes	same as r5.57 symbol
+FBgn0010388	Dro	Dro	Drosocin	yes	same as r5.57 symbol
+FBgn0010414	SerT	SerT	Serotonin transporter	yes	same as r5.57 symbol
+FBgn0010423	TpnC47D	TpnC47D	Troponin C at 47D	yes	same as r5.57 symbol
+FBgn0010612	ATPsynG	l(2)06225	lethal (2) 06225	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0010786	Hmbs	l(3)02640	lethal (3) 02640	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0010808	Chchd3	l(3)03670	lethal (3) 03670	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0010909	msn	msn	misshapen	yes	same as r5.57 symbol
+FBgn0011217	eff	eff	effete	yes	same as r5.57 symbol
+FBgn0011225	jar	jar	jaguar	yes	same as r5.57 symbol
+FBgn0011290	Taf12	Taf12	TBP-associated factor 12	yes	same as r5.57 symbol
+FBgn0011474	Set8	pr-set7	pr-set7	yes	established symbol is an r5.57 alias (kept)
+FBgn0011571		caz	cabeza	NA	no established symbol: r5.57 symbol used
+FBgn0011581	Ms	Ms	Myosuppressin	yes	same as r5.57 symbol
+FBgn0011638	La	La	La autoantigen-like	yes	same as r5.57 symbol
+FBgn0011715	Snr1	Snr1	Snf5-related 1	yes	same as r5.57 symbol
+FBgn0011742	Arp2	Arp2	Actin-related protein 2	yes	same as r5.57 symbol
+FBgn0012034	AcCoAS	AcCoAS	Acetyl Coenzyme A synthase	yes	same as r5.57 symbol
+FBgn0013433	beat-Ia	beat-Ia	beaten path Ia	yes	same as r5.57 symbol
+FBgn0013733	shot	shot	short stop	yes	same as r5.57 symbol
+FBgn0014001		Pak	PAK-kinase	NA	no established symbol: r5.57 symbol used
+FBgn0014906	Hydr2	Hydr2	alpha/beta hydrolase2	yes	same as r5.57 symbol
+FBgn0014930	Rfk	CG2846		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0015229	glec	glec	gliolectin	yes	same as r5.57 symbol
+FBgn0015399	kek1	kek1	kekkon-1	yes	same as r5.57 symbol
+FBgn0015402	ksr	ksr	kinase suppressor of ras	yes	same as r5.57 symbol
+FBgn0015527	peng	pen	penguin	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0015778	rin	rin	rasputin	yes	same as r5.57 symbol
+FBgn0015795	Rab7	Rab7	Rab7	yes	same as r5.57 symbol
+FBgn0015801	Reg-5	Reg-5	Rhythmically expressed gene 5	yes	same as r5.57 symbol
+FBgn0015808	ScpX	ScpX	Sterol carrier protein X-related thiolase	yes	same as r5.57 symbol
+FBgn0016131	Cdk4	Cdk4	Cyclin-dependent kinase 4	yes	same as r5.57 symbol
+FBgn0016794	dos	dos	daughter of sevenless	yes	same as r5.57 symbol
+FBgn0017457	U2af38	U2af38	U2 small nuclear riboprotein auxiliary factor 38	yes	same as r5.57 symbol
+FBgn0019936	RpS20	RpS20	Ribosomal protein S20	yes	same as r5.57 symbol
+FBgn0020618	Rack1	Rack1	Receptor of activated protein kinase C 1	yes	same as r5.57 symbol
+FBgn0021814	Vps28	Vps28	Vacuolar protein sorting 28	yes	same as r5.57 symbol
+FBgn0023177	Pp4-19C	Pp4-19C	Protein phosphatase 19C	yes	same as r5.57 symbol
+FBgn0023214	edl	edl	ETS-domain lacking	yes	same as r5.57 symbol
+FBgn0023458	Rbcn-3A	Rbcn-3A	Rabconnectin-3A	yes	same as r5.57 symbol
+FBgn0024183	vig	vig	vasa intronic gene	yes	same as r5.57 symbol
+FBgn0024754	Flo1	Flo1	Flotillin 1	yes	same as r5.57 symbol
+FBgn0024987	ssx	ssx	sister-of-Sex-lethal	yes	same as r5.57 symbol
+FBgn0025109	Bem46	Bem46	Bem46	yes	same as r5.57 symbol
+FBgn0025373	Fpps	Fpps	Farnesyl pyrophosphate synthase	yes	same as r5.57 symbol
+FBgn0025571	SF1	SF1	Splicing factor 1	yes	same as r5.57 symbol
+FBgn0025638	Roc1a	Roc1a	Roc1a	yes	same as r5.57 symbol
+FBgn0025678	CaBP1	CaBP1	calcium-binding protein 1	yes	same as r5.57 symbol
+FBgn0025790	TBPH	TBPH	TAR DNA-binding protein-43 homolog	yes	same as r5.57 symbol
+FBgn0026143	Cdc45	CDC45L	CDC45L	yes	established symbol is an r5.57 alias (kept)
+FBgn0026144	CBP	CBP	sarcoplasmic calcium-binding protein	yes	same as r5.57 symbol
+FBgn0026259	eIF5B	eIF5B	eIF5B	yes	same as r5.57 symbol
+FBgn0026319	Traf4	Traf4	TNF-receptor-associated factor 4	yes	same as r5.57 symbol
+FBgn0026427	Su(var)2-HP2	Su(var)2-HP2	Su(var)2-HP2	yes	same as r5.57 symbol
+FBgn0026430	Grip84	Grip84	Gamma-tubulin ring protein 84	yes	same as r5.57 symbol
+FBgn0026602	Adk3	Ady43A	Ady43A	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0027094	AlaRS	Aats-ala	Alanyl-tRNA synthetase	yes	established symbol is an r5.57 alias (kept)
+FBgn0027359	Tim8	Tim8	Tim8	yes	same as r5.57 symbol
+FBgn0027518	Wdr24	CG7609		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0027556	CG4928	CG4928		yes	same as r5.57 symbol
+FBgn0027561	CG18659	CG18659		yes	same as r5.57 symbol
+FBgn0027594	drpr	drpr	draper	yes	same as r5.57 symbol
+FBgn0027601	pdgy	pdgy	pudgy	yes	same as r5.57 symbol
+FBgn0027609	morgue	morgue	modifier of rpr and grim, ubiquitously expressed	yes	same as r5.57 symbol
+FBgn0027945	ppl	ppl	pumpless	yes	same as r5.57 symbol
+FBgn0028331	l(1)G0289	l(1)G0289	lethal (1) G0289	yes	same as r5.57 symbol
+FBgn0028343	Ankle2	l(1)G0222	lethal (1) G0222	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0028408	Drep2	Drep-2	DNA fragmentation factor-related protein 2	yes	established symbol is an r5.57 alias (kept)
+FBgn0028497	Mtmr6	CG3530		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0028506	CG4455	CG4455		yes	same as r5.57 symbol
+FBgn0028541	TM9SF4	TM9SF4		yes	same as r5.57 symbol
+FBgn0028662	VhaPPA1-1	VhaPPA1-1	Vacuolar H[+] ATPase PPA1 subunit 1	yes	same as r5.57 symbol
+FBgn0028894	GMF	CG5869		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0028996	onecut	onecut	onecut	yes	same as r5.57 symbol
+FBgn0029858	mldr	CG15896		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0029878	Pat1	Pat1	Protein interacting with APP tail-1	yes	same as r5.57 symbol
+FBgn0030035	PIG-T	CG11190		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030093	Bap111	dalao	dalao	yes	established symbol is an r5.57 alias (kept)
+FBgn0030240	CG2202	CG2202		yes	same as r5.57 symbol
+FBgn0030244	CG2157	CG2157		yes	same as r5.57 symbol
+FBgn0030272	CG15201	CG15201		yes	same as r5.57 symbol
+FBgn0030329	prtp	prtp	pretaporter	yes	same as r5.57 symbol
+FBgn0030484	GstT4	GstT4	Glutathione S transferase T4	yes	same as r5.57 symbol
+FBgn0030512	Nadsyn	CG9940		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030521	CtsB	CtsB1	Cathepsin B1	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030529	Clic	Clic	Chloride intracellular channel	yes	same as r5.57 symbol
+FBgn0030539	CG1368	CG1368		yes	same as r5.57 symbol
+FBgn0030659	CG9215	CG9215		yes	same as r5.57 symbol
+FBgn0030685	Graf	Graf	GRAF ortholog (H. sapiens)	yes	same as r5.57 symbol
+FBgn0030718	ND-20	CG9172		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030809	Ubr1	CG9086		yes	established symbol is an r5.57 alias (kept)
+FBgn0031011	CG8034	CG8034		yes	same as r5.57 symbol
+FBgn0031030	Tao	Tao	Tao	yes	same as r5.57 symbol
+FBgn0031039	Shawn	Shawn	Shawn	yes	same as r5.57 symbol
+FBgn0031097	obst-A	obst-A	obstructor-A	yes	same as r5.57 symbol
+FBgn0031157	CG1503	CG1503		yes	same as r5.57 symbol
+FBgn0031260	Spp	Spp	Signal peptide peptidase	yes	same as r5.57 symbol
+FBgn0031312	Tango14	Tango14	Transport and Golgi organization 14	yes	same as r5.57 symbol
+FBgn0031322	CG5001	CG5001		yes	same as r5.57 symbol
+FBgn0031398	daed	CG10880		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031459	HINT1	CG2862		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031633	Fnta	CG2976		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031662	CG3792	CG3792		yes	same as r5.57 symbol
+FBgn0031692	TpnC25D	TpnC25D	Troponin C at 25D	yes	same as r5.57 symbol
+FBgn0031745	rau	rau	rau	yes	same as r5.57 symbol
+FBgn0031912		CG5261		NA	no established symbol: r5.57 symbol used
+FBgn0031940	CG7214	CG7214		yes	same as r5.57 symbol
+FBgn0031979	CCDC53	CG7429		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0032022	CG14275	CG14275		yes	same as r5.57 symbol
+FBgn0032025	CG7778	CG7778		yes	same as r5.57 symbol
+FBgn0032059	PrBP	PrBP	Prenyl-binding protein	yes	same as r5.57 symbol
+FBgn0032074	Tsp29Fa	Tsp29Fa	Tetraspanin 29Fa	yes	same as r5.57 symbol
+FBgn0032358	Ppt2	Ppt2	Palmitoyl-protein Thioesterase 2	yes	same as r5.57 symbol
+FBgn0032400	CG6770	CG6770		yes	same as r5.57 symbol
+FBgn0032421	crok	crok	crooked	yes	same as r5.57 symbol
+FBgn0032480	Edem2	Edem2	Edem2	yes	same as r5.57 symbol
+FBgn0032482	Pect	Pect	Phosphoethanolamine cytidylyltransferase	yes	same as r5.57 symbol
+FBgn0032516	Ing5	CG9293		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0032538	Vajk2	CG16885		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0032586	Tpr2	Tpr2	Tetratricopeptide repeat protein 2	yes	same as r5.57 symbol
+FBgn0032816	Nf-YB	Nf-YB	Nuclear factor Y-box B	yes	same as r5.57 symbol
+FBgn0032847	Taf13	Taf13	TBP-associated factor 13	yes	same as r5.57 symbol
+FBgn0032897	bero	CG9336		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0032899	CG9338	CG9338		yes	same as r5.57 symbol
+FBgn0032916	CG9257	CG9257		yes	same as r5.57 symbol
+FBgn0032961	CG1416	CG1416		yes	same as r5.57 symbol
+FBgn0033101	CG9436	CG9436		yes	same as r5.57 symbol
+FBgn0033132	Tsp42Ej	Tsp42Ej	Tetraspanin 42Ej	yes	same as r5.57 symbol
+FBgn0033138	Tsp42Eq	Tsp42Eq	Tetraspanin 42Eq	yes	same as r5.57 symbol
+FBgn0033153	Gadd45	Gadd45	Gadd45	yes	same as r5.57 symbol
+FBgn0033162		CG1707		NA	no established symbol: r5.57 symbol used
+FBgn0033170	sPLA2	sPLA2	secretory Phospholipase A2	yes	same as r5.57 symbol
+FBgn0033341	MrgBP	MrgBP	MrgBP	yes	same as r5.57 symbol
+FBgn0033377	Pgm2a	Pmm45A	Phosphomannomutase 45A	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033413	prel	prel	preli-like	yes	same as r5.57 symbol
+FBgn0033446	CG1648	CG1648		yes	same as r5.57 symbol
+FBgn0033460	Sec24AB	Sec24AB	Sec24AB ortholog (H. sapiens)	yes	same as r5.57 symbol
+FBgn0033624	CG12384	CG12384		yes	same as r5.57 symbol
+FBgn0033712	mIF3	CG13163		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033760	CG8785	CG8785		yes	same as r5.57 symbol
+FBgn0033844	bbc	bbc	bb in a boxcar	yes	same as r5.57 symbol
+FBgn0033876	Syngr	Syngr	Synaptogyrin	yes	same as r5.57 symbol
+FBgn0034299	CG5757	CG5757		yes	same as r5.57 symbol
+FBgn0034313	CG5726	CG5726		yes	same as r5.57 symbol
+FBgn0034542	Fem-1	Fem-1	Fem-1	yes	same as r5.57 symbol
+FBgn0034641	mahj	mahj	mahjong	yes	same as r5.57 symbol
+FBgn0034750	CG3732	CG3732		yes	same as r5.57 symbol
+FBgn0035023	ITP	ITP	Ion transport peptide	yes	same as r5.57 symbol
+FBgn0035036	CG4707	CG4707		yes	same as r5.57 symbol
+FBgn0035121	Tudor-SN	Tudor-SN	Tudor-SN	yes	same as r5.57 symbol
+FBgn0035141	Cypl	Cypl	Cyclophilin-like	yes	same as r5.57 symbol
+FBgn0035146	CG13893	CG13893		yes	same as r5.57 symbol
+FBgn0035321	CG1275	CG1275		yes	same as r5.57 symbol
+FBgn0035346	CG1146	CG1146		yes	same as r5.57 symbol
+FBgn0035393	CG16753	CG16753		yes	same as r5.57 symbol
+FBgn0035532	CG15014	CG15014		yes	same as r5.57 symbol
+FBgn0035541	CG15019	CG15019		yes	same as r5.57 symbol
+FBgn0035620	Alp9	CG5150		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035636	Cralbp	Cralbp	Cellular retinaldehyde binding protein	yes	same as r5.57 symbol
+FBgn0035871	BI-1	BI-1	Bax Inhibitor-1	yes	same as r5.57 symbol
+FBgn0036111	Aps	Aps	Aps	yes	same as r5.57 symbol
+FBgn0036211	CG5946	CG5946		yes	same as r5.57 symbol
+FBgn0036249	CG11560	CG11560		yes	same as r5.57 symbol
+FBgn0036271	Pbgs	Pbgs	Porphobilinogen synthase	yes	same as r5.57 symbol
+FBgn0036278	CrzR	CrzR	Corazonin receptor	yes	same as r5.57 symbol
+FBgn0036342	CG11279	CG11279		yes	same as r5.57 symbol
+FBgn0036406	CG13484	CG13484		yes	same as r5.57 symbol
+FBgn0036433	CG9628	CG9628		yes	same as r5.57 symbol
+FBgn0036451	Helz	CG9425		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036489	CG7011	CG7011		yes	same as r5.57 symbol
+FBgn0036511		CG6498		NA	no established symbol: r5.57 symbol used
+FBgn0036519	CG7650	CG7650		yes	same as r5.57 symbol
+FBgn0036556	hzg	CG5830		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036621	roq	roq	roquin	yes	same as r5.57 symbol
+FBgn0036641	Smn	Smn	survival motor neuron	yes	same as r5.57 symbol
+FBgn0036663	CG9674	CG9674		yes	same as r5.57 symbol
+FBgn0036715	Cad74A	Cad74A	Cadherin 74A	yes	same as r5.57 symbol
+FBgn0036738	CG7542	CG7542		yes	same as r5.57 symbol
+FBgn0036921	RhoGDI	RhoGDI	RhoGDI	yes	same as r5.57 symbol
+FBgn0036992	Hpd	CG11796		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036994	CG5199	CG5199		yes	same as r5.57 symbol
+FBgn0037009	CG5104	CG5104		yes	same as r5.57 symbol
+FBgn0037044	Pdss2	CG10585		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037120	CG11247	CG11247		yes	same as r5.57 symbol
+FBgn0037130	Syn1	Syn1	Syntrophin-like 1	yes	same as r5.57 symbol
+FBgn0037151	CG7130	CG7130		yes	same as r5.57 symbol
+FBgn0037204	CG11131	CG11131		yes	same as r5.57 symbol
+FBgn0037213	CG12581	CG12581		yes	same as r5.57 symbol
+FBgn0037230	Nepl11	CG9780		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037292	plh	CG2022		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037378	PSMG1	CG2046		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037391	CG2017	CG2017		yes	same as r5.57 symbol
+FBgn0037443	Dmtn	Dmtn	Dementin	yes	same as r5.57 symbol
+FBgn0037447	Neurochondrin	Neurochondrin	Neurochondrin	yes	same as r5.57 symbol
+FBgn0037573	CG7483	eIF4AIII	eIF4AIII	yes	established symbol is an r5.57 alias (kept)
+FBgn0037580	DppIII	DppIII	Dipeptidyl aminopeptidase III	yes	same as r5.57 symbol
+FBgn0037613	Cks85A	Cks85A	Cyclin-dependent kinase subunit 85A	yes	same as r5.57 symbol
+FBgn0037686	RpL34b	RpL34b	Ribosomal protein L34b	yes	same as r5.57 symbol
+FBgn0037707	RnpS1	RnpS1	RNA-binding protein S1	yes	same as r5.57 symbol
+FBgn0037758	CG9467	CG9467		yes	same as r5.57 symbol
+FBgn0038100	Paip2	Paip2	polyA-binding protein interacting protein 2	yes	same as r5.57 symbol
+FBgn0038130	CG8630	CG8630		yes	same as r5.57 symbol
+FBgn0038318	CG6236	CG6236		yes	same as r5.57 symbol
+FBgn0038387	blp	blp	black pearl	yes	same as r5.57 symbol
+FBgn0038475	Keap1	Keap1	Keap1	yes	same as r5.57 symbol
+FBgn0038476	kuk	kuk	kugelkern	yes	same as r5.57 symbol
+FBgn0038645	CG7714	CG7714		yes	same as r5.57 symbol
+FBgn0038672	CG6005	CG6005		yes	same as r5.57 symbol
+FBgn0038787	CG4360	CG4360		yes	same as r5.57 symbol
+FBgn0038877	CG3308	CG3308		yes	same as r5.57 symbol
+FBgn0038984	AdipoR	AdipoR	Adiponectin receptor	yes	same as r5.57 symbol
+FBgn0039044	p53	p53	p53	yes	same as r5.57 symbol
+FBgn0039066	EloA	EloA	Elongin A	yes	same as r5.57 symbol
+FBgn0039132	AP-1sigma	AP-1sigma	Adaptor Protein complex 1, sigma subunit	yes	same as r5.57 symbol
+FBgn0039186	CG5746	CG5746		yes	same as r5.57 symbol
+FBgn0039217	CG13627	CG13627		yes	same as r5.57 symbol
+FBgn0039223	CG5805	CG5805		yes	same as r5.57 symbol
+FBgn0039226	Ude	Ude	Uracil-DNA degrading factor	yes	same as r5.57 symbol
+FBgn0039229	Saf-B	Saf-B	Scaffold attachment factor B	yes	same as r5.57 symbol
+FBgn0039241	CG11089	CG11089		yes	same as r5.57 symbol
+FBgn0039260	Smg6	Smg6	Smg6	yes	same as r5.57 symbol
+FBgn0039452	CG14245	CG14245		yes	same as r5.57 symbol
+FBgn0039594	snu	CG9990		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0039644	rdog	CG11897		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0039719	CG15515	CG15515		yes	same as r5.57 symbol
+FBgn0039828	CG1542	CG1542		yes	same as r5.57 symbol
+FBgn0040074	retinin	retinin	retinin	yes	same as r5.57 symbol
+FBgn0040080	pins	raps	rapsynoid	yes	established symbol is an r5.57 alias (kept)
+FBgn0040346	CG3704	CG3704		yes	same as r5.57 symbol
+FBgn0040395	Unc-76	Unc-76	Unc-76	yes	same as r5.57 symbol
+FBgn0040475	SH3PX1	SH3PX1	SH3PX1 ortholog (H. sapiens)	yes	same as r5.57 symbol
+FBgn0040529	COX7A	CG9603		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0040600	CG13631	CG13631		yes	same as r5.57 symbol
+FBgn0040827	CG13315	CG13315		yes	same as r5.57 symbol
+FBgn0043796	CG12219	CG12219		yes	same as r5.57 symbol
+FBgn0046706	Haspin	Haspin	Haspin	yes	same as r5.57 symbol
+FBgn0050361	mtt	mtt	mangetout	yes	same as r5.57 symbol
+FBgn0051357	Kaz	CG31357		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0051626	CG31626	CG31626		yes	same as r5.57 symbol
+FBgn0051663	CG31663	CG31663		yes	same as r5.57 symbol
+FBgn0051875	CG31875	CG31875		yes	same as r5.57 symbol
+FBgn0052241	CG32241	CG32241		yes	same as r5.57 symbol
+FBgn0052699	LPCAT	CG32699		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0052850	Rnf11	CG32850		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0053062	CG33062	CG33062		yes	same as r5.57 symbol
+FBgn0053144	CG33144	CG33144		yes	same as r5.57 symbol
+FBgn0053493	CG33493	CG33493		yes	same as r5.57 symbol
+FBgn0063670	CG40228	CG40228		yes	same as r5.57 symbol
+FBgn0067864	Patj	Patj	Patj	yes	same as r5.57 symbol
+FBgn0082598	akirin	akirin	akirin	yes	same as r5.57 symbol
+FBgn0083953	CG34117	CG34117		yes	same as r5.57 symbol
+FBgn0085362	Vml	Vml	Vitelline membrane-like	yes	same as r5.57 symbol
+FBgn0085391	trv	CG34362		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0086356	tum	tum	tumbleweed	yes	same as r5.57 symbol
+FBgn0086611	Lcp65Ag3	Lcp65Ag3	Larval cuticle protein	yes	same as r5.57 symbol
+FBgn0086691	UK114	UK114	UK114	yes	same as r5.57 symbol
+FBgn0250786	Chd1	Chd1	Chromodomain-helicase-DNA-binding protein 1	yes	same as r5.57 symbol
+FBgn0259108	futsch	futsch	futsch	yes	same as r5.57 symbol
+FBgn0259168	mnb	mnb	minibrain	yes	same as r5.57 symbol
+FBgn0259241	vex	CG42339		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0259749	mmy	mmy	mummy	yes	same as r5.57 symbol
+FBgn0259791	bora	bora	aurora borealis	yes	same as r5.57 symbol
+FBgn0259821	CG42402	CG42402		yes	same as r5.57 symbol
+FBgn0259938	cwo	cwo	clockwork orange	yes	same as r5.57 symbol
+FBgn0259994	OtopLa	CG42492		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0260010		rump	rumpelstiltskin	NA	no established symbol: r5.57 symbol used
+FBgn0260224	Tcs6	CG42498		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0260439	Pp2A-29B	Pp2A-29B	Protein phosphatase 2A at 29B	yes	same as r5.57 symbol
+FBgn0260756	CG42554	CG42554		yes	same as r5.57 symbol
+FBgn0260936	scny	scny	scrawny	yes	same as r5.57 symbol
+FBgn0260960	Baldspot	Baldspot	Baldspot	yes	same as r5.57 symbol
+FBgn0261014		TER94	TER94	NA	no established symbol: r5.57 symbol used
+FBgn0261068	LSm7	LSm7		yes	same as r5.57 symbol
+FBgn0261243	Psa	Psa	Puromycin sensitive aminopeptidase	yes	same as r5.57 symbol
+FBgn0261456	hpo	hpo	hippo	yes	same as r5.57 symbol
+FBgn0261573	CoRest	CoRest	CoRest	yes	same as r5.57 symbol
+FBgn0261597	RpS26	RpS26	Ribosomal protein S26	yes	same as r5.57 symbol
+FBgn0261618	larp	larp	La related protein	yes	same as r5.57 symbol
+FBgn0261671	tweek	tweek	tweek	yes	same as r5.57 symbol
+FBgn0261703	gce	gce	germ cell-expressed bHLH-PAS	yes	same as r5.57 symbol
+FBgn0261789	SmD2	SmD2	Small ribonucleoprotein particle protein SmD2	yes	same as r5.57 symbol
+FBgn0262116	RNASEK	CG40127		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0262519	Mi-2	Mi-2		yes	same as r5.57 symbol
+FBgn0262716	Arp3	Arp3	Actin-related protein 3	yes	same as r5.57 symbol
+FBgn0262736	Vha16-1	Vha16-1	Vacuolar H[+] ATPase 16kD subunit 1	yes	same as r5.57 symbol
+FBgn0262975	cnc	cnc	cap-n-collar	yes	same as r5.57 symbol
+FBgn0263108	BtbVII	BtbVII	BTB-protein-VII	yes	same as r5.57 symbol
+FBgn0263200	Galt	Galt	Galactose-1-phosphate uridylyltransferase	yes	same as r5.57 symbol
+FBgn0263456	nwk	nwk	nervous wreck	yes	same as r5.57 symbol
+FBgn0263997	CG43740	CG43740		yes	same as r5.57 symbol
+FBgn0264255		para	paralytic	NA	no established symbol: r5.57 symbol used
+FBgn0264922	Sumo	smt3	smt3	yes	established symbol is an r5.57 alias (kept)
+FBgn0265082	Cdep	Cdep	Chondrocyte-derived ezrin-like domain containing protein ortholog (H. sapiens)	yes	same as r5.57 symbol
+FBgn0265101	Sgt1	Sgt1	suppressor-of-G2-allele-of-skp1	yes	same as r5.57 symbol
+FBgn0265262	Vha68-1	Vha68-1	Vacuolar H[+] ATPase 68kD subunit 1	yes	same as r5.57 symbol
+FBgn0265991	Zasp52	Zasp52	Z band alternatively spliced PDZ-motif protein 52	yes	same as r5.57 symbol
+FBgn0265998	Doa	Doa	Darkener of apricot	yes	same as r5.57 symbol
+FBgn0266375		IP3K2	Inositol 1,4,5-triphosphate kinase 2	NA	no established symbol: r5.57 symbol used
+FBgn0266526		CG45093		NA	no established symbol: r5.57 symbol used
+FBgn0266756	btsz	btsz	bitesize	yes	same as r5.57 symbol
+FBgn0267350	Pi4KIIIalpha	PI4KIIIalpha	Phosphatidylinositol 4-kinase III alpha	yes	established symbol is an r5.57 alias (kept)
+FBgn0000053	Gart	ade3	adenosine 3	yes	established symbol is an r5.57 alias (kept)
+FBgn0000120	Arr1	Arr1	Arrestin 1	yes	same as r5.57 symbol
+FBgn0000239	bur	bur	burgundy	yes	same as r5.57 symbol
+FBgn0000339	cni	cni	cornichon	yes	same as r5.57 symbol
+FBgn0000578	ena	ena	enabled	yes	same as r5.57 symbol
+FBgn0001078	ftz-f1	ftz-f1	ftz transcription factor 1	yes	same as r5.57 symbol
+FBgn0001230	Hsp68	Hsp68	Heat shock protein 68	yes	same as r5.57 symbol
+FBgn0001986	Mtr4	l(2)35Df	lethal (2) 35Df	yes	established symbol is an r5.57 alias (kept)
+FBgn0002733	E(spl)mbeta-HLH	E(spl)mbeta-HLH	Enhancer of split mbeta, helix-loop-helix	yes	same as r5.57 symbol
+FBgn0002868	MtnA	MtnA	Metallothionein A	yes	same as r5.57 symbol
+FBgn0002873	mud	mud	mushroom body defect	yes	same as r5.57 symbol
+FBgn0002921	Atpalpha	Atpalpha	Na pump alpha subunit	yes	same as r5.57 symbol
+FBgn0002930	nec	nec	necrotic	yes	same as r5.57 symbol
+FBgn0002941	slou	slou	slouch	yes	same as r5.57 symbol
+FBgn0003008	or	or	orange	yes	same as r5.57 symbol
+FBgn0003067	Pepck1	Pepck	Phosphoenolpyruvate carboxykinase	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0003079	Raf	phl	pole hole	yes	established symbol is an r5.57 alias (kept)
+FBgn0003137	Ppn	Ppn	Papilin	yes	same as r5.57 symbol
+FBgn0003141	pr	pr	purple	yes	same as r5.57 symbol
+FBgn0003656	sws	sws	swiss cheese	yes	same as r5.57 symbol
+FBgn0003720	tll	tll	tailless	yes	same as r5.57 symbol
+FBgn0004047	Yp3	Yp3	Yolk protein 3	yes	same as r5.57 symbol
+FBgn0004066	Prosalpha4	Prosalpha4	Proteasome alpha4 subunit	yes	same as r5.57 symbol
+FBgn0004101	bs	bs	blistered	yes	same as r5.57 symbol
+FBgn0004108	Nrt	Nrt	Neurotactin	yes	same as r5.57 symbol
+FBgn0004228	mex1	mex1	midgut expression 1	yes	same as r5.57 symbol
+FBgn0004598	Fur2	Fur2	Furin 2	yes	same as r5.57 symbol
+FBgn0004643	Zw10	Zw10	Zeste-white 10	yes	same as r5.57 symbol
+FBgn0004646	ogre	ogre	optic ganglion reduced	yes	same as r5.57 symbol
+FBgn0004779	Ccp84Ae	Ccp84Ae	Ccp84Ae	yes	same as r5.57 symbol
+FBgn0004864	hop	hop	hopscotch	yes	same as r5.57 symbol
+FBgn0005322	nmd	nmd	no mitochondrial derivative	yes	same as r5.57 symbol
+FBgn0005536	Mbs	Mbs	Myosin binding subunit	yes	same as r5.57 symbol
+FBgn0005617	msl-1	msl-1	male-specific lethal 1	yes	same as r5.57 symbol
+FBgn0005624	Psc	Psc	Posterior sex combs	yes	same as r5.57 symbol
+FBgn0010198	RpS15Aa	RpS15Aa	Ribosomal protein S15Aa	yes	same as r5.57 symbol
+FBgn0010383	Cyp18a1	Cyp18a1	Cytochrome P450-18a1	yes	same as r5.57 symbol
+FBgn0010397	LamC	LamC	Lamin C	yes	same as r5.57 symbol
+FBgn0010417	Taf6	Taf6	TBP-associated factor 6	yes	same as r5.57 symbol
+FBgn0010424	TpnC73F	TpnC73F	Troponin C at 73F	yes	same as r5.57 symbol
+FBgn0010431	mtrm	mtrm	matrimony	yes	same as r5.57 symbol
+FBgn0010602	lwr	lwr	lesswright	yes	same as r5.57 symbol
+FBgn0010621	CCT5	Cct5	T-complex Chaperonin 5	yes	established symbol is an r5.57 alias (kept)
+FBgn0010825	Gug	Gug	Grunge	yes	same as r5.57 symbol
+FBgn0010905	Spn	Spn	Spinophilin	yes	same as r5.57 symbol
+FBgn0011224	heph	heph	hephaestus	yes	same as r5.57 symbol
+FBgn0011455	ND-SGDH	l(3)neo18	lethal (3) neo18	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0011509	SrpRbeta	SrpRbeta	Signal recognition particle receptor beta	yes	same as r5.57 symbol
+FBgn0011586	e(r)	e(r)	enhancer of rudimentary	yes	same as r5.57 symbol
+FBgn0011604	Iswi	Iswi	Imitation SWI	yes	same as r5.57 symbol
+FBgn0011655		Med	Medea	NA	no established symbol: r5.57 symbol used
+FBgn0011722	Tig	Tig	Tiggrin	yes	same as r5.57 symbol
+FBgn0011760	ctp	ctp	cut up	yes	same as r5.57 symbol
+FBgn0011823		Pen	Pendulin	NA	no established symbol: r5.57 symbol used
+FBgn0011826	Pp2B-14D	Pp2B-14D	Protein phosphatase 2B at 14D	yes	same as r5.57 symbol
+FBgn0013343	Syx1A	Syx1A	Syntaxin 1A	yes	same as r5.57 symbol
+FBgn0013347	TfIIA-S	TfIIA-S	Transcription-factor-IIA-S	yes	same as r5.57 symbol
+FBgn0013718	nuf	nuf	nuclear fallout	yes	same as r5.57 symbol
+FBgn0013720	pck	pck	pickel	yes	same as r5.57 symbol
+FBgn0013765	cnn	cnn	centrosomin	yes	same as r5.57 symbol
+FBgn0013987	MAPk-Ak2	MAPk-Ak2	MAP kinase activated protein-kinase-2	yes	same as r5.57 symbol
+FBgn0014388	sty	sty	sprouty	yes	same as r5.57 symbol
+FBgn0015218	eIF4E1	eIF-4E	Eukaryotic initiation factor 4E	yes	established symbol is an r5.57 alias (kept)
+FBgn0015283	Rpn10	Rpn10	Regulatory particle non-ATPase 10	yes	same as r5.57 symbol
+FBgn0015296	Shc	Shc	SHC-adaptor protein	yes	same as r5.57 symbol
+FBgn0015558	tty	tty	tweety	yes	same as r5.57 symbol
+FBgn0015577	alpha-Est9	alpha-Est9	alpha-Esterase-9	yes	same as r5.57 symbol
+FBgn0015614	CanB2	CanB2	Calcineurin B2	yes	same as r5.57 symbol
+FBgn0015623	Cpr	Cpr	Cytochrome P450 reductase	yes	same as r5.57 symbol
+FBgn0015756	RpL9	RpL9	Ribosomal protein L9	yes	same as r5.57 symbol
+FBgn0015772	Nak	Nak	Numb-associated kinase	yes	same as r5.57 symbol
+FBgn0015834	eIF3i	Trip1	Trip1	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0016053	pgc	pgc	polar granule component	yes	same as r5.57 symbol
+FBgn0016075	vkg	vkg	viking	yes	same as r5.57 symbol
+FBgn0016685	Nlp	Nlp	Nucleoplasmin	yes	same as r5.57 symbol
+FBgn0016698	Ptpa	Ptpa	Phosphotyrosyl phosphatase activator	yes	same as r5.57 symbol
+FBgn0016917	Stat92E	Stat92E	Signal-transducer and activator of transcription protein at 92E	yes	same as r5.57 symbol
+FBgn0017566	ND-75	ND75	NADH:ubiquinone reductase 75kD subunit precursor	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0017581	Lk6	Lk6	Lk6	yes	same as r5.57 symbol
+FBgn0019644	ATPsynB	ATPsyn-b	ATP synthase, subunit b	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0019960	Mitofilin	CG6455		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0020407	asun	asun	asunder	yes	same as r5.57 symbol
+FBgn0020496	CtBP	CtBP	C-terminal Binding Protein	yes	same as r5.57 symbol
+FBgn0020497	emb	emb	embargoed	yes	same as r5.57 symbol
+FBgn0021872	Xbp1	Xbp1	X box binding protein-1	yes	same as r5.57 symbol
+FBgn0022097	Vha36-1	Vha36-1	Vacuolar H[+] ATPase 36kD subunit 1	yes	same as r5.57 symbol
+FBgn0022764	Sin3A	Sin3A	Sin3A	yes	same as r5.57 symbol
+FBgn0022893	Df31	Df31	Decondensation factor 31	yes	same as r5.57 symbol
+FBgn0023515	Gcna	CG14814		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0023527	CG3071	CG3071		yes	same as r5.57 symbol
+FBgn0024277	trio	trio	trio	yes	same as r5.57 symbol
+FBgn0024371	E2f2	E2f2	E2F transcription factor 2	yes	same as r5.57 symbol
+FBgn0024841	Pcd	Pcd	pterin-4a-carbinolamine dehydratase	yes	same as r5.57 symbol
+FBgn0024889	Kap-alpha1	Kap-alpha1	karyopherin alpha1	yes	same as r5.57 symbol
+FBgn0025637	SkpA	skpA	skpA	yes	established symbol is an r5.57 alias (kept)
+FBgn0025681	CG3558	CG3558		yes	same as r5.57 symbol
+FBgn0025839	ND-B14.5A	CG3621		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0026086	Adar	Adar	Adenosine deaminase acting on RNA	yes	same as r5.57 symbol
+FBgn0026089	CG14817	CG14817		yes	same as r5.57 symbol
+FBgn0026189	promL	prominin-like	prominin-like	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0027081	ThrRS	Aats-thr	Threonyl-tRNA synthetase	yes	established symbol is an r5.57 alias (kept)
+FBgn0027335	Rip11	Rip11	Rab11 interacting protein	yes	same as r5.57 symbol
+FBgn0027515	CG7115	CG7115		yes	same as r5.57 symbol
+FBgn0027562	CG10345	CG10345		yes	same as r5.57 symbol
+FBgn0027564	CG3149	CG3149		yes	same as r5.57 symbol
+FBgn0027567	Ciz1	CG8108		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0027949	msb1l	msb1l	msb1l	yes	same as r5.57 symbol
+FBgn0028336		l(1)G0255	lethal (1) G0255	NA	no established symbol: r5.57 symbol used
+FBgn0028381	Decay	decay	death executioner caspase related to Apopain/Yama	yes	established symbol is an r5.57 alias (kept)
+FBgn0028387	chm	chm	chameau	yes	same as r5.57 symbol
+FBgn0028648	mRpL50	mRpL50	mitochondrial ribosomal protein L50	yes	same as r5.57 symbol
+FBgn0028693	Rpn12	Rpn12	Regulatory particle non-ATPase 12	yes	same as r5.57 symbol
+FBgn0028833	Cmpk	Dak1	Dak1	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0029152	Mkrn1	Mkrn1	Makorin 1	yes	same as r5.57 symbol
+FBgn0029176	eEF1gamma	Ef1gamma	Ef1gamma	yes	established symbol is an r5.57 alias (kept)
+FBgn0029504	CHES-1-like	CHES-1-like	Checkpoint suppressor homologue	yes	same as r5.57 symbol
+FBgn0029688	lva	lva	lava lamp	yes	same as r5.57 symbol
+FBgn0029778	RhoGAP5A	RhoGAP5A	Rho GTPase activating protein at 5A	yes	same as r5.57 symbol
+FBgn0029857	wuho	wuho	wuho	yes	same as r5.57 symbol
+FBgn0029887	CG3198	CG3198		yes	same as r5.57 symbol
+FBgn0029894	CG14440	CG14440		yes	same as r5.57 symbol
+FBgn0030041	CG12116	CG12116		yes	same as r5.57 symbol
+FBgn0030082	HP1b	HP1b	Heterochromatin Protein 1b	yes	same as r5.57 symbol
+FBgn0030160	CG9691	CG9691		yes	same as r5.57 symbol
+FBgn0030234	CG15211	CG15211		yes	same as r5.57 symbol
+FBgn0030334	Karl	Karl	Karl	yes	same as r5.57 symbol
+FBgn0030336	CG1578	CG1578		yes	same as r5.57 symbol
+FBgn0030530	jub	jub	Ajuba LIM protein	yes	same as r5.57 symbol
+FBgn0030571	CG14414	CG14414		yes	same as r5.57 symbol
+FBgn0030582	CG14411	CG14411		yes	same as r5.57 symbol
+FBgn0030630	CG12608	CG12608		yes	same as r5.57 symbol
+FBgn0030672	CG9281	CG9281		yes	same as r5.57 symbol
+FBgn0030693	sordd1	CG8974		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030854	CG8289	CG8289		yes	same as r5.57 symbol
+FBgn0030955	CG6891	CG6891		yes	same as r5.57 symbol
+FBgn0030966	shop	CG7280		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031047	Rcd-1	Rcd-1	Required for cell differentiation 1 ortholog	yes	same as r5.57 symbol
+FBgn0031048	CG12237	CG12237		yes	same as r5.57 symbol
+FBgn0031107	HERC2	HERC2	HECT and RLD domain containing protein 2 ortholog (H. sapiens)	yes	same as r5.57 symbol
+FBgn0031111	Obp19c	Obp19c	Odorant-binding protein 19c	yes	same as r5.57 symbol
+FBgn0031229	CG3436	CG3436		yes	same as r5.57 symbol
+FBgn0031277	CG13947	CG13947		yes	same as r5.57 symbol
+FBgn0031304	TBC1D23	CG4552		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031307	MFS3	MFS3	Major Facilitator Superfamily Transporter 3	yes	same as r5.57 symbol
+FBgn0031392	AIF	AIF	Apoptosis inducing factor	yes	same as r5.57 symbol
+FBgn0031435	Elba2	Elba2	Early boundary activity 2	yes	same as r5.57 symbol
+FBgn0031498	CG17260	CG17260		yes	same as r5.57 symbol
+FBgn0031601	Dim1	Dim1	Dim1	yes	same as r5.57 symbol
+FBgn0031630	CG15629	CG15629		yes	same as r5.57 symbol
+FBgn0031684	ND-13A	CG8680		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031737	obst-E	obst-E	obstructor-E	yes	same as r5.57 symbol
+FBgn0031769	CG9135	CG9135		yes	same as r5.57 symbol
+FBgn0031817	HemK1	CG9531		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031904	CG5149	CG5149		yes	same as r5.57 symbol
+FBgn0031950	Herp	Herp	Homocysteine-induced endoplasmic reticulum protein	yes	same as r5.57 symbol
+FBgn0031987	CG12375	CG12375		yes	same as r5.57 symbol
+FBgn0031990	PAPLA1	CG8552		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0032005	Snx6	Snx6	Sorting nexin 6	yes	same as r5.57 symbol
+FBgn0032147	IP3K1	IP3K1	Inositol 1,4,5-triphosphate kinase 1	yes	same as r5.57 symbol
+FBgn0032246	Wdfy2	CG5168		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0032284	CG7294	CG7294		yes	same as r5.57 symbol
+FBgn0032305	CG6700	CG6700		yes	same as r5.57 symbol
+FBgn0032476	CG5439	CG5439		yes	same as r5.57 symbol
+FBgn0032514	CG9302	CG9302		yes	same as r5.57 symbol
+FBgn0032515	loqs	loqs	loquacious	yes	same as r5.57 symbol
+FBgn0032679		bsf	bicoid stability factor	NA	no established symbol: r5.57 symbol used
+FBgn0032727	Bhmt	CG10623		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033196	HisT	CG1358		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033208	mRpL52	mRpL52	mitochondrial ribosomal protein L52	yes	same as r5.57 symbol
+FBgn0033274	CG14757	CG14757		yes	same as r5.57 symbol
+FBgn0033310		rgr	regular	NA	no established symbol: r5.57 symbol used
+FBgn0033448	hebe	hebe	hebe	yes	same as r5.57 symbol
+FBgn0033528	trsn	trsn	translin	yes	same as r5.57 symbol
+FBgn0033541	CG12934	CG12934		yes	same as r5.57 symbol
+FBgn0033544	CG7220	CG7220		yes	same as r5.57 symbol
+FBgn0033597	Cpr47Ea	Cpr47Ea	Cuticular protein 47Ea	yes	same as r5.57 symbol
+FBgn0033734	CG8520	CG8520		yes	same as r5.57 symbol
+FBgn0033787	CG13321	CG13321		yes	same as r5.57 symbol
+FBgn0033855	link	link	link	yes	same as r5.57 symbol
+FBgn0033874	CtsL2	CG6347		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033886	Rpn13	Rpn13	Regulatory particle non-ATPase 13	yes	same as r5.57 symbol
+FBgn0033890	Ctf4	Ctf4		yes	same as r5.57 symbol
+FBgn0033913	CG8468	CG8468		yes	same as r5.57 symbol
+FBgn0033916	Usp20-33	CG8494		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0034087	clu	clu	clueless	yes	same as r5.57 symbol
+FBgn0034145	CG5065	CG5065		yes	same as r5.57 symbol
+FBgn0034204	CG10953	CG10953		yes	same as r5.57 symbol
+FBgn0034258	eIF3c	eIF3-S8	eIF3-S8	yes	established symbol is an r5.57 alias (kept)
+FBgn0034362	CG5323	CG5323		yes	same as r5.57 symbol
+FBgn0034405	Jheh2	Jheh2	Juvenile hormone epoxide hydrolase 2	yes	same as r5.57 symbol
+FBgn0034408	sano	sano	serrano	yes	same as r5.57 symbol
+FBgn0034704	Fbxo42	CG6758		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0034816	CG3085	CG3085		yes	same as r5.57 symbol
+FBgn0034914	CG5554	CG5554		yes	same as r5.57 symbol
+FBgn0035033	CG3548	CG3548		yes	same as r5.57 symbol
+FBgn0035142	Hipk	hipk	homeodomain interacting protein kinase	yes	established symbol is an r5.57 alias (kept)
+FBgn0035343	CG16762	CG16762		yes	same as r5.57 symbol
+FBgn0035348	CG16758	CG16758		yes	same as r5.57 symbol
+FBgn0035370	Non2	CG1240		yes	established symbol is an r5.57 alias (kept)
+FBgn0035383	CPT2	CG2107		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035434	Drsl5	Drsl5	Drosomycin-like 5	yes	same as r5.57 symbol
+FBgn0035521	VhaM9.7-a	VhaM9.7-a	Vacuolar H[+] ATPase M9.7 subunit a	yes	same as r5.57 symbol
+FBgn0035583	hoka	CG13704		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035710	SP1173	SP1173	SP1173	yes	same as r5.57 symbol
+FBgn0035827	Srp9	Srp9	Signal recognition particle protein 9	yes	same as r5.57 symbol
+FBgn0035859	CG13678	CG13678		yes	same as r5.57 symbol
+FBgn0035909	ergic53	ergic53	ergic53	yes	same as r5.57 symbol
+FBgn0035911	CG6638	CG6638		yes	same as r5.57 symbol
+FBgn0035926	Acbp5	CG5804		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035944	CG5021	CG5021		yes	same as r5.57 symbol
+FBgn0035983	CG4080	CG4080		yes	same as r5.57 symbol
+FBgn0036099	CG11811	CG11811		yes	same as r5.57 symbol
+FBgn0036104	CG6418	CG6418		yes	same as r5.57 symbol
+FBgn0036173	CG7394	CG7394		yes	same as r5.57 symbol
+FBgn0036286	CG10616	CG10616		yes	same as r5.57 symbol
+FBgn0036299	Tsf2	Tsf2	Transferrin 2	yes	same as r5.57 symbol
+FBgn0036316	nebu	CG10960		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036395	CG17361	CG17361		yes	same as r5.57 symbol
+FBgn0036518	RhoGAP71E	RhoGAP71E	Rho GTPase activating protein at 71E	yes	same as r5.57 symbol
+FBgn0036600	CG13043	CG13043		yes	same as r5.57 symbol
+FBgn0036623	Agpat3	CG4729		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036702	Afg3l2	CG6512		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036713	Mip	Mip	Myoinhibiting peptide precursor	yes	same as r5.57 symbol
+FBgn0036732	Oatp74D	Oatp74D	Organic anion transporting polypeptide 74D	yes	same as r5.57 symbol
+FBgn0036769	Tsp74F	Tsp74F	Tetraspanin 74F	yes	same as r5.57 symbol
+FBgn0036816	Indy	Indy	I'm not dead yet	yes	same as r5.57 symbol
+FBgn0036875	CG9449	CG9449		yes	same as r5.57 symbol
+FBgn0036919	Grasp65	Grasp65	Grasp65	yes	same as r5.57 symbol
+FBgn0037057	CG10512	CG10512		yes	same as r5.57 symbol
+FBgn0037084	Syx6	Syx6	Syntaxin 6	yes	same as r5.57 symbol
+FBgn0037232	Suv3	CG9791		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037249	eIF3a	eIF3-S10	eIF3-S10	yes	established symbol is an r5.57 alias (kept)
+FBgn0037340	CG14671	CG14671		yes	same as r5.57 symbol
+FBgn0037379	CG10979	CG10979		yes	same as r5.57 symbol
+FBgn0037445	CG9727	CG9727		yes	same as r5.57 symbol
+FBgn0037551	Arl8	Gie	GTPase indispensable for equal segregation of chromosomes	yes	established symbol is an r5.57 alias (kept)
+FBgn0037624	Nasp	CG8223		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037632	CCT7	Tcp-1eta	Tcp-1eta	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037819	Phyhd1	CG14688		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037852	Tpc1	Tpc1	Thiamine pyrophosphate carrier protein 1	yes	same as r5.57 symbol
+FBgn0037926	Elp1	Elp1	Elongator complex protein 1	yes	same as r5.57 symbol
+FBgn0037992	CG4702	CG4702		yes	same as r5.57 symbol
+FBgn0038132	apn	CG15887		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0038610	CG7675	CG7675		yes	same as r5.57 symbol
+FBgn0038652	CG7720	CG7720		yes	same as r5.57 symbol
+FBgn0038679	CG6040	CG6040		yes	same as r5.57 symbol
+FBgn0038774	CG5023	CG5023		yes	same as r5.57 symbol
+FBgn0038832	CG15695	CG15695		yes	same as r5.57 symbol
+FBgn0038862	Usp8	Ubpy	UBPY ortholog	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0038881	aus	CG16791		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0038964	Nop56	Nop56	Nop56	yes	same as r5.57 symbol
+FBgn0039019	HP1c	HP1c	Heterochromatin Protein 1c	yes	same as r5.57 symbol
+FBgn0039045	Ctns	CG17119		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0039110	RanBP3	RanBP3	Ran binding protein 3	yes	same as r5.57 symbol
+FBgn0039234	Nct	nct	nicastrin	yes	established symbol is an r5.57 alias (kept)
+FBgn0039298	to	to	takeout	yes	same as r5.57 symbol
+FBgn0039348	Npl4	Npl4	Npl4 ortholog	yes	same as r5.57 symbol
+FBgn0039450		CG5484		NA	no established symbol: r5.57 symbol used
+FBgn0039494	grass	grass	Gram-positive Specific Serine protease	yes	same as r5.57 symbol
+FBgn0039529	CG5612	CG5612		yes	same as r5.57 symbol
+FBgn0039712	CG15514	CG15514		yes	same as r5.57 symbol
+FBgn0039777	Jon99Fii	Jon99Fii	Jonah 99Fii	yes	same as r5.57 symbol
+FBgn0039882	Rift	CG11576		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0040056	CG17698	CG17698		yes	same as r5.57 symbol
+FBgn0040297	Nhe2	Nhe2	Na[+]/H[+] hydrogen exchanger 2	yes	same as r5.57 symbol
+FBgn0040308	Prx4	Jafrac2	thioredoxin peroxidase 2	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0040777	CG14767	CG14767		yes	same as r5.57 symbol
+FBgn0040843	CG15213	CG15213		yes	same as r5.57 symbol
+FBgn0040929	CG12659	CG12659		yes	same as r5.57 symbol
+FBgn0042134	Capr	Capr	Caprin	yes	same as r5.57 symbol
+FBgn0043364	cbt	cbt	cabut	yes	same as r5.57 symbol
+FBgn0044020	Roc2	Roc2	Roc2	yes	same as r5.57 symbol
+FBgn0044030	mRpS14	mRpS14	mitochondrial ribosomal protein S14	yes	same as r5.57 symbol
+FBgn0044452	Atg2	Atg2	Autophagy-specific gene 2	yes	same as r5.57 symbol
+FBgn0046258	CG12880	CG12880		yes	same as r5.57 symbol
+FBgn0050077	Blos1	Blos1	Biogenesis of lysosome-related organelles complex 1, subunit 1	yes	same as r5.57 symbol
+FBgn0050122	CG30122	CG30122		yes	same as r5.57 symbol
+FBgn0050183	CG30183	CG30183		yes	same as r5.57 symbol
+FBgn0050493	Coq9	CG30493		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0050499	Rpe	CG30499		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0051072	Lerp	Lerp	lysosomal enzyme receptor protein	yes	same as r5.57 symbol
+FBgn0051323	CG31323	CG31323		yes	same as r5.57 symbol
+FBgn0051739	AspRS-m	CG31739		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0052109	CG32109	CG32109		yes	same as r5.57 symbol
+FBgn0052499	Cda4	Cda4	Chitin deacetylase-like 4	yes	same as r5.57 symbol
+FBgn0052633	CG32633	CG32633		yes	same as r5.57 symbol
+FBgn0052647	CG32647	CG32647		yes	same as r5.57 symbol
+FBgn0052675	Tango5	Tango5	Transport and Golgi organization 5	yes	same as r5.57 symbol
+FBgn0053139		Ranbp11	Ranbp11	NA	no established symbol: r5.57 symbol used
+FBgn0058160	CG40160	CG40160		yes	same as r5.57 symbol
+FBgn0058198	CG40198	CG40198		yes	same as r5.57 symbol
+FBgn0066101	LpR1	LpR1	Lipophorin receptor 1	yes	same as r5.57 symbol
+FBgn0083961	CG34125	CG34125		yes	same as r5.57 symbol
+FBgn0085188	CG34159	CG34159		yes	same as r5.57 symbol
+FBgn0085227	CG34198	CG34198		yes	same as r5.57 symbol
+FBgn0085433	CG34404	CG34404		yes	same as r5.57 symbol
+FBgn0085446	CG34417	CG34417		yes	same as r5.57 symbol
+FBgn0086372	lap	lap	like-AP180	yes	same as r5.57 symbol
+FBgn0086443	AsnRS	Aats-asn	Asparaginyl-tRNA synthetase	yes	established symbol is an r5.57 alias (kept)
+FBgn0086707	ncm	ncm	nucampholin	yes	same as r5.57 symbol
+FBgn0087013	Karybeta3	Karybeta3	Karyopherin beta 3	yes	same as r5.57 symbol
+FBgn0259211	grh	grh	grainy head	yes	same as r5.57 symbol
+FBgn0260049	flr	flr	flare	yes	same as r5.57 symbol
+FBgn0260400	elav	elav	embryonic lethal abnormal vision	yes	same as r5.57 symbol
+FBgn0260639	gammaTub23C	gammaTub23C	gamma-Tubulin at 23C	yes	same as r5.57 symbol
+FBgn0260659	CG42542	CG42542		yes	same as r5.57 symbol
+FBgn0261283	SREBP	HLH106	Helix loop helix protein 106	yes	established symbol is an r5.57 alias (kept)
+FBgn0261341	verm	verm	vermiform	yes	same as r5.57 symbol
+FBgn0261385	scra	scra	scraps	yes	same as r5.57 symbol
+FBgn0261548		CG42666		NA	no established symbol: r5.57 symbol used
+FBgn0261552	ps	ps	pasilla	yes	same as r5.57 symbol
+FBgn0261560	Thor	Thor	Thor	yes	same as r5.57 symbol
+FBgn0261565	Lmpt	Lmpt	Limpet	yes	same as r5.57 symbol
+FBgn0261859	CG42788	CG42788		yes	same as r5.57 symbol
+FBgn0261975	CG42806	CG42806		yes	same as r5.57 symbol
+FBgn0262515	VhaAC45	VhaAC45	Vacuolar H[+] ATPase AC45 accessory subunit	yes	same as r5.57 symbol
+FBgn0262614	pyd	pyd	polychaetoid	yes	same as r5.57 symbol
+FBgn0262955	Polr2B	RpII140	RNA polymerase II 140kD subunit	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0262976	lawc	lawc	leg arista wing complex	yes	same as r5.57 symbol
+FBgn0263077	M7BP	CG43340		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0263390	Nha2	Nha2	Na[+]/H[+] hydrogen antiporter 2	yes	same as r5.57 symbol
+FBgn0263391	hts	hts	hu li tai shao	yes	same as r5.57 symbol
+FBgn0263757	Polr2D	Rpb4		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0263911	COX8	CoVIII	Cytochrome c oxidase subunit VIII	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0263933	ebi	ebi	ebi	yes	same as r5.57 symbol
+FBgn0264001	bru3	bru-3	bruno-3	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0264449	CG43867	CG43867		yes	same as r5.57 symbol
+FBgn0264491	how	how	held out wings	yes	same as r5.57 symbol
+FBgn0264493	rdx	rdx	roadkill	yes	same as r5.57 symbol
+FBgn0265298	SC35	SC35		yes	same as r5.57 symbol
+FBgn0265575	yin	yin	yin	yes	same as r5.57 symbol
+FBgn0266000	CG44774	CG44774		yes	same as r5.57 symbol
+FBgn0266111	ana3	ana3	anastral spindle 3	yes	same as r5.57 symbol
+FBgn0266124	ghi	ghi	ghiberti	yes	same as r5.57 symbol
+FBgn0266521	stai	stai	stathmin	yes	same as r5.57 symbol
+FBgn0266581	pit	pit	pitchoune	yes	same as r5.57 symbol
+FBgn0266710	hog	hog	hog	yes	same as r5.57 symbol
+FBgn0266917	Sf3a1	CG16941		yes	established symbol is an r5.57 alias (kept)
+FBgn0000083	AnxB9	AnxB9	Annexin B9	yes	same as r5.57 symbol
+FBgn0000097	aop	aop	anterior open	yes	same as r5.57 symbol
+FBgn0000139	ash2	ash2	absent, small, or homeotic discs 2	yes	same as r5.57 symbol
+FBgn0000147	aurA	aur	aurora	yes	established symbol is an r5.57 alias (kept)
+FBgn0000150	awd	awd	abnormal wing discs	yes	same as r5.57 symbol
+FBgn0000319	Chc	Chc	Clathrin heavy chain	yes	same as r5.57 symbol
+FBgn0000337	cn	cn	cinnabar	yes	same as r5.57 symbol
+FBgn0000359	Cp36	Cp36	Chorion protein 36	yes	same as r5.57 symbol
+FBgn0000360	Cp38	Cp38	Chorion protein 38	yes	same as r5.57 symbol
+FBgn0000370	crc	crc	cryptocephal	yes	same as r5.57 symbol
+FBgn0000459	disco	disco	disconnected	yes	same as r5.57 symbol
+FBgn0000473	Cyp6a2	Cyp6a2	Cytochrome P450-6a2	yes	same as r5.57 symbol
+FBgn0000504	dsx	dsx	doublesex	yes	same as r5.57 symbol
+FBgn0000568	Eip75B	Eip75B	Ecdysone-induced protein 75B	yes	same as r5.57 symbol
+FBgn0000721	for	for	foraging	yes	same as r5.57 symbol
+FBgn0001123	Galphas	Galphas	G protein alpha s subunit	yes	same as r5.57 symbol
+FBgn0001145	Gs2	Gs2	Glutamine synthetase 2	yes	same as r5.57 symbol
+FBgn0001974		l(2)35Bd	lethal (2) 35Bd	NA	no established symbol: r5.57 symbol used
+FBgn0003371	sgg	sgg	shaggy	yes	same as r5.57 symbol
+FBgn0003391	shg	shg	shotgun	yes	same as r5.57 symbol
+FBgn0003607	Su(var)205	Su(var)205	Suppressor of variegation 205	yes	same as r5.57 symbol
+FBgn0003655	swa	swa	swallow	yes	same as r5.57 symbol
+FBgn0003861	trp	trp	transient receptor potential	yes	same as r5.57 symbol
+FBgn0004227	nonA	nonA	no on or off transient A	yes	same as r5.57 symbol
+FBgn0004431	LysX	LysX	Lysozyme X	yes	same as r5.57 symbol
+FBgn0004583	ex	ex	expanded	yes	same as r5.57 symbol
+FBgn0004777	Ccp84Ag	Ccp84Ag	Ccp84Ag	yes	same as r5.57 symbol
+FBgn0005666	bt	bt	bent	yes	same as r5.57 symbol
+FBgn0010381		Drs	Drosomycin	NA	no established symbol: r5.57 symbol used
+FBgn0010408	RpS9	RpS9	Ribosomal protein S9	yes	same as r5.57 symbol
+FBgn0011211	blw	blw	bellwether	yes	same as r5.57 symbol
+FBgn0011661	Moe	Moe	Moesin	yes	same as r5.57 symbol
+FBgn0011771	Hem	Hem	HEM-protein	yes	same as r5.57 symbol
+FBgn0011774	Irbp	Irbp	Inverted repeat-binding protein	yes	same as r5.57 symbol
+FBgn0012058	Cdc27	Cdc27	Cell division cycle 27 ortholog	yes	same as r5.57 symbol
+FBgn0013467	igl	igl	igloo	yes	same as r5.57 symbol
+FBgn0014018	Rel	Rel	Relish	yes	same as r5.57 symbol
+FBgn0014024	Rnp4F	Rnp4F	RNA-binding protein 4F	yes	same as r5.57 symbol
+FBgn0014133	bif	bif	bifocal	yes	same as r5.57 symbol
+FBgn0015240	Hr96	Hr96	Hormone receptor-like in 96	yes	same as r5.57 symbol
+FBgn0015299	Ssb-c31a	Ssb-c31a	Single stranded-binding protein c31A	yes	same as r5.57 symbol
+FBgn0015374		crl	courtless	NA	no established symbol: r5.57 symbol used
+FBgn0015477	Rme-8	Rme-8	Receptor mediated endocytosis 8	yes	same as r5.57 symbol
+FBgn0015622	Cnx99A	Cnx99A	Calnexin 99A	yes	same as r5.57 symbol
+FBgn0015754	Lis-1	Lis-1	Lissencephaly-1	yes	same as r5.57 symbol
+FBgn0015777	nrv2	nrv2	nervana 2	yes	same as r5.57 symbol
+FBgn0016041	Tom40	Tom40	Translocase of outer membrane 40	yes	same as r5.57 symbol
+FBgn0016684	NaPi-T	NaPi-T	Na[+]-dependent inorganic phosphate cotransporter	yes	same as r5.57 symbol
+FBgn0017577	Mcm5	Mcm5	Minichromosome maintenance 5	yes	same as r5.57 symbol
+FBgn0020639	Lcp65Af	Lcp65Af	Lcp65Af	yes	same as r5.57 symbol
+FBgn0020765	Acp65Aa	Acp65Aa	Adult cuticle protein 65Aa	yes	same as r5.57 symbol
+FBgn0022349	CG1910	CG1910		yes	same as r5.57 symbol
+FBgn0022772		Orc1	Origin recognition complex subunit 1	NA	no established symbol: r5.57 symbol used
+FBgn0022786	Hira	Hira	Hira	yes	same as r5.57 symbol
+FBgn0022985	qkr58E-2	qkr58E-2	quaking related 58E-2	yes	same as r5.57 symbol
+FBgn0023518	trr	trr	trithorax-related	yes	same as r5.57 symbol
+FBgn0024177	zpg	zpg	zero population growth	yes	same as r5.57 symbol
+FBgn0024194	rasp	rasp	rasp	yes	same as r5.57 symbol
+FBgn0024360	MTPAP	CG11418		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0024542	Neos	Neos	Neosin	yes	same as r5.57 symbol
+FBgn0024992	Spg7	CG2658		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0025457	Bub3	Bub3	Bub3	yes	same as r5.57 symbol
+FBgn0025629	CG4045	CG4045		yes	same as r5.57 symbol
+FBgn0025631	moody	moody	moody	yes	same as r5.57 symbol
+FBgn0025820	JTBR	JTBR	JTBR	yes	same as r5.57 symbol
+FBgn0026090	Lamtor5	CG14812		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0026179	siz	siz	schizo	yes	same as r5.57 symbol
+FBgn0026361	Septin5	Sep5	Septin 5	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0027053	CSN5	CSN5	COP9 complex homolog subunit 5	yes	same as r5.57 symbol
+FBgn0027101	Dyrk3	Dyrk3	Dual-specificity tyrosine phosphorylation-regulated kinase 3	yes	same as r5.57 symbol
+FBgn0027291	Idh3a	l(1)G0156	lethal (1) G0156	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0027356	Amph	Amph	Amphiphysin	yes	same as r5.57 symbol
+FBgn0027360	Tim10	Tim10	Translocase of inner membrane 10	yes	same as r5.57 symbol
+FBgn0027549	Nulp1	CG7927		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0028940	Cyp28a5	Cyp28a5	Cyp28a5	yes	same as r5.57 symbol
+FBgn0028982	Spt6	Spt6	Spt6	yes	same as r5.57 symbol
+FBgn0029092	ced-6	ced-6	ced-6	yes	same as r5.57 symbol
+FBgn0029979	mahe	CG10777		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030018	slpr	slpr	slipper	yes	same as r5.57 symbol
+FBgn0030037	Miga	CG12125		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030040	CG15347	CG15347		yes	same as r5.57 symbol
+FBgn0030087	CG7766	CG7766		yes	same as r5.57 symbol
+FBgn0030217	CG2124	CG2124		yes	same as r5.57 symbol
+FBgn0030276	Dlic	Dlic	Dynein light intermediate chain	yes	same as r5.57 symbol
+FBgn0030286	Gapvd1	CG1657		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030306	Spase25	Spase25	Spase 25-subunit	yes	same as r5.57 symbol
+FBgn0030340	CG15740	CG15740		yes	same as r5.57 symbol
+FBgn0030435	CG4645	CG4645		yes	same as r5.57 symbol
+FBgn0030460	Coq5	CG2453		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030466	Remo	CG15744		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030478	CG1640	CG1640		yes	same as r5.57 symbol
+FBgn0030486	Set2	Set2	Set2	yes	same as r5.57 symbol
+FBgn0030519	CG11151	CG11151		yes	same as r5.57 symbol
+FBgn0030581	CG14408	CG14408		yes	same as r5.57 symbol
+FBgn0030610	Cox17	CG9065		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030648	CG6340	CG6340		yes	same as r5.57 symbol
+FBgn0030671	Hap40	CG8134		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030688	CG8952	CG8952		yes	same as r5.57 symbol
+FBgn0030724	Nipsnap	Nipsnap	Nipsnap	yes	same as r5.57 symbol
+FBgn0030884	CG6847	CG6847		yes	same as r5.57 symbol
+FBgn0030946	CG6659	CG6659		yes	same as r5.57 symbol
+FBgn0031098	CG17068	CG17068		yes	same as r5.57 symbol
+FBgn0031249	CG11911	CG11911		yes	same as r5.57 symbol
+FBgn0031252	CG13690	CG13690		yes	same as r5.57 symbol
+FBgn0031306	CG4577	CG4577		yes	same as r5.57 symbol
+FBgn0031708	CG7382	CG7382		yes	same as r5.57 symbol
+FBgn0031848	Nse1	CG11329		yes	established symbol is an r5.57 alias (kept)
+FBgn0031882	Rab30	Rab30	Rab30	yes	same as r5.57 symbol
+FBgn0032048	Dh31	Dh31	Diuretic hormone 31	yes	same as r5.57 symbol
+FBgn0032101	CG9586	CG9586		yes	same as r5.57 symbol
+FBgn0032120	CG33298	CG33298		yes	same as r5.57 symbol
+FBgn0032140	CG13117	CG13117		yes	same as r5.57 symbol
+FBgn0032242	CG5355	CG5355		yes	same as r5.57 symbol
+FBgn0032281	CG17107	CG17107		yes	same as r5.57 symbol
+FBgn0032282	CG7299	CG7299		yes	same as r5.57 symbol
+FBgn0032454	CG5787	CG5787		yes	same as r5.57 symbol
+FBgn0032633	Lrch	Lrch	Leucine-rich-repeats and calponin homology domain protein	yes	same as r5.57 symbol
+FBgn0032638	SPH93	CG6639		yes	established symbol is an r5.57 alias (kept)
+FBgn0032799	Dpm1	CG10166		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0032863	Cdc23	Cdc23	Cell division cycle 23 ortholog	yes	same as r5.57 symbol
+FBgn0032864	CG2493	CG2493		yes	same as r5.57 symbol
+FBgn0032955	CG2201	CG2201		yes	same as r5.57 symbol
+FBgn0033124	Tsp42Ec	Tsp42Ec	Tetraspanin 42Ec	yes	same as r5.57 symbol
+FBgn0033273	Gasz	Gasz	GASZ ortholog	yes	same as r5.57 symbol
+FBgn0033349	CG8243	CG8243		yes	same as r5.57 symbol
+FBgn0033351	AIMP1	CG8235		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033378	tsu	tsu	tsunagi	yes	same as r5.57 symbol
+FBgn0033426	Nt5c	CG1814		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033539	Git	Git	G protein-coupled receptor kinase interacting ArfGAP	yes	same as r5.57 symbol
+FBgn0033717	CG8839	CG8839		yes	same as r5.57 symbol
+FBgn0033724	CG8501	CG8501		yes	same as r5.57 symbol
+FBgn0033735	Dera	CG8525		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033761	CG8778	CG8778		yes	same as r5.57 symbol
+FBgn0033889	CG6701	CG6701		yes	same as r5.57 symbol
+FBgn0034253	CG10936	CG10936		yes	same as r5.57 symbol
+FBgn0034407	DptB	DptB	Diptericin B	yes	same as r5.57 symbol
+FBgn0034470	Obp56d	Obp56d	Odorant-binding protein 56d	yes	same as r5.57 symbol
+FBgn0034828	CG13545	CG13545		yes	same as r5.57 symbol
+FBgn0034933	CG3735	CG3735		yes	same as r5.57 symbol
+FBgn0034964	IntS1	IntS1	Integrator 1	yes	same as r5.57 symbol
+FBgn0035043	CG4781	CG4781		yes	same as r5.57 symbol
+FBgn0035252	CG7970	CG7970		yes	same as r5.57 symbol
+FBgn0035388	CG2162	CG2162		yes	same as r5.57 symbol
+FBgn0035425	CG17746	CG17746		yes	same as r5.57 symbol
+FBgn0035524	CG11583	CG11583		yes	same as r5.57 symbol
+FBgn0035553	CG13722	CG13722		yes	same as r5.57 symbol
+FBgn0035639	kri	CG5537		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035643	CG13287	CG13287		yes	same as r5.57 symbol
+FBgn0035770	pst	pst	pastrel	yes	same as r5.57 symbol
+FBgn0035829	HP4	HP4	Heterochromatin protein 4	yes	same as r5.57 symbol
+FBgn0035839	CG7550	CG7550		yes	same as r5.57 symbol
+FBgn0035877	CG7083	CG7083		yes	same as r5.57 symbol
+FBgn0035904	GstO3	GstO3	Glutathione S transferase O3	yes	same as r5.57 symbol
+FBgn0035964	Dhpr	Dhpr	Dihydropteridine reductase	yes	same as r5.57 symbol
+FBgn0036030	Prps	CG6767		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036106	CG6409	CG6409		yes	same as r5.57 symbol
+FBgn0036112	CG14147	CG14147		yes	same as r5.57 symbol
+FBgn0036262	Miox	CG6910		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036372	Abp1	Abp1	Actin binding protein 1	yes	same as r5.57 symbol
+FBgn0036389	ssp2	ssp2	short spindle 2	yes	same as r5.57 symbol
+FBgn0036448	mop	mop	myopic	yes	same as r5.57 symbol
+FBgn0036467	CG12310	CG12310		yes	same as r5.57 symbol
+FBgn0036509	CG7739	CG7739		yes	same as r5.57 symbol
+FBgn0036614	Golgin104	CG4925		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036735	Edc3	Edc3	Enhancer of decapping 3	yes	same as r5.57 symbol
+FBgn0036760	CG5567	CG5567		yes	same as r5.57 symbol
+FBgn0036813	Atg3	Atg3	Autophagy-specific gene 3	yes	same as r5.57 symbol
+FBgn0036821	CG3961	CG3961		yes	same as r5.57 symbol
+FBgn0036837	CG18135	CG18135		yes	same as r5.57 symbol
+FBgn0036838	CG3808	CG3808		yes	same as r5.57 symbol
+FBgn0037001	ND-39	CG6020		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037081	barc	barc	barricade	yes	same as r5.57 symbol
+FBgn0037206	CG12768	CG12768		yes	same as r5.57 symbol
+FBgn0037225	TwdlG	TwdlG	TweedleG	yes	same as r5.57 symbol
+FBgn0037241	CG14646	CG14646		yes	same as r5.57 symbol
+FBgn0037470	Tailor	CG1091		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037482	CG10055	CG10055		yes	same as r5.57 symbol
+FBgn0037554	PolI	DNApol-iota	DNApol-iota	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037615	CG11760	CG11760		yes	same as r5.57 symbol
+FBgn0037885	CG17721	CG17721		yes	same as r5.57 symbol
+FBgn0037975	CG3397	CG3397		yes	same as r5.57 symbol
+FBgn0037976	Tk	Tk	Tachykinin	yes	same as r5.57 symbol
+FBgn0038080	CG12279	CG12279		yes	same as r5.57 symbol
+FBgn0038148	CG14377	CG14377		yes	same as r5.57 symbol
+FBgn0038321	Nagk	CG6218		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0038353	CG5399	CG5399		yes	same as r5.57 symbol
+FBgn0038578	MED17	MED17	Mediator complex subunit 17	yes	same as r5.57 symbol
+FBgn0038658	CG14292	CG14292		yes	same as r5.57 symbol
+FBgn0038745	ClpX	CG4538		yes	established symbol is an r5.57 alias (kept)
+FBgn0038803	CG5191	CG5191		yes	same as r5.57 symbol
+FBgn0038819	Cpr92F	Cpr92F	Cuticular protein 92F	yes	same as r5.57 symbol
+FBgn0038925	Cchl	Cchl	Cytochrome c heme lyase	yes	same as r5.57 symbol
+FBgn0039183	Dis3	Dis3	Dis3	yes	same as r5.57 symbol
+FBgn0039269	veli	veli	veli	yes	same as r5.57 symbol
+FBgn0039302	Nup358	Nup358	Nucleoporin 358kD	yes	same as r5.57 symbol
+FBgn0039466	CG5521	CG5521		yes	same as r5.57 symbol
+FBgn0039581	Moca-cyp	Moca-cyp	Moca-cyp	yes	same as r5.57 symbol
+FBgn0039681	CG7582	CG7582		yes	same as r5.57 symbol
+FBgn0040233	cana	cana	CENP-ana	yes	same as r5.57 symbol
+FBgn0040271	Sulf1	Sulf1	Sulfated	yes	same as r5.57 symbol
+FBgn0040650	CG15456	CG15456		yes	same as r5.57 symbol
+FBgn0040705	ND-B8	CG15434		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0040736	BomS3	IM3	Immune induced molecule 3	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0040773	COX7C	CoVIIc	Cytochrome c oxidase subunit VIIc	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0041111	lilli	lilli	lilliputian	yes	same as r5.57 symbol
+FBgn0047199	CG31517	CG31517		yes	same as r5.57 symbol
+FBgn0050000	GstT1	GstT1	Glutathione S transferase T1	yes	same as r5.57 symbol
+FBgn0051122	CG31122	CG31122		yes	same as r5.57 symbol
+FBgn0051158	Efa6	Efa6	Exchange factor for Arf 6 ortholog (H. sapiens)	yes	same as r5.57 symbol
+FBgn0051374	sals	sals	sarcomere length short	yes	same as r5.57 symbol
+FBgn0051813	nur	CG31813		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0052409	CG32409	CG32409		yes	same as r5.57 symbol
+FBgn0052423	shep	shep	alan shepard	yes	same as r5.57 symbol
+FBgn0052521	Mnr	CG32521		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0052672	Atg8a	Atg8a	Autophagy-specific gene 8a	yes	same as r5.57 symbol
+FBgn0052676	stx	CG32676		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0053002	mRpL27	mRpL27	mitochondrial ribosomal protein L27	yes	same as r5.57 symbol
+FBgn0053095	CG33095	CG33095		yes	same as r5.57 symbol
+FBgn0053554	Nipped-A	Nipped-A	Nipped-A	yes	same as r5.57 symbol
+FBgn0061492	loj	loj	logjam	yes	same as r5.57 symbol
+FBgn0063493	GstE7	GstE7	Glutathione S transferase E7	yes	same as r5.57 symbol
+FBgn0083968	CG34132	CG34132		yes	same as r5.57 symbol
+FBgn0083984	CG34148	CG34148		yes	same as r5.57 symbol
+FBgn0083985	CG34149	CG34149		yes	same as r5.57 symbol
+FBgn0085257	CG34228	CG34228		yes	same as r5.57 symbol
+FBgn0085426	Rgk3	Rgk3	Rad, Gem/Kir family member 3	yes	same as r5.57 symbol
+FBgn0085432	pan	pan	pangolin	yes	same as r5.57 symbol
+FBgn0085447	sif	sif	still life	yes	same as r5.57 symbol
+FBgn0086367	t	t	tan	yes	same as r5.57 symbol
+FBgn0086442	mib2	mib2	mind bomb 2	yes	same as r5.57 symbol
+FBgn0087005	rtp	rtp	retinophilin	yes	same as r5.57 symbol
+FBgn0087039	Sbp2	Sbp2	SECIS-binding protein 2	yes	same as r5.57 symbol
+FBgn0259227	CG42327	CG42327		yes	same as r5.57 symbol
+FBgn0259244	CG42342	CG42342		yes	same as r5.57 symbol
+FBgn0259735	mtgo	CG42389		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0260991	Incenp	Incenp	Inner centromere protein	yes	same as r5.57 symbol
+FBgn0261238	Alh	Alh	Alhambra	yes	same as r5.57 symbol
+FBgn0261262	CG42613	CG42613		yes	same as r5.57 symbol
+FBgn0261524	lic	lic	licorne	yes	same as r5.57 symbol
+FBgn0261562	CG42676	CG42676		yes	same as r5.57 symbol
+FBgn0261570	raskol	CG42684		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0261811	pico	pico	pico	yes	same as r5.57 symbol
+FBgn0261873	sdt	sdt	stardust	yes	same as r5.57 symbol
+FBgn0263005	Chpf	CG43313		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0263106	DnaJ-1	DnaJ-1	DnaJ-like-1	yes	same as r5.57 symbol
+FBgn0263392	Tet	CG43444		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0263829	CG34334	CG34334		yes	same as r5.57 symbol
+FBgn0263832	Rcd5	Rcd5	Reduction in Cnn dots 5	yes	same as r5.57 symbol
+FBgn0264303	wrm2	CG43781		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0264442	ab	ab	abrupt	yes	same as r5.57 symbol
+FBgn0264815	Pde1c	Pde1c		yes	same as r5.57 symbol
+FBgn0265351	nac	nac	neuronally altered carbohydrate	yes	same as r5.57 symbol
+FBgn0265487	mbl	mbl		yes	same as r5.57 symbol
+FBgn0266268	FeCH	FeCH	Ferrochelatase	yes	same as r5.57 symbol
+FBgn0266420	Ote	Ote	Otefin	yes	same as r5.57 symbol
+FBgn0266449	Kr-h2	Kr-h2	Kruppel homolog 2	yes	same as r5.57 symbol
+FBgn0266848	wap	wap	wings apart	yes	same as r5.57 symbol
+FBgn0000316	cin	cin	cinnamon	yes	same as r5.57 symbol
+FBgn0001324	kto	kto	kohtalo	yes	same as r5.57 symbol
+FBgn0001341	Mybbp1A	l(1)1Bi	lethal (1) 1Bi	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0002521	pho	pho	pleiohomeotic	yes	same as r5.57 symbol
+FBgn0002641	mal	mal	maroon-like	yes	same as r5.57 symbol
+FBgn0002673	twe	twe	twine	yes	same as r5.57 symbol
+FBgn0002734	E(spl)mdelta-HLH	E(spl)mdelta-HLH	Enhancer of split mdelta, helix-loop-helix	yes	same as r5.57 symbol
+FBgn0002780	mod	mod	modulo	yes	same as r5.57 symbol
+FBgn0002891	PolZ1	mus205	mutagen-sensitive 205	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0003313	sala	sala	spalt-adjacent	yes	same as r5.57 symbol
+FBgn0003357	Jon99Ciii	Jon99Ciii	Jonah 99Ciii	yes	same as r5.57 symbol
+FBgn0003459	stwl	stwl	stonewall	yes	same as r5.57 symbol
+FBgn0003475	spir	spir	spire	yes	same as r5.57 symbol
+FBgn0003732		Top2	Topoisomerase 2	NA	no established symbol: r5.57 symbol used
+FBgn0003742	tra2	tra2	transformer 2	yes	same as r5.57 symbol
+FBgn0004419	me31B	me31B	maternal expression at 31B	yes	same as r5.57 symbol
+FBgn0004644	hh	hh	hedgehog	yes	same as r5.57 symbol
+FBgn0004885	tok	tok	tolkin	yes	same as r5.57 symbol
+FBgn0004926	eIF2beta	eIF-2beta	Eukaryotic initiation factor 2beta	yes	established symbol is an r5.57 alias (kept)
+FBgn0010217	ATPsynbeta	ATPsyn-beta	ATP synthase-beta	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0010473	tutl	tutl	turtle	yes	same as r5.57 symbol
+FBgn0010590	Prosbeta1	Prosbeta1	Proteasome beta1 subunit	yes	same as r5.57 symbol
+FBgn0011703	RnrL	RnrL	Ribonucleoside diphosphate reductase large subunit	yes	same as r5.57 symbol
+FBgn0014903	CG14630	CG14630		yes	same as r5.57 symbol
+FBgn0016076	vri	vri	vrille	yes	same as r5.57 symbol
+FBgn0016977	spen	spen	split ends	yes	same as r5.57 symbol
+FBgn0019686	lok	lok	loki	yes	same as r5.57 symbol
+FBgn0020930	Dgkepsilon	Dgkepsilon	Diacyl glycerol kinase epsilon	yes	same as r5.57 symbol
+FBgn0021796	mTor	Tor	Target of rapamycin	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0024983	CG4293	CG4293		yes	same as r5.57 symbol
+FBgn0025806		Rap2l	Ras-associated protein 2-like	NA	no established symbol: r5.57 symbol used
+FBgn0026262	Taf3	bip2	bip2	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0026313	X11L	X11L	X11L	yes	same as r5.57 symbol
+FBgn0026533	Dek	Dek	Dek	yes	same as r5.57 symbol
+FBgn0027057	CSN1b	CSN1b	COP9 complex homolog subunit 1 b	yes	same as r5.57 symbol
+FBgn0027375	RecQ5	RecQ5	homolog of RecQ	yes	same as r5.57 symbol
+FBgn0028519		CG4500		NA	no established symbol: r5.57 symbol used
+FBgn0028523	CG5888	CG5888		yes	same as r5.57 symbol
+FBgn0028647	CG11902	CG11902		yes	same as r5.57 symbol
+FBgn0028717	Lnk	Lnk	Lnk	yes	same as r5.57 symbol
+FBgn0028855	CG15282	CG15282		yes	same as r5.57 symbol
+FBgn0028950	CG15255	CG15255		yes	same as r5.57 symbol
+FBgn0028952	Kebab	Kebab	Kinetochore and EB1 associated basic protein	yes	same as r5.57 symbol
+FBgn0029514	CG9166	312	312	yes	established symbol is an r5.57 alias (kept)
+FBgn0029525	CG18273	CG18273		yes	same as r5.57 symbol
+FBgn0029693	Cmtr1	CG6379		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0029783	Sirt4	Sirt4	Sirt4	yes	same as r5.57 symbol
+FBgn0029892	CG3184	CG3184		yes	same as r5.57 symbol
+FBgn0030065	CG12075	CG12075		yes	same as r5.57 symbol
+FBgn0030305	Uba5	CG1749		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030479	Rbp1-like	Rbp1-like	Rbp1-like	yes	same as r5.57 symbol
+FBgn0030503	Tango2	Tango2	Transport and Golgi organization 2	yes	same as r5.57 symbol
+FBgn0030594	fiz	CG9509		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030719	eIF5	eIF5	eIF5	yes	same as r5.57 symbol
+FBgn0030743	CG9921	CG9921		yes	same as r5.57 symbol
+FBgn0030790	CG4768	CG4768		yes	same as r5.57 symbol
+FBgn0030892	Swt1	CG7206		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030894	Mvb12	CG7192		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030929	CG15043	CG15043		yes	same as r5.57 symbol
+FBgn0031044	MKP-4	MKP-4	MAPK Phosphatase 4	yes	same as r5.57 symbol
+FBgn0031117	GstT3	GstT3	Glutathione S transferase T3	yes	same as r5.57 symbol
+FBgn0031143	CG1532	CG1532		yes	same as r5.57 symbol
+FBgn0031148	Cbs	Cbs	Cystathionine beta-synthase	yes	same as r5.57 symbol
+FBgn0031176	whe	CG1678		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031314	IntS14	IntS14	Integrator 14	yes	same as r5.57 symbol
+FBgn0031701	TotM	TotM	Turandot M	yes	same as r5.57 symbol
+FBgn0031805	Nepl4	CG9505		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031992	Acbp1	CG8498		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0032075	Tsp29Fb	Tsp29Fb	Tetraspanin 29Fb	yes	same as r5.57 symbol
+FBgn0032087	CG9568	CG9568		yes	same as r5.57 symbol
+FBgn0032196	CG5708	CG5708		yes	same as r5.57 symbol
+FBgn0032200	CG5676	CG5676		yes	same as r5.57 symbol
+FBgn0032216	Usp14	CG5384		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0032240	CG17768	CG17768		yes	same as r5.57 symbol
+FBgn0032290	CG6443	CG6443		yes	same as r5.57 symbol
+FBgn0032292	EMC3	CG6750		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0032322	CG16743	CG16743		yes	same as r5.57 symbol
+FBgn0032336	AstC	AstC	Allatostatin C	yes	same as r5.57 symbol
+FBgn0032494	Jhbp13	CG5945		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0032634	Polr2J	Rpb11	Rpb11	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0032681	CG10283	CG10283		yes	same as r5.57 symbol
+FBgn0032774	CG17549	CG17549		yes	same as r5.57 symbol
+FBgn0033017	CG10465	CG10465		yes	same as r5.57 symbol
+FBgn0033086	CG9410	CG9410		yes	same as r5.57 symbol
+FBgn0033122	CG17002	CG17002		yes	same as r5.57 symbol
+FBgn0033633	Smyd4-3	CG7759		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033733	CG8834	CG8834		yes	same as r5.57 symbol
+FBgn0033774	CG12374	CG12374		yes	same as r5.57 symbol
+FBgn0033812	Pex13	Pex13	Peroxin 13	yes	same as r5.57 symbol
+FBgn0033961	ND-B15	CG12859		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033990	CG10265	CG10265		yes	same as r5.57 symbol
+FBgn0034010	CG8157	CG8157		yes	same as r5.57 symbol
+FBgn0034072	Dg	Dg	Dystroglycan	yes	same as r5.57 symbol
+FBgn0034242	CG14480	CG14480		yes	same as r5.57 symbol
+FBgn0034270	PIG-A	CG6401		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0034290	CG5773	CG5773		yes	same as r5.57 symbol
+FBgn0034295	CG10911	CG10911		yes	same as r5.57 symbol
+FBgn0034430	mip40	mip40	Myb-interacting protein 40	yes	same as r5.57 symbol
+FBgn0034432	Acadvl	CG7461		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0034512	Bbd	CG18067		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0034803	CG9849	CG9849		yes	same as r5.57 symbol
+FBgn0034915	eIF6	eIF6	eIF6	yes	same as r5.57 symbol
+FBgn0034971	Gpat4	CG3209		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0034989	CG3356	CG3356		yes	same as r5.57 symbol
+FBgn0035101	p130CAS	p130CAS	p130CAS	yes	same as r5.57 symbol
+FBgn0035227	Iml1	CG12090		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035237	CG13917	CG13917		yes	same as r5.57 symbol
+FBgn0035437	Strip	CG11526		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035481	CG12605	CG12605		yes	same as r5.57 symbol
+FBgn0035603	Pfdn4	CG10635		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035608	blanks	blanks	blanks	yes	same as r5.57 symbol
+FBgn0035690	CG10274	CG10274		yes	same as r5.57 symbol
+FBgn0035858	CG13674	CG13674		yes	same as r5.57 symbol
+FBgn0036105	Blos4	Blos4	Biogenesis of lysosome-related organelles complex 1, subunit 4	yes	same as r5.57 symbol
+FBgn0036193	CG14135	CG14135		yes	same as r5.57 symbol
+FBgn0036331	CR14117	CG14117		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036595	CG13046	CG13046		yes	same as r5.57 symbol
+FBgn0036741	anchor	CG7510		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036775	Polr3D	CG5147		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036820	Grx1	CG6852		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036857	Aldh7A1	CG9629		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036908	TORIP	CG14103		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0036988	CG5262	CG5262		yes	same as r5.57 symbol
+FBgn0037028	CG3618	CG3618		yes	same as r5.57 symbol
+FBgn0037137	Nopp140	Nopp140	Nopp140	yes	same as r5.57 symbol
+FBgn0037150	CG7133	CG7133		yes	same as r5.57 symbol
+FBgn0037240	Cont	Cont	Contactin	yes	same as r5.57 symbol
+FBgn0037363	Atg17	Atg17	Autophagy-specific gene 17	yes	same as r5.57 symbol
+FBgn0037420	CG15597	CG15597		yes	same as r5.57 symbol
+FBgn0037533	CD98hc	CD98hc	CD98 heavy chain	yes	same as r5.57 symbol
+FBgn0037623	CG9801	CG9801		yes	same as r5.57 symbol
+FBgn0037634	hng2	hng2	hinge2	yes	same as r5.57 symbol
+FBgn0037705	mura	mura	murashka	yes	same as r5.57 symbol
+FBgn0037754	CG8500	CG8500		yes	same as r5.57 symbol
+FBgn0037760	FBXO11	FBX011	FBX011 ortholog	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037942	CG14721	CG14721		yes	same as r5.57 symbol
+FBgn0038013	CG10038	CG10038		yes	same as r5.57 symbol
+FBgn0038143	CG9813	CG9813		yes	same as r5.57 symbol
+FBgn0038294	Mf	Mf	Myofilin	yes	same as r5.57 symbol
+FBgn0038307	mRpS10	mRpS10	mitochondrial ribosomal protein S10	yes	same as r5.57 symbol
+FBgn0038363	Acyp2	Acyp2	Acylphosphatase 2	yes	same as r5.57 symbol
+FBgn0038474	mRpS11	mRpS11	mitochondrial ribosomal protein S11	yes	same as r5.57 symbol
+FBgn0038617	Wdr37	CG12333		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0038659	EndoA	EndoA	Endophilin A	yes	same as r5.57 symbol
+FBgn0038673	CG14286	CG14286		yes	same as r5.57 symbol
+FBgn0038820	CG4000	CG4000		yes	same as r5.57 symbol
+FBgn0038828	CG17270	CG17270		yes	same as r5.57 symbol
+FBgn0038930	BomT3	CG5778		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0039417	CG6073	CG6073		yes	same as r5.57 symbol
+FBgn0039670	CG7567	CG7567		yes	same as r5.57 symbol
+FBgn0039908	Asator	Asator	Asator	yes	same as r5.57 symbol
+FBgn0040060	yip7	yip7	yippee interacting protein 7	yes	same as r5.57 symbol
+FBgn0040373	CG3038	CG3038		yes	same as r5.57 symbol
+FBgn0040582	BomBc3	CG5791		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0040931	NdufA3	CG9034		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0041581	AttB	AttB	Attacin-B	yes	same as r5.57 symbol
+FBgn0041605	cpx	cpx	complexin	yes	same as r5.57 symbol
+FBgn0046222	Wdr33	CG1109		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0050430	CG30430	CG30430		yes	same as r5.57 symbol
+FBgn0051053	nenya	CG31053		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0051664	CG31664	CG31664		yes	same as r5.57 symbol
+FBgn0052544	CG32544	CG32544		yes	same as r5.57 symbol
+FBgn0052654	Sec16	Sec16	Sec16 ortholog (S. cerevisiae)	yes	same as r5.57 symbol
+FBgn0052756	CG32756	CG32756		yes	same as r5.57 symbol
+FBgn0053127	CG33127	CG33127		yes	same as r5.57 symbol
+FBgn0053200	VepD	ventrally-expressed-protein-D	ventrally-expressed-protein-D	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0053494	CG33494	CG33494		yes	same as r5.57 symbol
+FBgn0085195	CG34166	CG34166		yes	same as r5.57 symbol
+FBgn0085297	CG34268	CG34268		yes	same as r5.57 symbol
+FBgn0085407	Pvf3	Pvf3	PDGF- and VEGF-related factor 3	yes	same as r5.57 symbol
+FBgn0085412	kmr	CG34383		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0085484	Pdxk	CG34455		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0086129	snama	snama	something that sticks like glue	yes	same as r5.57 symbol
+FBgn0086265	psd	psd	palisade	yes	same as r5.57 symbol
+FBgn0087002	apolpp	Rfabg	Retinoid- and fatty acid-binding glycoprotein	yes	established symbol is an r5.57 alias (kept)
+FBgn0259238	CG42336	CG42336		yes	same as r5.57 symbol
+FBgn0259722	CG42376	CG42376		yes	same as r5.57 symbol
+FBgn0260462	CtsF	CG12163		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0260943	Rbp6	Rbp6	RNA-binding protein 6	yes	same as r5.57 symbol
+FBgn0261055	Sfp26Ad	Sfp26Ad	Seminal fluid protein 26Ad	yes	same as r5.57 symbol
+FBgn0261547	Exn	Exn	Ephexin	yes	same as r5.57 symbol
+FBgn0261564	ReepA	CG42678		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0261830	CG42762	CG42762		yes	same as r5.57 symbol
+FBgn0261836	Msp300	Msp300	Muscle-specific protein 300 kDa	yes	same as r5.57 symbol
+FBgn0261984	Ire1	Ire1	Inositol-requiring enzyme-1	yes	same as r5.57 symbol
+FBgn0262531	CG43085	CG43085		yes	same as r5.57 symbol
+FBgn0262539	CG43093	CG43093		yes	same as r5.57 symbol
+FBgn0262613	CG43139	CG43139		yes	same as r5.57 symbol
+FBgn0262737	mub	mub	mushroom-body expressed	yes	same as r5.57 symbol
+FBgn0263667	Lpt	Lpt	Lost PHDs of trr	yes	same as r5.57 symbol
+FBgn0263855	BubR1	BubR1	Bub1-related kinase	yes	same as r5.57 symbol
+FBgn0264329	CG43788	CG43788		yes	same as r5.57 symbol
+FBgn0264718		CG43986		NA	no established symbol: r5.57 symbol used
+FBgn0265767	zyd	zyd	zydeco	yes	same as r5.57 symbol
+FBgn0266064	Glys	GlyS	Glycogen synthase	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0266101	CG44838	CG44838		yes	same as r5.57 symbol
+FBgn0266446	CG45076	CG45076		yes	same as r5.57 symbol
+FBgn0000109	Aprt	Aprt	Adenine phosphoribosyltransferase	yes	same as r5.57 symbol
+FBgn0000406	Cyt-b5-r	Cyt-b5-r	Cytochrome b5-related	yes	same as r5.57 symbol
+FBgn0001325	Kr	Kr	Kruppel	yes	same as r5.57 symbol
+FBgn0002022	Catsup	Catsup	Catecholamines up	yes	same as r5.57 symbol
+FBgn0003028	ovo	ovo	ovo	yes	same as r5.57 symbol
+FBgn0003053	peb	peb	pebbled	yes	same as r5.57 symbol
+FBgn0003392	shi	shi	shibire	yes	same as r5.57 symbol
+FBgn0004106	Cdk1	cdc2	cdc2	yes	established symbol is an r5.57 alias (kept)
+FBgn0004381	Klp68D	Klp68D	Kinesin-like protein at 68D	yes	same as r5.57 symbol
+FBgn0005659	Ets98B	Ets98B	Ets at 98B	yes	same as r5.57 symbol
+FBgn0010173	RPA1	RpA-70	Replication Protein A 70	yes	established symbol is an r5.57 alias (kept)
+FBgn0010660	Nup214	Nup214	Nucleoporin 214kD	yes	same as r5.57 symbol
+FBgn0011241		cbx	crossbronx	NA	no established symbol: r5.57 symbol used
+FBgn0011289	TfIIA-L	TfIIA-L	Transcription factor IIA L	yes	same as r5.57 symbol
+FBgn0011694	EbpII	PebII	Protein ejaculatory bulb II	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0011785	BRWD3	BRWD3	BRWD3	yes	same as r5.57 symbol
+FBgn0011824	Gar1	CG4038		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0015239	Hr78	Hr78	Hormone-receptor-like in 78	yes	same as r5.57 symbol
+FBgn0015376	cutlet	cutlet	cutlet	yes	same as r5.57 symbol
+FBgn0015582	dare	dare	defective in the avoidance of repellents	yes	same as r5.57 symbol
+FBgn0019932	SamDC	SamDC	S-adenosylmethionine decarboxylase	yes	same as r5.57 symbol
+FBgn0020278	loco	loco	locomotion defects	yes	same as r5.57 symbol
+FBgn0024909	Taf7	Taf7	TBP-associated factor 7	yes	same as r5.57 symbol
+FBgn0024995	CG2680	CG2680		yes	same as r5.57 symbol
+FBgn0025740	PlexB	PlexB	Plexin B	yes	same as r5.57 symbol
+FBgn0025814	Mgstl	Mgstl	Microsomal glutathione S-transferase-like	yes	same as r5.57 symbol
+FBgn0026199	myo	myo	myoglianin	yes	same as r5.57 symbol
+FBgn0026207	mbo	mbo	members only	yes	same as r5.57 symbol
+FBgn0027086	IleRS	Aats-ile	Isoleucyl-tRNA synthetase	yes	established symbol is an r5.57 alias (kept)
+FBgn0027587	Prp4k	CG7028		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0027791	O-fut2	O-fut2	O-fucosyltransferase 2	yes	same as r5.57 symbol
+FBgn0027885		Aac11	Aac11	NA	no established symbol: r5.57 symbol used
+FBgn0028400	Syt4	Syt4	Synaptotagmin 4	yes	same as r5.57 symbol
+FBgn0028424	JhI-26	JhI-26	Juvenile hormone-inducible protein 26	yes	same as r5.57 symbol
+FBgn0028956	mthl3	mthl3	methuselah-like 3	yes	same as r5.57 symbol
+FBgn0029175	sotv	Ext2	Ext2	yes	established symbol is an r5.57 alias (kept)
+FBgn0029686	Glos	CG2941		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0030137	CG15317	CG15317		yes	same as r5.57 symbol
+FBgn0030157	CG1468	CG1468		yes	same as r5.57 symbol
+FBgn0030711	Rrp47	Rrp47		yes	same as r5.57 symbol
+FBgn0030837	CG8661	CG8661		yes	same as r5.57 symbol
+FBgn0031023	CG14200	CG14200		yes	same as r5.57 symbol
+FBgn0031118	RhoGAP19D	RhoGAP19D	Rho GTPase activating protein at 19D	yes	same as r5.57 symbol
+FBgn0031150	bves	bves	bves	yes	same as r5.57 symbol
+FBgn0031191	Cp110	Cp110		yes	same as r5.57 symbol
+FBgn0031296	gNacalpha	CG4415		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031598	Vps53	CG3338		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031909	CG5181	CG5181		yes	same as r5.57 symbol
+FBgn0031937	CG13795	CG13795		yes	same as r5.57 symbol
+FBgn0032189	Ripalpha	Ripalpha	RPA-interacting protein alpha	yes	same as r5.57 symbol
+FBgn0033133	Tsp42Ek	Tsp42Ek	Tetraspanin 42Ek	yes	same as r5.57 symbol
+FBgn0033214	CG1941	CG1941		yes	same as r5.57 symbol
+FBgn0033216	CG1946	CG1946		yes	same as r5.57 symbol
+FBgn0033519	CG11825	CG11825		yes	same as r5.57 symbol
+FBgn0033730	Cpr49Ag	Cpr49Ag	Cuticular protein 49Ag	yes	same as r5.57 symbol
+FBgn0033777	CG17574	CG17574		yes	same as r5.57 symbol
+FBgn0033897	Rcd1	Rcd1	Reduction in Cnn dots 1	yes	same as r5.57 symbol
+FBgn0034045	CG8249	CG8249		yes	same as r5.57 symbol
+FBgn0034200	Gbp2	CG11395		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0034246	Dcr-2	Dcr-2	Dicer-2	yes	same as r5.57 symbol
+FBgn0034267	CG4984	CG4984		yes	same as r5.57 symbol
+FBgn0034479	CG8654	CG8654		yes	same as r5.57 symbol
+FBgn0034528	CG11180	CG11180		yes	same as r5.57 symbol
+FBgn0034628	Acox57D-p	Acox57D-p	acyl-Coenzyme A oxidase at 57D proximal	yes	same as r5.57 symbol
+FBgn0034740	nsr	nsr	novel spermatogenesis regulator	yes	same as r5.57 symbol
+FBgn0034808	CG9896	CG9896		yes	same as r5.57 symbol
+FBgn0035247	Mettl2	metl	methyltransferase-like	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035415	CG14966	CG14966		yes	same as r5.57 symbol
+FBgn0035548	CG15023	CG15023		yes	same as r5.57 symbol
+FBgn0035965	Use1	Use1	USE1 ortholog (S. cerevisiae)	yes	same as r5.57 symbol
+FBgn0036005	pall	pall	pallbearer	yes	same as r5.57 symbol
+FBgn0036419	CG13482	CG13482		yes	same as r5.57 symbol
+FBgn0036422	CG3868	CG3868		yes	same as r5.57 symbol
+FBgn0036624	RAF2	RAF2	RING-associated factor 2	yes	same as r5.57 symbol
+FBgn0036835	CG14075	CG14075		yes	same as r5.57 symbol
+FBgn0036850	Gem2	Gem2	Gemin2	yes	same as r5.57 symbol
+FBgn0036909	Ccdc58	CG15881		yes	established symbol is an r5.57 alias (kept)
+FBgn0036973	Rbbp5	Rbbp5		yes	same as r5.57 symbol
+FBgn0037027	HIPP1	CG3680		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0037106	CG11307	CG11307		yes	same as r5.57 symbol
+FBgn0037123	CG14569	CG14569		yes	same as r5.57 symbol
+FBgn0037228	CG1092	CG1092		yes	same as r5.57 symbol
+FBgn0037261	CG9775	CG9775		yes	same as r5.57 symbol
+FBgn0037478	CG2656	CG2656		yes	same as r5.57 symbol
+FBgn0037563	CG11672	CG11672		yes	same as r5.57 symbol
+FBgn0037750	Whamy	Whamy		yes	same as r5.57 symbol
+FBgn0037809	CG12818	CG12818		yes	same as r5.57 symbol
+FBgn0037846	CG6574	CG6574		yes	same as r5.57 symbol
+FBgn0038037	Cyp9f2	Cyp9f2	Cyp9f2	yes	same as r5.57 symbol
+FBgn0038269	Rrp6	Rrp6	Rrp6	yes	same as r5.57 symbol
+FBgn0038472	bdwf	CG3995		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0039020	CG17141	CG17141		yes	same as r5.57 symbol
+FBgn0039115	CG10214	CG10214		yes	same as r5.57 symbol
+FBgn0039129	RpS19b	RpS19b	Ribosomal protein S19b	yes	same as r5.57 symbol
+FBgn0039324	CG10553	CG10553		yes	same as r5.57 symbol
+FBgn0039527	CG5639	CG5639		yes	same as r5.57 symbol
+FBgn0039557	CG12259	CG12259		yes	same as r5.57 symbol
+FBgn0040096	lectin-33A	lectin-33A	lectin-33A	yes	same as r5.57 symbol
+FBgn0040466	Dlip2	Dip2	Dorsal interacting protein 2	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0040493	grsm	grsm	granny smith	yes	same as r5.57 symbol
+FBgn0040723	CG5011	CG5011		yes	same as r5.57 symbol
+FBgn0042185	MCU	CG18769		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0050033	CG30033	CG30033		yes	same as r5.57 symbol
+FBgn0050051	Tmem18	CG30051		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0050085	Rif1	Rif1	Rap1 interacting factor 1 homolog	yes	same as r5.57 symbol
+FBgn0050096	CG30096	CG30096		yes	same as r5.57 symbol
+FBgn0050172	CG30172	CG30172		yes	same as r5.57 symbol
+FBgn0051133	Slimp	Slimp	Seryl-tRNA synthetase-like insect mitochondrial protein	yes	same as r5.57 symbol
+FBgn0051301	CG31301	CG31301		yes	same as r5.57 symbol
+FBgn0051324	Cipc	CG31324		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0051901	Mur29B	Mur29B	Mucin related 29B	yes	same as r5.57 symbol
+FBgn0051973	Cda5	Cda5	Chitin deacetylase-like 5	yes	same as r5.57 symbol
+FBgn0051997	CG31997	CG31997		yes	same as r5.57 symbol
+FBgn0052251	Claspin	Claspin	Claspin	yes	same as r5.57 symbol
+FBgn0085279	CG34250	CG34250		yes	same as r5.57 symbol
+FBgn0085339	CG34310	CG34310		yes	same as r5.57 symbol
+FBgn0085455	CG34426	CG34426		yes	same as r5.57 symbol
+FBgn0086657	IKKepsilon	ik2	IkappaB kinase-like 2	yes	established symbol is an r5.57 alias (kept)
+FBgn0087021	Spc25	Spc25	Spc25	yes	same as r5.57 symbol
+FBgn0087041	Hyls1	CG42231		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0259152	Clbn	Clbn	Caliban	yes	same as r5.57 symbol
+FBgn0259176	bun	bun	bunched	yes	same as r5.57 symbol
+FBgn0259971	CG42481	CG42481		yes	same as r5.57 symbol
+FBgn0259973	Sfp79B	Sfp79B	Seminal fluid protein 79	yes	same as r5.57 symbol
+FBgn0260955	CG42587	CG42587		yes	same as r5.57 symbol
+FBgn0261239	Hr39	Hr39	Hormone receptor-like in 39	yes	same as r5.57 symbol
+FBgn0261802	CG42748	CG42748		yes	same as r5.57 symbol
+FBgn0263235	Phae2	Phae2	Phaedra 2	yes	same as r5.57 symbol
+FBgn0263977	Tim17b	Tim17b		yes	same as r5.57 symbol
+FBgn0264006	dysc	dysc	dyschronic	yes	same as r5.57 symbol
+FBgn0264607	CaMKII	CaMKII	Calcium/calmodulin-dependent protein kinase II	yes	same as r5.57 symbol
+FBgn0264962	Pcf11	Inr-a	Inverse regulator a	yes	established symbol is an r5.57 alias (kept)
+FBgn0266053	Patr-1	Patr-1	Protein associated with topo II related - 1	yes	same as r5.57 symbol
+FBgn0266673	Sec10	Sec10	Sec10 ortholog (S. cerevisiae)	yes	same as r5.57 symbol
+FBgn0000497		ds	dachsous	NA	no established symbol: r5.57 symbol used
+FBgn0005632	faf	faf	fat facets	yes	same as r5.57 symbol
+FBgn0011747	Ank	Ank	Ankyrin	yes	same as r5.57 symbol
+FBgn0015269	Nf1	Nf1	Neurofibromin 1	yes	same as r5.57 symbol
+FBgn0015663	Ugt36A1	Dot	Dorothy	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0022153	l(2)k05819	l(2)k05819	lethal (2) k05819	yes	same as r5.57 symbol
+FBgn0024248	chico	chico	chico	yes	same as r5.57 symbol
+FBgn0024320	Npc1a	Npc1a	Niemann-Pick type C-1a	yes	same as r5.57 symbol
+FBgn0025624	CG4025	CG4025		yes	same as r5.57 symbol
+FBgn0026401	Nipped-B	Nipped-B	Nipped-B	yes	same as r5.57 symbol
+FBgn0026431	Grip75	Grip75	Grip75	yes	same as r5.57 symbol
+FBgn0028372	Kpc2	isopeptidase-T-3	isopeptidase-T-3	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0028379	fan	fan	farinelli	yes	same as r5.57 symbol
+FBgn0029006	Smurf	lack	lethal with a checkpoint kinase	yes	established symbol is an r5.57 alias (kept)
+FBgn0029825	CG12728	CG12728		yes	same as r5.57 symbol
+FBgn0030505	NFAT	NFAT	NFAT homolog	yes	same as r5.57 symbol
+FBgn0030646		CG9203		NA	no established symbol: r5.57 symbol used
+FBgn0031034	CG14205	CG14205		yes	same as r5.57 symbol
+FBgn0031522	CG3285	CG3285		yes	same as r5.57 symbol
+FBgn0031563	CG10031	CG10031		yes	same as r5.57 symbol
+FBgn0031888	Pvf2	Pvf2	PDGF- and VEGF-related factor 2	yes	same as r5.57 symbol
+FBgn0032877	CG2617	CG2617		yes	same as r5.57 symbol
+FBgn0032923	Pld3	CG9248		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0033261	udd	udd	under-developed	yes	same as r5.57 symbol
+FBgn0033458	Lime	CG18446		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0034232	CG4866	CG4866		yes	same as r5.57 symbol
+FBgn0034328	BomBc1	IM23	Immune induced molecule 23	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0034330	BomS4	CG18107		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035420	hob	CG14967		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0035806	PGRP-SD	PGRP-SD	PGRP-SD	yes	same as r5.57 symbol
+FBgn0035867	CG13671	CG13671		yes	same as r5.57 symbol
+FBgn0035888	CG7120	CG7120		yes	same as r5.57 symbol
+FBgn0035959	CG4911	CG4911		yes	same as r5.57 symbol
+FBgn0036318	Wbp2	Wbp2	Wbp2 ortholog	yes	same as r5.57 symbol
+FBgn0036678	CG11905	CG11905		yes	same as r5.57 symbol
+FBgn0036815	HipHop	HipHop	HP1-HOAP-interacting protein	yes	same as r5.57 symbol
+FBgn0036928	Tom20	Tom20	Translocase of outer membrane 20	yes	same as r5.57 symbol
+FBgn0037012	Rcd2	Rcd2	Reduction in Cnn dots 2	yes	same as r5.57 symbol
+FBgn0037251	Lipt2	CG9804		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0038147	CCHa2	CCHa2	CCHamide-2	yes	same as r5.57 symbol
+FBgn0038530	AttD	AttD	Attacin-D	yes	same as r5.57 symbol
+FBgn0038575	CG7208	CG7208		yes	same as r5.57 symbol
+FBgn0039730	CG7903	CG7903		yes	same as r5.57 symbol
+FBgn0039972	Marf1	CG17018		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0040298	Myt1	Myt1	Myt1	yes	same as r5.57 symbol
+FBgn0040477	cid	cid	centromere identifier	yes	same as r5.57 symbol
+FBgn0040747	CG12853	CG12853		yes	same as r5.57 symbol
+FBgn0040759	CG13177	CG13177		yes	same as r5.57 symbol
+FBgn0050345	CG30345	CG30345		yes	same as r5.57 symbol
+FBgn0050476	ave	ave	aveugle	yes	same as r5.57 symbol
+FBgn0052364	tut	CG32364		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0052816	CG32816	CG32816		yes	same as r5.57 symbol
+FBgn0053054	Targ1	CG33054		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0067905	Dso2	IM14	Immune induced molecule 14	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0082585	sprt	sprt	sprite	yes	same as r5.57 symbol
+FBgn0085310	CG34281	CG34281		yes	same as r5.57 symbol
+FBgn0261714	Cpn	Cpn	Calphotin	yes	same as r5.57 symbol
+FBgn0262004	CG42822	CG42822		yes	same as r5.57 symbol
+FBgn0262475	bru2	bru-2	bruno-2	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0262814	CG43185	CG43185		yes	same as r5.57 symbol
+FBgn0262954	Polr2K	Rpb12	Rpb12	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0263080	CG43348	CG43348		yes	same as r5.57 symbol
+FBgn0266347	nAChRalpha4	nAChRalpha4	nicotinic Acetylcholine Receptor alpha4	yes	same as r5.57 symbol
+FBgn0266418	wake	CG45058		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0266717	Bruce	Bruce	Bruce	yes	same as r5.57 symbol
+FBgn0004784	inaC	inaC	inactivation no afterpotential C	yes	same as r5.57 symbol
+FBgn0019990	Gcn2	Gcn2	Gcn2	yes	same as r5.57 symbol
+FBgn0027085	LeuRS-m	Aats-leu	Leucyl-tRNA synthetase	no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0027864	Ogg1	Ogg1	Ogg1	yes	same as r5.57 symbol
+FBgn0030418	CG4004	CG4004		yes	same as r5.57 symbol
+FBgn0030420	pira	CG12717		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031187	Usp2	CG14619		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0031389	CG4259	CG4259		yes	same as r5.57 symbol
+FBgn0031484	CG3165	CG3165		yes	same as r5.57 symbol
+FBgn0031580	CG15423	CG15423		yes	same as r5.57 symbol
+FBgn0031689	Cyp28d1	Cyp28d1	Cyp28d1	yes	same as r5.57 symbol
+FBgn0032117	FucTB	FucTB	FucTB	yes	same as r5.57 symbol
+FBgn0033564	Pex6	Pex6	Peroxin 6	yes	same as r5.57 symbol
+FBgn0033756	CG17760	CG17760		yes	same as r5.57 symbol
+FBgn0033978	Cyp6a23	Cyp6a23	Cyp6a23	yes	same as r5.57 symbol
+FBgn0034113	CG8060	CG8060		yes	same as r5.57 symbol
+FBgn0035627	Sse	Sse	Separase	yes	same as r5.57 symbol
+FBgn0039215	CG6695	CG6695		yes	same as r5.57 symbol
+FBgn0051704	CG31704	CG31704		yes	same as r5.57 symbol
+FBgn0052284	CG32284	CG32284		yes	same as r5.57 symbol
+FBgn0067628	CG33331	CG33331		yes	same as r5.57 symbol
+FBgn0250755	CG42233	CG42233		yes	same as r5.57 symbol
+FBgn0262007	Srg2	CG42825		no	established symbol not in r5.57 (newer FlyBase name or unverified; kept, check against current FlyBase)
+FBgn0262141	CG42867	CG42867		yes	same as r5.57 symbol
+FBgn0262794	CG43175	CG43175		yes	same as r5.57 symbol
+FBgn0263400	CG43446	CG43446		yes	same as r5.57 symbol
+FBgn0264707	RhoGEF3	RhoGEF3	Rho guanine nucleotide exchange factor 3	yes	same as r5.57 symbol
+FBgn0002906	Blm	Blm	Bloom syndrome helicase ortholog	yes	same as r5.57 symbol
+FBgn0037017	CG4074	CG4074		yes	same as r5.57 symbol
+FBgn0037656	CG11986	CG11986		yes	same as r5.57 symbol
+FBgn0040972	CG16978	CG16978		yes	same as r5.57 symbol
+FBgn0050022	CG30022	CG30022		yes	same as r5.57 symbol
+FBgn0052452	CG32452	CG32452		yes	same as r5.57 symbol
+FBgn0085444	mute	mute	muscle wasted	yes	same as r5.57 symbol
+FBgn0262366	CG43064	CG43064		yes	same as r5.57 symbol
+FBgn0262567	CG43107	CG43107		yes	same as r5.57 symbol

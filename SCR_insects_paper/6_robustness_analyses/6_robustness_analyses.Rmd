@@ -1,0 +1,117 @@
+---
+title: "Step 6 - Robustness analyses (Supplementary Figures S10, S06, S03)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+params:
+  results: "results"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+RES <- params$results; O <- file.path(RES, "6_robustness_analyses")
+rd <- function(...) read.delim(file.path(O, ...), check.names = FALSE, stringsAsFactors = FALSE)
+show <- function(x, n = 10) knitr::kable(head(x, n), row.names = FALSE)
+fig <- function(f) knitr::include_graphics(normalizePath(file.path(O, "figures", f)), rel_path = FALSE)
+```
+
+# What this step does
+
+Three questions about how robust the results are, each with its supplementary figure. This step recomputes them
+on the final analysis (uniquely mapped reads, 67 libraries) and draws the figures in publication layout.
+
+| Figure | Question | What is computed |
+|---|---|---|
+| S10 | Several of the 15 score components measure related things. How dependent are they, and does the ranking rely on any single one? | Spearman correlation between the 0/1 components of all candidates; correlation of the score with the score recomputed without one component (individual leave-one-out) or one evidence group (group leave-one-out), next to the value expected for independent components (permutation null) |
+| S06 | Are the negative training genes (ultrastop) simply more or less expressed than the positive ones (conserved SCR)? | Ribo-seq coverage of the canonical CDS and of the extension for the training genes; two-sided Wilcoxon rank-sum test |
+| S03 | How much do the predictions depend on excluding dataset GSE99920? | The same pipeline run **with** GSE99920 (76 libraries) compared with the final run **without** it: overlap of predicted transcripts, score differences, tier transitions, stability of each classifier feature; held-out classifier accuracy with and without (also Supplementary Table T2, second block) |
+
+S05/S07 (Ribo-seq metagene of the gene groups and of the training genes) is made by `2b_training_class_metagene.py`
+from the same per-library profiles as Fig. 1F.
+
+**How to run** (from `SCR_insects_paper/`; needs step 3; < 1 min):
+
+```
+bash 6_robustness_analyses/run_robustness_analyses.sh
+Rscript --vanilla -e 'rmarkdown::render("6_robustness_analyses/6_robustness_analyses.Rmd")'
+```
+
+The "with GSE99920" run is read from the working project (paths at the top of the runner), as for Table T2.
+
+# Code
+
+```{r code-run, eval = FALSE, code = readLines("6_robustness_analyses/run_robustness_analyses.sh")}
+```
+
+```{r code-1, eval = FALSE, code = readLines("6_robustness_analyses/1_score_component_dependence.R")}
+```
+
+```{r code-2, eval = FALSE, code = readLines("6_robustness_analyses/2_training_class_coverage.R")}
+```
+
+```{r code-3, eval = FALSE, code = readLines("6_robustness_analyses/3_with_vs_without_GSE99920_inputs.R")}
+```
+
+```{r code-4, eval = FALSE, code = readLines("6_robustness_analyses/4_with_vs_without_GSE99920.R")}
+```
+
+```{r code-5, eval = FALSE, code = readLines("6_robustness_analyses/5_robustness_figures.R")}
+```
+
+# Run
+
+```{r run}
+if (file.exists(file.path(O, "figures", "S03_without_GSE99920.png"))) {
+  cat("Already done (", O, " exists): not rerun.\n", sep = "")
+} else {
+  st <- system2("bash", "6_robustness_analyses/run_robustness_analyses.sh", stdout = TRUE, stderr = TRUE, env = paste0("SCR_RESULTS=", RES))
+  cat(st, sep = "\n"); if (!is.null(attr(st, "status"))) stop("step 6 failed (see ", RES, "/logs/6_*.log)")
+}
+```
+
+# S10 - dependence among the score components
+
+```{r sxxa-fig, out.width = "100%"}
+fig("S10_score_component_dependence.png")
+```
+
+Leave-one-out: correlation of the score with the reduced score (observed) and its expectation if the components were
+independent (null). An observed value above the null means the removed information is largely carried by other components.
+
+```{r sxxa-tab}
+show(rd("score_component_dependence/lofo_group.tsv"))
+show(rd("score_component_dependence/lofo_individual.tsv"), 15)
+```
+
+# S06 - coverage of the two training classes
+
+```{r sxxc-fig, out.width = "80%"}
+fig("S06_training_class_coverage.png")
+```
+
+The figure shows the training genes (genes with extension reads, the classifier input). The last two rows test all
+labelled genes, including those without extension reads (cannot be drawn on a log scale).
+
+```{r sxxc-tab}
+show(rd("training_class_coverage/S06_wilcoxon.tsv"))
+```
+
+# S03 - with vs without GSE99920
+
+```{r sxx-fig, out.width = "100%"}
+fig("S03_without_GSE99920.png")
+```
+
+```{r sxx-tab}
+show(rd("with_vs_without_GSE99920/figure/compare_summary.tsv"))
+a <- rd("with_vs_without_GSE99920/inputs/classifier_heldout_with_without.tsv")
+show(a[a$gene_set == "own training population", c("run", "model", "n_genes", "n_conserved_SCR", "accuracy_mean", "accuracy_sd",
+                                                   "sensitivity_mean", "specificity_mean")])
+```
+
+```{r session}
+sessionInfo()
+```

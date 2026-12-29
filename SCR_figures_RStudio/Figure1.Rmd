@@ -1,0 +1,872 @@
+---
+title: "Figure 1 - A readthrough atlas from ribosome profiling"
+subtitle: "From per-gene Ribo-seq features to machine-learning calls, the 0-15 score, the tiers, and panels B-F"
+date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start (read this once)
+
+## What this notebook does
+
+Figure 1 introduces the readthrough (SCR) atlas: genes are scored for stop codon readthrough from ribosome profiling
+(Ribo-seq) data, and grouped into four confidence tiers. This notebook redoes that whole chain, step by step:
+
+**Part 1 - the catalogue (the basis of every figure of the paper)**
+
+1. **Model inputs.** For every gene, 32 Ribo-seq features describe where ribosome footprints lie: in the coding
+   sequence (CDS), in the readthrough extension (the region between the canonical stop and the next in-frame stop),
+   and in a control region after that second stop.
+2. **Machine learning.** Three models (boosted trees "GBM", logistic regression "LR", a small neural network "NNET")
+   learn to tell known readthrough genes (conserved SCR genes, from evolutionary studies) from genes that almost
+   certainly do not read through ("ultrastop" genes). Every other gene then gets a readthrough probability from
+   each model.
+3. **Score.** A gene called by at least one model becomes a candidate and gets a score from 0 to 15: the number of
+   models calling it (0-3) plus 12 yes/no pieces of supporting evidence (extension length, conservation, reads spanning
+   the stop codon, codon usage, a ribosome peak at the second stop...).
+4. **Tiers.** Score >= 12: tier 1; 9-11: tier 2; 6-8: tier 3; < 6: tier 4. New candidates need enough ribosome
+   footprints on their CDS to be kept.
+5. **Precision of each tier** (labels of panel B), from cross-validation.
+
+**Part 2 - the panels**
+
+| Panel | What it shows | Kind of plot |
+|---|---|---|
+| A | The approach (scheme) | drawn by hand, not computed (see the published page at the end) |
+| B | Distribution of the score; tiers as coloured bands; conserved SCR genes in green; estimated precision per tier | horizontal histogram |
+| C | How many new candidates each model calls, and their overlap | Venn diagram |
+| D | Model support per tier, and three Ribo-seq features of the tiers compared with ultrastop and non-SCR genes | stacked bars + violins |
+| E | Conservation and codon usage of the canonical CDS vs the SCR extension, per tier | paired violins |
+| F | Average Ribo-seq profile (metagene) around the start, the first stop and the second stop | lines |
+
+Every step checks itself against the paper's V06 tables (`expected/Figure1/`).
+
+## How to run it in RStudio
+
+1. Open `SCR_figures_RStudio.Rproj`; run `00_setup.Rmd` once on a new computer.
+2. Open this file and run the chunks **from top to bottom** (`Ctrl/Cmd+Shift+Enter` runs the current chunk). Part 1
+   takes about 2 minutes (training the three models takes most of it); Part 2 about 1 minute.
+3. **Part 2 can be run without Part 1.** It reads the catalogue that Part 1 wrote to `output/Figure1/`; if you have
+   not run Part 1, it reads the paper's catalogue instead and says so.
+4. **Knit** makes the full HTML report (`reports/Figure1.html`).
+
+## Levels of reproduction in this notebook
+
+| Step | Level reached here | What would be needed to go further |
+|---|---|---|
+| Ribo-seq features per gene (input of step 1) | given (processed input) | re-mapping 70+ Ribo-seq libraries and counting footprints (release step 2, server, hours) |
+| Model inputs, models, probabilities, score, tiers | **recomputed** | - |
+| Cross-validation (precision of the tiers) | by default read from the release run; **can be recomputed** with one switch (about 25 minutes) | - |
+| Score components "conservation" and "codon usage" | given (processed input) | whole-genome alignments of 23 *Drosophila* species; codon-usage calculation |
+| Panels B-E | **recomputed** from the catalogue | - |
+| Panel F (metagene) | plotted from the aggregated profiles | re-counting footprints around the stop codons from the BAM files (server) |
+
+## Styling
+
+The panels are drawn with the authors' original ggplot code for each panel (colours, sizes, themes), and saved at the
+original panel sizes. They were then arranged by hand on the published page, with some labels rewritten (for
+example "Conservation of stop" became "nt identity of stop"). The page assembly is not part of this notebook.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({
+  library(dplyr); library(tidyr); library(tibble)   # tables
+  library(caret); library(gbm); library(nnet)       # machine learning (caret drives gbm, glm and nnet)
+  library(ggplot2); library(ggvenn); library(ggsignif); library(ggnewscale)   # plots
+  library(patchwork); library(gridExtra); library(cowplot); library(scales); library(grid)
+})
+```
+
+The shared helpers (file paths, saving, comparison with the paper; nothing scientific):
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "Figure1"
+OUT <- make_output_dir(FIGURE)
+LABEL <- "Jungreis_detected_Ribo_detected"   # name of the label column: YES = conserved SCR gene, NO = ultrastop gene
+MODELS <- c("GBM", "LR", "NNET")
+# Set to TRUE to recompute the 5 x 5 cross-validation (25 model fits, about 25 minutes on one core).
+RUN_CROSS_VALIDATION <- FALSE
+```
+
+# Part 1 - From Ribo-seq features to the readthrough catalogue
+
+The code of Part 1 is the release pipeline `SCR_insects_paper/3_readthrough_prediction/` (scripts `0_` to `4_` and
+`lib_prediction.R`) and `4_readthrough_score/1_tier_precision_T5.R`, copied without changing any calculation; only
+the file paths differ and the steps are split into smaller chunks. Source of each chunk is given in its heading.
+
+## The input files
+
+| File | One row is ... | Made by |
+|---|---|---|
+| `riboseq_features_all_genes.tsv` | one region of one transcript (`region`: `main_orf` = CDS, `second_orf` = extension, `downstream_second` = control region after the 2nd stop) with its footprint statistics, pooled over all Ribo-seq libraries | release step 2 (from the BAM files) |
+| `ultrastop_features.tsv` | the same for the ultrastop genes (negative examples) | release step 2 |
+| `extension_lengths_annotation.gtf` | one piece of a readthrough extension (genome annotation) with its length | annotation |
+| `flybase_scr_genes_converted_to_old_version.tsv` | one conserved SCR gene (Jungreis et al. 2016), with its FlyBase ID of the annotation used | published list |
+| `CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv` | transcript, gene, CDS length | annotation |
+| `genes_with_stop_codon_in_CDS_Jungreis2016.tsv` | a gene with an in-frame stop codon inside its annotated CDS (removed unless conserved SCR) | annotation |
+| `cv_folds_reference.tsv` | one labelled gene and its fold (1-5) in each of the 5 cross-validation repeats | fixed split, release step 3.0 |
+| `info_about_positions_{main,second}.tsv` | one gene: stop codon and sequence identity across 23 *Drosophila* species | whole-genome alignments |
+| `SCR_supported_reads_all_genes.tsv` | one transcript and library: footprints spanning the stop codon | release step 2 |
+| `peak_at_second_stop.txt` | one transcript: fold change of footprints at the second stop | release step 2 |
+| `info_about_metrics_codon_usage.tsv` | one transcript: GC3 and codon adaptation index (CAI) of CDS and extension | sequence analysis |
+| `stop_to_sense_genes.tsv` | a gene whose stop codon is mutated to a sense codon in some species (excluded) | sequence analysis |
+| `screening_hits_medium_vs_low.tsv` | a hit of the reporter screen (always a candidate) | release step 5 |
+| `gene_symbols_org.Dm.eg.db_3.21.0.tsv` | gene ID -> gene symbol (from org.Dm.eg.db, see `data/README.md`) | Bioconductor |
+| `cv_heldout_probs_V06.tsv` | probability of each held-out gene in each cross-validation fit | release step 3.1 (recomputable below) |
+
+## Step 1 - model inputs (`0_build_model_inputs.R`)
+
+### Extension lengths and the list of conserved SCR genes
+
+```{r s1-extension}
+extension_gtf <- read.table(input_file("extension_lengths_annotation.gtf"), quote = "\"", comment.char = "", stringsAsFactors = FALSE)
+colnames(extension_gtf)[16] <- "second_orf_length"; colnames(extension_gtf)[13] <- "cds_id"
+extension_gtf <- extension_gtf %>% separate(cds_id, c("transcript_id", "trash1", "trash2"), sep = "_")
+# annotated length after trimming + the 6 nt trimmed at the ends, summed over the pieces of each transcript (decision S16)
+extension_lengths <- extension_gtf %>% group_by(transcript_id) %>% summarise(length = sum(second_orf_length) + 6)
+save_table(extension_lengths, "extension_lengths.tsv", raw = TRUE); check_table("extension_lengths.tsv")
+conserved_ids <- read.delim(input_file("flybase_scr_genes_converted_to_old_version.tsv"))$primary_old
+cat(length(conserved_ids), "conserved SCR genes in the published list\n")
+```
+
+### One row per gene: CDS, extension and control region side by side
+
+```{r s1-features}
+FORCED_TO_PREDICTION <- c("FBgn0030501", "FBgn0030350", "FBgn0032224")   # hard-coded in the original analysis (OQ34)
+FEATURES <- c(
+  "mean_coverage_main", "percentage_of_non_zero_bp_main", "gini_main",
+  "mean_coverage_second", "percentage_of_non_zero_bp_second", "gini_second",
+  "mean_coverage", "percentage_of_non_zero_bp", "gini", "gini_downstream_second_second_ration",
+  "minus_one_codon_main", "minus_two_codon_main", "minus_three_codon_main", "minus_four_codon_main",
+  "minus_one_codon_second", "minus_two_codon_second", "minus_three_codon_second", "minus_four_codon_second",
+  paste0("minus", 12:1, "_second"),
+  "gini_second_main_ration", "gini_drop_off_RT_rate")
+# suffix _main = CDS; _second = extension; no suffix = control region after the 2nd stop
+region_features <- read.delim(input_file("riboseq_features_all_genes.tsv"), stringsAsFactors = FALSE)
+ultrastop_features <- read.delim(input_file("ultrastop_features.tsv"), stringsAsFactors = FALSE)
+ultrastop_features <- ultrastop_features[!(ultrastop_features$SCR_status == "YES"), ]          # ultrastop transcripts that are conserved SCR are not negatives
+ultrastop_tids <- unique(ultrastop_features$transcript_id)
+region_features <- rbind(region_features, ultrastop_features)
+gene_features <- merge(region_features[region_features$region == "main_orf", ], region_features[region_features$region == "second_orf", ], "transcript_id", suffixes = c("_main", "_second"))
+gene_features <- merge(gene_features, region_features[region_features$region == "downstream_second", ], "transcript_id")
+gene_features <- gene_features[gene_features$mean_coverage_main != 0, ]                            # genes without any CDS footprint are removed
+gene_features$zero_ext <- gene_features$mean_coverage_second == 0                      # no footprint in the extension
+gene_features$main_second_ratio <- gene_features$mean_coverage_second / gene_features$mean_coverage_main
+gene_features$second_downstream_second_ratio <- gene_features$mean_coverage / gene_features$mean_coverage_second
+gene_features <- merge(gene_features, extension_lengths, "transcript_id")
+transcript_genes <- read.delim(input_file("CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv"), header = FALSE)
+colnames(transcript_genes) <- c("transcript_id", "gene_ID", "length_main_orf")
+gene_features <- merge(gene_features, transcript_genes, "transcript_id")
+cat(nrow(gene_features), "transcripts with CDS footprints;", sum(gene_features$zero_ext), "of them without extension footprints\n")
+```
+
+### Gini index: missing values and the depth adjustment
+
+The **Gini index** measures how unevenly footprints are spread along a region (0 = perfectly even, 1 = all in one
+spot). Real translation of an extension gives a fairly even spread; a few stray reads give a high Gini.
+Missing values are filled as in the Methods: missing control-region Gini -> the highest observed value; empty extension
+-> the highest value; an extension Gini of exactly 0 -> the smallest non-zero value. A depth-adjusted CDS Gini is also
+computed (the CDS Gini depends on how many reads a gene has); it is stored, but the final models use the raw value.
+
+```{r s1-gini}
+gene_features$gini <- ifelse(is.na(gene_features$gini), max(gene_features[!is.na(gene_features$gini), ]$gini), gene_features$gini)
+gene_features$gini_second <- ifelse(is.na(gene_features$gini_second) & gene_features$zero_ext, max(gene_features$gini_second, na.rm = TRUE), gene_features$gini_second)
+gene_features$gini_second <- ifelse(gene_features$gini_second == 0, min(gene_features[!(gene_features$gini_second == 0), ]$gini_second), gene_features$gini_second)
+# depth-adjusted CDS Gini: remove the trend with footprint density and CDS length (local regression, loess)
+gini_trend_fit <- loess(gini_main ~ log10(mean_coverage_main) + log10(length_of_region_main), data = gene_features[!gene_features$zero_ext, ], span = 0.5, degree = 1)
+median_depth_point <- data.frame(mean_coverage_main = median(gene_features$mean_coverage_main[!gene_features$zero_ext]), length_of_region_main = gene_features$length_of_region_main)
+gene_features$gini_main_raw <- gene_features$gini_main
+predicted_gini <- predict(gini_trend_fit, gene_features)
+if (anyNA(predicted_gini)) {   # genes outside the fitted range: evaluate the fit at the nearest edge
+  fitted_genes <- gene_features[!gene_features$zero_ext, ]; clamped_features <- gene_features
+  clamped_features$mean_coverage_main    <- pmin(pmax(clamped_features$mean_coverage_main,    min(fitted_genes$mean_coverage_main)),    max(fitted_genes$mean_coverage_main))
+  clamped_features$length_of_region_main <- pmin(pmax(clamped_features$length_of_region_main, min(fitted_genes$length_of_region_main)), max(fitted_genes$length_of_region_main))
+  predicted_gini[is.na(predicted_gini)] <- predict(gini_trend_fit, clamped_features[is.na(predicted_gini), ])
+}
+gene_features$gini_main <- gene_features$gini_main - predicted_gini + predict(gini_trend_fit, median_depth_point)
+stopifnot(all(is.finite(gene_features$gini_main)))
+# ratios between regions (e.g. extension Gini / CDS Gini, one of the strongest features)
+gene_features$gini_downstream_second_second_ration <- gene_features$gini / gene_features$gini_second
+gene_features$gini_second_main_ration <- gene_features$gini_second / gene_features$gini_main
+gene_features$gini_drop_off_RT_rate <- gene_features$gini_downstream_second_second_ration / gene_features$gini_second_main_ration
+```
+
+### Gene filters and the feature table
+
+```{r s1-filters}
+stop_in_cds <- read.delim(input_file("genes_with_stop_codon_in_CDS_Jungreis2016.tsv"), header = FALSE)
+colnames(stop_in_cds)[1:4] <- c("transcript.ID", "Gene.ID", "CDS_length", "Stop_position")
+gene_features <- gene_features[!(gene_features$gene_ID %in% stop_in_cds$Gene.ID) | (gene_features$gene_ID %in% conserved_ids), ]   # in-frame stop inside the CDS: out
+gene_features <- gene_features[!duplicated(gene_features$transcript_id), ]
+gene_features$SCR_status <- ifelse(gene_features$gene_ID %in% conserved_ids, "YES", "NO")
+gene_features <- gene_features[!gene_features$zero_ext | gene_features$transcript_id %in% ultrastop_tids | gene_features$gene_ID %in% conserved_ids, ]   # no extension reads: labelled genes only
+save_table(gene_features, "feature_table.tsv", raw = TRUE); check_table("feature_table.tsv")
+cat(nrow(gene_features), "genes in the feature table\n")
+```
+
+### Labelled genes, genes to predict, and the feature matrix
+
+```{r s1-labels}
+gene_features <- gene_features[gene_features$length >= 15, ]                                       # extensions shorter than 15 nt: out
+gene_features$Jungreis_detected_Ribo_detected <- ifelse(gene_features$gene_ID %in% conserved_ids, "YES", "NO")
+genes_for_training <- as.character(unique(gene_features[((gene_features$transcript_id %in% ultrastop_tids) | gene_features$Jungreis_detected_Ribo_detected == "YES") &
+                                              !(gene_features$gene_ID %in% FORCED_TO_PREDICTION), ]$gene_ID))
+genes_to_test <- as.character(na.omit(unique(gene_features[!(gene_features$gene_ID %in% genes_for_training) | gene_features$gene_ID %in% FORCED_TO_PREDICTION, ]$gene_ID)))
+all_gene_ids <- c(genes_for_training, genes_to_test)
+gene_sets <- data.frame(gene_ID = all_gene_ids, role = rep(c("training", "prediction"), c(length(genes_for_training), length(genes_to_test))),
+                        label = ifelse(all_gene_ids %in% conserved_ids, "conserved_SCR",
+                                       ifelse(all_gene_ids %in% gene_features$gene_ID[gene_features$transcript_id %in% ultrastop_tids], "ultrastop", "unlabelled")))
+save_table(gene_sets, "gene_sets.tsv", raw = TRUE); check_table("gene_sets.tsv")
+table(gene_sets$role, gene_sets$label)
+# feature matrix: one row per gene, the 32 features + the label; missing values (from noise removal) -> 0
+feature_matrix <- as.data.frame(gene_features[, c("gene_ID", FEATURES, "Jungreis_detected_Ribo_detected")])
+feature_matrix[is.na(feature_matrix)] <- 0
+rownames(feature_matrix) <- feature_matrix$gene_ID; feature_matrix <- na.omit(feature_matrix); feature_matrix <- feature_matrix[, -1]
+# model_table: the label column plus the 32 features (one row per gene), as given to the models
+dummy_encoder <- dummyVars(Jungreis_detected_Ribo_detected ~ ., data = feature_matrix)    # identity here; fixes the column order (as originally)
+model_table <- as_tibble(predict(dummy_encoder, newdata = feature_matrix))
+model_table <- cbind(Jungreis_detected_Ribo_detected = feature_matrix$Jungreis_detected_Ribo_detected, model_table); rownames(model_table) <- rownames(feature_matrix)
+stopifnot(ncol(model_table) == length(FEATURES) + 1)
+cat("feature matrix:", nrow(model_table), "genes x", ncol(model_table) - 1, "features\n")
+```
+
+### Cross-validation folds (fixed)
+
+The labelled genes were split once into 5 folds, 5 times (balanced for label, extension reads and expression). The
+final analysis reuses that split; CDS density and the "no extension reads" flag are taken from this feature table.
+
+```{r s1-folds}
+# gene_feature_table: the feature table with one row per gene, used to look up a gene's values
+gene_feature_table <- read.delim(file.path(OUT, "feature_table.tsv")); gene_feature_table <- gene_feature_table[!duplicated(gene_feature_table$gene_ID), ]   # read back from text, as the original
+cds_density <- setNames(gene_feature_table$mean_coverage_main, gene_feature_table$gene_ID); no_extension_reads <- setNames(gene_feature_table$zero_ext, gene_feature_table$gene_ID)
+labelled_ids <- rownames(model_table)[rownames(model_table) %in% genes_for_training]
+cv_folds <- read.delim(input_file("cv_folds_reference.tsv"), stringsAsFactors = FALSE)
+cv_folds <- cv_folds[cv_folds$gene_ID %in% labelled_ids, ]; stopifnot(setequal(cv_folds$gene_ID, labelled_ids))
+cv_folds$cds <- unname(cds_density[cv_folds$gene_ID]); cv_folds$zero <- unname(no_extension_reads[cv_folds$gene_ID])
+save_table(cv_folds, "cv_folds.tsv", raw = TRUE); check_table("cv_folds.tsv")
+table(label = cv_folds$y, extension_reads = !cv_folds$zero)
+```
+
+## Step 2 - the three models (`lib_prediction.R`, `2_final_model.R`)
+
+### The model inputs as the models see them
+
+The models use the **raw** CDS Gini (not the depth-adjusted one), so the two Gini ratios that contain it are recomputed.
+
+```{r s2-inputs}
+model_inputs <- model_table
+model_inputs[[LABEL]] <- factor(model_inputs[[LABEL]], levels = c("YES", "NO"))
+gene_feature_table <- gene_feature_table[match(rownames(model_inputs), gene_feature_table$gene_ID), ]; stopifnot(identical(gene_feature_table$gene_ID, rownames(model_inputs)))
+stopifnot(max(abs(gene_feature_table$gini_second / model_inputs$gini_main - model_inputs$gini_second_main_ration)) < 1e-9)   # matrix holds the adjusted Gini
+model_inputs$gini_main <- gene_feature_table$gini_main_raw
+model_inputs$gini_second_main_ration <- model_inputs$gini_second / model_inputs$gini_main
+model_inputs$gini_drop_off_RT_rate <- model_inputs$gini_downstream_second_second_ration / model_inputs$gini_second_main_ration
+stopifnot(all(is.finite(as.matrix(model_inputs[, names(model_inputs) != LABEL]))))
+cds_density_all <- setNames(gene_feature_table$mean_coverage_main, gene_feature_table$gene_ID); no_extension_reads_all <- setNames(gene_feature_table$zero_ext, gene_feature_table$gene_ID)
+training_ids <- gene_sets$gene_ID[gene_sets$role == "training"]; prediction_ids <- gene_sets$gene_ID[gene_sets$role == "prediction"]
+```
+
+### The training function
+
+How the models are trained:
+
+- **Equal weight per class:** YES and NO genes each get half of the total weight, whatever their numbers.
+- **Expression matching:** highly expressed genes give clearer Ribo-seq features. So that the models do not simply learn
+  "high expression = readthrough", the NO genes are re-weighted so that their CDS footprint density has the same
+  distribution as the YES genes (10 density classes).
+- **Tuning:** caret tries a few settings of each model and keeps the best, judged by 10-fold cross-validation
+  repeated 5 times inside the training genes.
+- **Seeds:** `set.seed(1650)` before GBM and NNET makes the random parts (fold splits, starting weights) reproducible.
+- A model "calls" a gene when its probability of YES is >= 0.5.
+
+```{r s2-functions}
+train_three_models <- function(train_data, cds_density) {
+  class_counts <- table(train_data[[LABEL]])
+  sample_weights <- ifelse(train_data[[LABEL]] == "YES", (1 / class_counts[1]) * 0.5 * 1000, (1 / class_counts[2]) * 0.5 * 1000)   # equal weight per class
+  log_density <- log10(cds_density[rownames(train_data)]); stopifnot(!anyNA(log_density))                                       # expression matching
+  density_bins <- cut(log_density, unique(quantile(log_density, seq(0, 1, 0.1))), include.lowest = TRUE)
+  is_positive <- train_data[[LABEL]] == "YES"
+  positive_bin_share <- prop.table(table(density_bins[is_positive])); negative_bin_share <- prop.table(table(density_bins[!is_positive]))
+  match_weights <- ifelse(is_positive, 1, as.numeric(positive_bin_share[as.character(density_bins)] / negative_bin_share[as.character(density_bins)]))
+  match_weights[!is_positive & !is.finite(match_weights)] <- 0
+  match_weights[!is_positive] <- match_weights[!is_positive] / mean(match_weights[!is_positive])
+  sample_weights <- as.numeric(sample_weights * match_weights)
+  cv_control <- trainControl(method = "repeatedcv", number = 10, repeats = 5,
+                       summaryFunction = twoClassSummary, classProbs = TRUE, savePredictions = "final")
+  set.seed(1650)
+  gbm_fit <- train(Jungreis_detected_Ribo_detected ~ ., data = train_data, method = "gbm",
+                   weights = sample_weights, verbose = FALSE, trControl = cv_control, preProcess = NULL)
+  lr_fit <- train(Jungreis_detected_Ribo_detected ~ ., data = train_data, method = "glm",
+                  trControl = cv_control, weights = sample_weights, preProcess = c("center", "scale"))
+  set.seed(1650)
+  nnet_fit <- train(Jungreis_detected_Ribo_detected ~ ., data = train_data, method = "nnet",
+                    trControl = cv_control, weights = sample_weights, preProcess = c("center", "scale"), trace = FALSE)
+  list(GBM = gbm_fit, LR = lr_fit, NNET = nnet_fit)
+}
+# probability of "YES" (readthrough) for each gene (rows) from each of the three models (columns)
+predict_readthrough_prob <- function(models, newdata) {
+  prob_matrix <- sapply(models, function(model) predict(model, newdata = newdata, type = "prob")[, "YES"]); rownames(prob_matrix) <- rownames(newdata); prob_matrix
+}
+# train on the labelled genes of `available_genes` that have extension reads, predict `predict_ids`
+train_and_predict <- function(available_genes, predict_ids) {
+  feature_names <- setdiff(names(model_inputs), LABEL)
+  selected_ids <- available_genes$gene_ID[!available_genes$zero]
+  selected_ids <- rownames(model_inputs)[rownames(model_inputs) %in% selected_ids]          # matrix order (drives caret's inner folds)
+  training_data <- model_inputs[selected_ids, c(feature_names, LABEL)]
+  models <- train_three_models(training_data, cds_density_all)
+  list(probs = predict_readthrough_prob(models, model_inputs[predict_ids, feature_names]), mods = models, selected = selected_ids)
+}
+```
+
+### Train the final models and predict every gene (about 1 minute)
+
+```{r s2-train}
+labelled_genes <- cv_folds[, c("gene_ID", "y", "cds", "zero")]
+stopifnot(setequal(labelled_genes$gene_ID, training_ids))
+start_time <- Sys.time()
+final_model <- train_and_predict(labelled_genes, c(prediction_ids, labelled_genes$gene_ID))
+cat("trained on", length(final_model$selected), "genes in", round(difftime(Sys.time(), start_time, units = "secs")), "s\n")
+sapply(final_model$mods, function(model) paste(names(model$bestTune), unlist(model$bestTune), sep = "=", collapse = ", "))   # chosen settings
+probabilities <- final_model$probs
+save_table(data.frame(gene_ID = rownames(probabilities), probabilities, row.names = NULL), "probabilities.tsv", raw = TRUE)
+save_table(data.frame(gene_ID = final_model$selected, class = labelled_genes$y[match(final_model$selected, labelled_genes$gene_ID)], cds_density = cds_density_all[final_model$selected],
+                      zero_ext = no_extension_reads_all[final_model$selected]), "training_genes.tsv", raw = TRUE)
+check_table("probabilities.tsv"); check_table("training_genes.tsv")
+cat("genes to predict called by >= 1 model:", sum(rowSums(probabilities[prediction_ids, ] >= .5) > 0), "\n")
+```
+
+If `probabilities.tsv` is "equal (tolerance)" or slightly different on your computer, the cause is numerical (another
+version of a maths library); look at whether any gene changes side of 0.5 in the next checks.
+
+## Step 3 - candidates and the 0-15 score (`3_score_candidates.R`)
+
+### The 12 score components
+
+Each component counts 1 when the gene's value is at least the **25th percentile of the conserved SCR genes called by
+all three models** (the "reference" genes), else 0:
+
+| Component | Meaning |
+|---|---|
+| `length_second_orf` | length of the extension (nt) |
+| `stop_codon_identity_nt.main` / `.second` | conservation of the canonical stop / of the second stop across species |
+| `mean_spanning_stop_codon` / `_in_frame` | Ribo-seq reads covering the stop codon (all / in frame) |
+| `GC3_main` / `GC3_second` | GC content at third codon positions, CDS / extension |
+| `CAI_main` / `CAI_second` | codon adaptation index, CDS / extension |
+| `seq_identity_nt.second` / `seq_identity_prot.second` | nucleotide / amino-acid conservation of the extension |
+| `fold_change` | ribosome peak at the second stop |
+
+```{r s3-components}
+conservation <- merge(read.delim(input_file("info_about_positions_main.tsv")), read.delim(input_file("info_about_positions_second.tsv")),
+              "gene_ID", suffixes = c(".main", ".second"))
+spanning_reads <- read.delim(input_file("SCR_supported_reads_all_genes.tsv")) %>% group_by(cds_id, nt_in_stop) %>%
+  mutate(mean_spanning_stop_codon = mean(second_orf_reads_spanning_stop_codon),
+         mean_spanning_stop_codon_in_frame = mean(second_orf_reads_spanning_stop_codon_in_frame)) %>% ungroup()
+spanning_reads <- spanning_reads[!duplicated(spanning_reads$cds_id), ]; spanning_reads$transcript_id <- sub("_.*", "", spanning_reads$cds_id)
+codon_usage <- read.delim(input_file("info_about_metrics_codon_usage.tsv")) %>% mutate(across(where(is.numeric), ~ signif(.x, 3)))
+second_stop_peak <- read.delim(input_file("peak_at_second_stop.txt"))
+SCORE_COMPONENTS <- c(length_second_orf = "second_orf_length_score", stop_codon_identity_nt.main = "SC_main_conservation_score",
+  stop_codon_identity_nt.second = "SC_second_conservation_score", mean_spanning_stop_codon = "mean_spanning_stop_codon_score",
+  mean_spanning_stop_codon_in_frame = "mean_spanning_stop_codon_in_frame_score", GC3_main = "GC3_main_score",
+  GC3_second = "GC3_second_score", CAI_main = "CAI_main_score", CAI_second = "CAI_second_score",
+  seq_identity_nt.second = "seq_identity_nt.second_score", seq_identity_prot.second = "seq_identity_prot.second_score",
+  fold_change = "fold_change_score")
+IGNORE_NA <- c(CAI_second = TRUE, seq_identity_prot.second = TRUE, fold_change = TRUE)   # components where missing values are ignored
+mutated_stop_genes <- unique(read.delim(input_file("stop_to_sense_genes.tsv"))$gene_ID)
+screen_hits <- read.delim(input_file("screening_hits_medium_vs_low.tsv"))
+symbols <- read.delim(input_file("gene_symbols_org.Dm.eg.db_3.21.0.tsv"))
+FORCED_CONSERVED <- c("FBgn0032224", "FBgn0030501")   # as in the original code
+any_model_calls <- function(d) d$pred_GBM == "YES" | d$pred_LR == "YES" | d$pred_NNET == "YES"
+```
+
+### Model calls
+
+Conserved SCR genes are judged by their own (in-sample) calls; all other genes by the prediction.
+
+```{r s3-calls}
+labelled_with_reads <- cv_folds$gene_ID[!cv_folds$zero]
+kept_ids <- c(prediction_ids, labelled_with_reads); to_yes_no <- function(v) ifelse(v >= 0.5, "YES", "NO")
+predictions <- data.frame(gene_ID = kept_ids, role = ifelse(kept_ids %in% prediction_ids, "prediction", "training_in_sample"),
+                 label = as.character(model_inputs[kept_ids, LABEL]),
+                 pred_GBM = to_yes_no(probabilities[kept_ids, "GBM"]), pred_LR = to_yes_no(probabilities[kept_ids, "LR"]), pred_NNET = to_yes_no(probabilities[kept_ids, "NNET"]))
+predictions$transcript_id <- gene_feature_table$transcript_id[match(predictions$gene_ID, gene_feature_table$gene_ID)]
+predictions$how_many_models_predicted <- rowSums(predictions[, c("pred_GBM", "pred_LR", "pred_NNET")] == "YES")
+save_table(predictions, "predictions.tsv", raw = TRUE); check_table("predictions.tsv")
+table(role = predictions$role, models_calling = predictions$how_many_models_predicted)
+```
+
+### Candidates and their score
+
+```{r s3-score}
+predicted_rows <- predictions[predictions$role == "prediction", ]; training_rows <- predictions[predictions$role == "training_in_sample", ]
+candidate_ids <- unique(c(predicted_rows[any_model_calls(predicted_rows) | predicted_rows$gene_ID %in% screen_hits$gene_ID, ]$transcript_id,
+                 training_rows[any_model_calls(training_rows) & training_rows$label == "YES", ]$transcript_id))
+candidates <- merge(data.frame(transcript_id = candidate_ids), transcript_genes, "transcript_id")
+candidates$symbol <- symbols$symbol[match(candidates$gene_ID, symbols$gene_ID)]          # (production: org.Dm.eg.db::mapIds, same values)
+candidates <- merge(candidates, extension_lengths, "transcript_id", all = TRUE); colnames(candidates)[colnames(candidates) == "length"] <- "length_second_orf"
+candidates <- merge(candidates, conservation, "gene_ID"); candidates <- candidates[, colSums(!is.na(candidates)) > 0]
+candidates <- merge(candidates, spanning_reads[, c("transcript_id", "mean_spanning_stop_codon", "mean_spanning_stop_codon_in_frame")], "transcript_id")
+is_conserved <- candidates$gene_ID %in% conserved_ids
+called_by_model <- function(col) (candidates$gene_ID %in% predicted_rows$gene_ID[predicted_rows[[col]] == "YES"] & (!is_conserved | candidates$gene_ID %in% FORCED_CONSERVED)) |
+  (candidates$gene_ID %in% training_rows$gene_ID[training_rows[[col]] == "YES"] & is_conserved)
+candidates$Jungreis_predicted <- is_conserved
+candidates$gbm_predicted <- called_by_model("pred_GBM"); candidates$nnet_predicted <- called_by_model("pred_NNET"); candidates$lg_predicted <- called_by_model("pred_LR")
+candidates$how_many_models_predicted <- candidates$gbm_predicted + candidates$nnet_predicted + candidates$lg_predicted
+candidates <- merge(candidates, codon_usage[, c("GC3_main", "GC3_second", "transcript_id")], "transcript_id", all.x = TRUE)
+candidates <- merge(candidates, codon_usage[, c("CAI_main", "CAI_second", "transcript_id")], "transcript_id", all.x = TRUE)
+candidates <- merge(candidates, second_stop_peak, "transcript_id", all.x = TRUE); candidates <- unique(candidates); candidates <- candidates[!duplicated(candidates$transcript_id), ]
+# thresholds: 25th percentile of the reference genes (conserved SCR, called by all 3 models)
+reference_genes <- candidates[candidates$Jungreis_predicted & candidates$how_many_models_predicted == 3, ]
+thresholds <- sapply(names(SCORE_COMPONENTS), function(component) quantile(reference_genes[[component]], .25, na.rm = isTRUE(IGNORE_NA[component]), names = FALSE))
+for (component in names(SCORE_COMPONENTS)) candidates[[SCORE_COMPONENTS[[component]]]] <- ifelse(candidates[[component]] >= thresholds[[component]], 1, 0)
+candidates$final_score <- apply(candidates[, c("how_many_models_predicted", unname(SCORE_COMPONENTS))], 1, function(score_values) sum(score_values, na.rm = TRUE))
+candidates <- candidates[order(-candidates$final_score), ]; candidates$mutation_to_sense <- candidates$gene_ID %in% mutated_stop_genes
+candidates$tier_group <- cut(candidates$final_score, c(0, 3, 7, 11, 15), labels = c("tier4", "tier3", "tier2", "tier1"))   # preprint tiers (kept as a column)
+unfiltered_candidates <- candidates[candidates$how_many_models_predicted >= 1 & !candidates$mutation_to_sense, ]
+unfiltered_candidates$strategy <- "A1w"
+save_table(unfiltered_candidates, "scored_candidates_unfiltered.tsv", raw = TRUE)
+save_table(data.frame(metric = names(SCORE_COMPONENTS), threshold_q25 = unname(thresholds), n_reference = nrow(reference_genes), strategy = "A1w"), "score_thresholds.tsv", raw = TRUE)
+check_table("scored_candidates_unfiltered.tsv"); check_table("score_thresholds.tsv")
+data.frame(component = names(SCORE_COMPONENTS), threshold = signif(unname(thresholds), 3), n_reference_genes = nrow(reference_genes))
+```
+
+## Step 4 - expression filter and tiers (`4_final_catalogue.R`)
+
+A **new** candidate (not a known conserved SCR gene) is kept only if its CDS has enough footprints (CDS density >= 0.001);
+below that, readthrough evidence is unreliable. Tiers: score >= 12 tier 1, 9-11 tier 2, 6-8 tier 3, < 6 tier 4.
+
+```{r s4-catalogue}
+MIN_CDS <- 1e-3; TIER_BOUNDS <- c(12, 9, 6)
+tier_of_score <- function(score, bounds) ifelse(score >= bounds[1], "tier1", ifelse(score >= bounds[2], "tier2", ifelse(score >= bounds[3], "tier3", "tier4")))
+candidates <- read.delim(file.path(OUT, "scored_candidates_unfiltered.tsv"), stringsAsFactors = FALSE, check.names = FALSE)   # read back, as the original
+stopifnot(all(candidates$how_many_models_predicted >= 1), !any(candidates$mutation_to_sense))
+candidates$cds_density <- unname(cds_density[candidates$gene_ID]); stopifnot(!anyNA(candidates$cds_density))
+passes_filter <- candidates$Jungreis_predicted | candidates$cds_density >= MIN_CDS
+candidates$tier_group_12_8_4 <- as.character(candidates$tier_group)
+candidates$tier_group <- tier_of_score(candidates$final_score, TIER_BOUNDS); candidates$score_max <- 15; candidates$tier_boundaries <- "12/9/6"; candidates$min_cds_novel <- MIN_CDS
+save_table(candidates[passes_filter, ], "scored_candidates_T3.tsv", raw = TRUE); save_table(candidates[!passes_filter, ], "novel_removed_lowCDS.tsv", raw = TRUE)
+check_table("scored_candidates_T3.tsv"); check_table("novel_removed_lowCDS.tsv")
+cat(sum(passes_filter), "genes in the catalogue (", sum(candidates$Jungreis_predicted[passes_filter]), "conserved SCR );", sum(!passes_filter), "removed by the expression filter\n")
+table(factor(candidates$tier_group[passes_filter], paste0("tier", 1:4)))
+```
+
+**Check:** the paper's catalogue has 2,377 genes in tiers of 295 / 704 / 946 / 432.
+
+## Step 5 - how reliable is each tier? (cross-validation and `1_tier_precision_T5.R`)
+
+In cross-validation, the labelled genes are split in 5 parts; the models are trained on 4 parts and asked about the
+5th, which they have not seen. Repeated with 5 different splits, this gives 25 fits. For the held-out genes we know
+the truth, so we can measure: of the genes called by exactly 1, 2 or 3 models, which fraction are real readthrough
+genes (**precision**)? Each tier mixes genes called by 1, 2 or 3 models, so its estimated precision is the weighted mean.
+Caveat: precision is measured on labelled genes (about half are positives); among unlabelled genes the true share of
+readthrough genes is unknown and probably lower, so these are estimates.
+
+### (Optional) recompute the cross-validation
+
+Runs only if you set `RUN_CROSS_VALIDATION <- TRUE` in the "settings" chunk (about 25 minutes). Otherwise the next
+chunk reads the held-out probabilities of the release run.
+
+```{r s5-cv, eval = RUN_CROSS_VALIDATION}
+cv_results <- list()
+for (repeat_number in 1:5) for (k in 1:5) {
+  held_out <- cv_folds[[paste0("rep", repeat_number)]] == k                                   # genes held out in this fit
+  fold_fit <- train_and_predict(labelled_genes[!held_out, ], labelled_genes$gene_ID[held_out])
+  fold_probs <- data.frame(gene_ID = rownames(fold_fit$probs), fold_fit$probs, check.names = FALSE, row.names = NULL)
+  cv_results[[length(cv_results) + 1]] <- cbind(data.frame(rep = repeat_number, fold = k), pivot_longer(fold_probs, -gene_ID, names_to = "model", values_to = "prob"))
+  cat("repeat", repeat_number, "fold", k, "done\n")
+}
+heldout <- bind_rows(cv_results)
+save_table(heldout, "cv_heldout_probs.tsv", raw = TRUE)
+# compare with the release run
+release_heldout <- read.delim(input_file("cv_heldout_probs_V06.tsv"))
+comparison <- merge(heldout, release_heldout, by = c("rep", "fold", "gene_ID", "model"))
+cat("largest difference in probability:", signif(max(abs(comparison$prob.x - comparison$prob.y)), 3),
+    "; calls that change side of 0.5:", sum((comparison$prob.x >= .5) != (comparison$prob.y >= .5)), "of", nrow(comparison), "\n")
+```
+
+### Precision by number of agreeing models
+
+```{r s5-agreement}
+heldout_file <- if (RUN_CROSS_VALIDATION) file.path(OUT, "cv_heldout_probs.tsv") else input_file("cv_heldout_probs_V06.tsv")
+cat("held-out probabilities read from:", heldout_file, "\n")
+evaluated_genes <- cv_folds$gene_ID[!cv_folds$zero]; label_of_gene <- setNames(cv_folds$y, cv_folds$gene_ID)
+models_calling <- read.delim(heldout_file) %>% filter(gene_ID %in% evaluated_genes) %>%
+  group_by(rep, gene_ID) %>% summarise(k = sum(prob >= .5), .groups = "drop")      # k = number of models calling the gene
+stopifnot(nrow(models_calling) == 5 * length(evaluated_genes))
+agreement <- models_calling %>% mutate(y = label_of_gene[gene_ID] == "YES") %>% group_by(how_many_models_predicted = k) %>%
+  summarise(n = n() / 5, positives = sum(y) / 5, negatives = sum(!y) / 5, .groups = "drop") %>% mutate(precision = positives / n)
+save_table(agreement, "validation_agreement.tsv", raw = TRUE); check_table("validation_agreement.tsv")
+agreement
+```
+
+### Estimated precision of each tier (Suppl. Table T5; labels of panel B)
+
+```{r s5-precision}
+agree <- read.delim(file.path(OUT, "validation_agreement.tsv"))   # read back from text, as the original (last-digit rounding)
+agree$estimated_error <- agree$negatives / agree$n
+catalogue <- read.delim(file.path(OUT, "scored_candidates_T3.tsv"), stringsAsFactors = FALSE)
+tier_precision <- catalogue %>% count(tier_group, how_many_models_predicted) %>%
+  left_join(agree[, c("how_many_models_predicted", "precision", "estimated_error")], by = "how_many_models_predicted") %>%
+  group_by(tier_group) %>%
+  summarise(n_genes = sum(n), n_1_model = sum(n[how_many_models_predicted == 1]), n_2_models = sum(n[how_many_models_predicted == 2]),
+            n_3_models = sum(n[how_many_models_predicted == 3]), estimated_precision = sum(n * precision) / sum(n),
+            estimated_error_rate = sum(n * estimated_error) / sum(n), .groups = "drop") %>% arrange(tier_group)
+tier_precision$estimated_precision_rounded <- round(tier_precision$estimated_precision, 3)
+save_table(tier_precision, "tier_precision_T5.tsv", raw = TRUE); check_table("tier_precision_T5.tsv")
+tier_precision
+```
+
+# Part 2 - The panels (`7_figures/main/fig1_BCDE.R`, `fig1F_metagene.R`)
+
+## Which catalogue is used
+
+```{r p-source}
+from_part1 <- all(file.exists(file.path(OUT, c("scored_candidates_T3.tsv", "feature_table.tsv", "tier_precision_T5.tsv"))))
+read_result <- function(name) if (from_part1) read.delim(file.path(OUT, name), stringsAsFactors = FALSE) else
+  read.delim(expected_file(FIGURE, name), stringsAsFactors = FALSE)
+cat(if (from_part1) "Using the catalogue recomputed in Part 1 (output/Figure1/)." else
+      "Part 1 was not run: using the paper's catalogue (expected/Figure1/).", "\n")
+scored <- read_result("scored_candidates_T3.tsv")
+feature_table <- read_result("feature_table.tsv")
+tier_precision <- read_result("tier_precision_T5.tsv")
+utr3_lengths <- read.table(input_file("3utrs_length"), quote = "\"", comment.char = ""); colnames(utr3_lengths) <- c("length_three_utr", "transcript_id")
+utr5_lengths <- read.table(input_file("5utrs_length"), quote = "\"", comment.char = ""); colnames(utr5_lengths) <- c("length_five_utr", "transcript_id")
+ultrastop_features <- read.delim(input_file("ultrastop_features.tsv"), stringsAsFactors = FALSE)
+```
+
+The production script also records a list of key numbers (`fig1_numbers.tsv`); the same list is built here, in the
+same order, with `add_number()`.
+
+```{r p-groups}
+key_numbers <- list(); add_number <- function(panel, item, value) key_numbers[[length(key_numbers) + 1]] <<- data.frame(panel, item, value = as.character(value))
+# ultrastop reference (user decision 2026-12-03): ultrastop transcripts that are not conserved SCR and have CDS and
+# extension coverage > 0 (as the v1 ML script)
+ULTRA_RULE <- "v1_nonzero"
+ultrastop_ids <- unique(ultrastop_features$transcript_id)
+ultrastop_ids <- setdiff(ultrastop_ids, ultrastop_features$transcript_id[ultrastop_features$SCR_status == "YES"])
+SCORE_MAX <- scored$score_max[1]
+# catalogue: the genes called by at least one model, with score and tier
+catalogue <- scored %>% mutate(tier_group = as.character(tier_group), Jungreis_predicted = as.character(Jungreis_predicted)) %>%
+  filter(how_many_models_predicted != 0)
+min_score_per_tier <- sapply(c("tier1", "tier2", "tier3"), function(tier) min(catalogue$final_score[catalogue$tier_group == tier]))   # lowest score of each tier
+min_score_per_tier
+```
+
+## Panel B - the score histogram
+
+**What it shows.** How many genes have each score, for conserved SCR genes (green) and all others (white). The tier
+bands show where the tier boundaries lie, and each tier is labelled with its size and estimated precision.
+Expected: most conserved SCR genes have high scores, so they sit in tier 1-2.
+
+```{r B-plot, fig.width = 5, fig.height = 5}
+panel_b <- ggplot(catalogue, aes(x = final_score, fill = Jungreis_predicted, color = Jungreis_predicted)) +
+  annotate("rect", xmin = min_score_per_tier[["tier1"]] - 0.5, xmax = SCORE_MAX + 1, ymin = -Inf, ymax = Inf, fill = "#5e3c99", alpha = 0.6) +
+  annotate("rect", xmin = min_score_per_tier[["tier2"]] - 0.5, xmax = min_score_per_tier[["tier1"]] - 0.5, ymin = -Inf, ymax = Inf, fill = "#b2abd2", alpha = 0.6) +
+  annotate("rect", xmin = min_score_per_tier[["tier3"]] - 0.5, xmax = min_score_per_tier[["tier2"]] - 0.5, ymin = -Inf, ymax = Inf, fill = "#fdb863", alpha = 0.6) +
+  annotate("rect", xmin = 0, xmax = min_score_per_tier[["tier3"]] - 0.5, ymin = -Inf, ymax = Inf, fill = "#e66101", alpha = 0.6) +
+  geom_histogram(binwidth = 1, center = 0, position = position_dodge(width = 1), color = "black") +
+  scale_fill_manual(values = c("white", "#1D700F"), labels = c("FALSE" = "Other", "TRUE" = "Conserved SCR")) +
+  scale_x_continuous(breaks = 1:SCORE_MAX, expand = c(0, 0), limits = c(0, SCORE_MAX + 1)) +
+  coord_flip() + labs(x = "SCR score", y = "N genes", fill = NULL) +
+  theme_classic(base_size = 20) +
+  theme(legend.position = "top", legend.title = element_text(size = 20), legend.text = element_text(size = 20),
+        axis.title = element_text(size = 20, color = "black"), axis.text = element_text(size = 18, color = "black"),
+        panel.border = element_blank(), axis.line = element_line(linewidth = 0.6), plot.margin = margin(10, 15, 10, 10))
+panel_b
+```
+
+```{r B-numbers}
+score_counts <- catalogue %>% count(final_score, Jungreis_predicted)
+add_number("B", "score_max", SCORE_MAX); for (tier in names(min_score_per_tier)) add_number("B", paste0("min_score_", tier), min_score_per_tier[[tier]])
+for (tier in c("tier1", "tier2", "tier3", "tier4")) {
+  precision <- tier_precision$estimated_precision[tier_precision$tier_group == tier]
+  add_number("B", paste0(tier, " label"), sprintf("%d (%.1f%%)", sum(catalogue$tier_group == tier), 100 * precision))
+}
+bind_rows(key_numbers)   # the tier labels of the page: "295 (82.4%)" ...
+save_table(score_counts, "fig1B_data.tsv", raw = TRUE); save_panel(panel_b, "fig1B_score_histogram", 5, 5)
+check_table("fig1B_data.tsv")
+```
+
+## Panel C - agreement between the three models
+
+**What it shows.** For the new candidates only (genes that were not used to train the models), how many are called
+by each model and by several. Genes called by all three are the most robust predictions.
+
+```{r C-plot, fig.width = 6, fig.height = 5}
+new_candidates <- catalogue %>% filter(Jungreis_predicted == "FALSE")
+model_gene_sets <- list(GBM = new_candidates$gene_ID[new_candidates$gbm_predicted], LG = new_candidates$gene_ID[new_candidates$lg_predicted], NNET = new_candidates$gene_ID[new_candidates$nnet_predicted])
+panel_c <- ggvenn(model_gene_sets, fill_color = c("white", "white", "white"), fill_alpha = 0.3, stroke_size = 0.6, set_name_size = 5,
+             text_size = 5, show_percentage = FALSE) + theme_void() +
+  theme(legend.position = "none", plot.title = element_text(hjust = 0.5, size = 24, face = "bold"), plot.margin = margin(10, 10, 10, 10))
+panel_c
+```
+
+```{r C-numbers}
+by_gbm <- new_candidates$gbm_predicted; by_lr <- new_candidates$lg_predicted; by_nnet <- new_candidates$nnet_predicted
+venn_counts <- c(GBM_only = sum(by_gbm & !by_lr & !by_nnet), LR_only = sum(!by_gbm & by_lr & !by_nnet), NNET_only = sum(!by_gbm & !by_lr & by_nnet), GBM_LR = sum(by_gbm & by_lr & !by_nnet),
+          GBM_NNET = sum(by_gbm & !by_lr & by_nnet), LR_NNET = sum(!by_gbm & by_lr & by_nnet), all_three = sum(by_gbm & by_lr & by_nnet))
+for (region in names(venn_counts)) add_number("C", region, venn_counts[[region]])
+add_number("A", "unlabelled candidates", nrow(new_candidates))
+save_table(data.frame(region = names(venn_counts), n = venn_counts), "fig1C_data.tsv", raw = TRUE); save_panel(panel_c, "fig1C_venn_models", 6, 5)
+check_table("fig1C_data.tsv")
+venn_counts
+```
+
+## Panel D - model support and Ribo-seq features per tier
+
+**What it shows.** Left: in each tier, the share of genes called by 1, 2 or 3 models. Right: three Ribo-seq features,
+for the four tiers, the ultrastop genes (negative control) and non-SCR genes:
+
+- **Gini ratio** extension / CDS: an extension that is really translated has evenly spread footprints, like a CDS
+  (ratio near 1); stray reads give a high ratio.
+- **% of the extension covered by reads.**
+- **Ribosome density in the extension** (mean footprints per nucleotide).
+
+Each tier and non-SCR group is compared with the ultrastop genes (Wilcoxon rank-sum test; \*\*\* P < 0.001,
+\*\* P < 0.01, \* P < 0.05, NS. not significant; not corrected for multiple tests, as in the original). The highest 5 %
+of values of each group are left out of the violins (as in the original code), so that the plots are readable.
+
+### Model support
+
+```{r D-support, fig.width = 6, fig.height = 5}
+catalogue_with_utr <- merge(merge(catalogue, utr3_lengths, "transcript_id"), utr5_lengths, "transcript_id")
+catalogue_with_utr$final_score_group <- catalogue_with_utr$tier_group
+model_count_fill <- c("0" = "white", "1" = "#DDDDDD", "2" = "#999999", "3" = "#555555")
+support_counts <- catalogue_with_utr[catalogue_with_utr$how_many_models_predicted != 0, ] %>% count(final_score_group, how_many_models_predicted) %>%
+  complete(final_score_group, how_many_models_predicted, fill = list(n = 0)) %>%
+  group_by(final_score_group) %>% mutate(prop = n / sum(n) * 100) %>% ungroup() %>%
+  mutate(how_many_models_predicted = factor(how_many_models_predicted))
+for (i in seq_len(nrow(support_counts))) add_number("D", paste0(support_counts$final_score_group[i], " models=", support_counts$how_many_models_predicted[i]), support_counts$n[i])
+common_theme <- theme_classic(base_size = 24) + theme(axis.line = element_line(color = "black"), axis.text = element_text(color = "black"),
+  panel.grid = element_blank(), legend.position = "none", plot.margin = margin(6, 8, 6, 8))
+label_text_cols <- c("black", "black", "white")
+panel_d_support <- ggplot(support_counts, aes(x = final_score_group, y = prop, fill = how_many_models_predicted)) +
+  geom_col(width = 0.75, color = "white", linewidth = 0.3) +
+  geom_text(aes(label = ifelse(prop > 10, paste0(n), ""), color = how_many_models_predicted), position = position_stack(vjust = 0.5), size = 6) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) + scale_fill_manual(values = model_count_fill) +
+  scale_color_manual(values = label_text_cols, guide = "none") + labs(x = "", y = "% of genes", fill = "Models predicted") +
+  common_theme + theme(legend.position = "top", legend.direction = "horizontal")
+panel_d_support
+```
+
+### The groups compared in the violins
+
+```{r D-groups}
+trim_outliers <- function(data, value_col, group_col = "final_score_group", lower = 0, upper = 0.95) {
+  data %>% group_by(.data[[group_col]]) %>%
+    mutate(q_low = quantile(.data[[value_col]], lower, na.rm = TRUE), q_high = quantile(.data[[value_col]], upper, na.rm = TRUE)) %>%
+    ungroup() %>% filter(.data[[value_col]] >= q_low, .data[[value_col]] <= q_high)
+}
+group_cols <- c("#5e3c99", "#b2abd2", "#fdb863", "#e66101", "#AB0202", "grey")
+feature_groups <- merge(feature_table, catalogue[, c("gene_ID", "tier_group")], "gene_ID", all = TRUE) %>%
+  mutate(final_score_group = case_when(transcript_id %in% ultrastop_ids ~ "ultra\nstop", is.na(tier_group) ~ "non\nSCR", TRUE ~ tier_group))
+feature_groups$final_score_group <- factor(feature_groups$final_score_group, levels = c("tier1", "tier2", "tier3", "tier4", "ultra\nstop", "non\nSCR"))
+feature_groups <- feature_groups[!is.na(feature_groups$transcript_id), ]
+ultrastop_failed <- feature_groups$final_score_group == "ultra\nstop" & !(feature_groups$mean_coverage_main > 0 & feature_groups$mean_coverage_second > 0) %in% TRUE
+add_number("D", "ultrastop rule", ULTRA_RULE); add_number("D", "ultrastop removed by v1 non-zero rule", sum(ultrastop_failed))
+feature_groups <- feature_groups[!ultrastop_failed, ]
+for (group_name in levels(feature_groups$final_score_group)) add_number("D", paste0("n ", sub("\n", " ", group_name)), sum(feature_groups$final_score_group == group_name, na.rm = TRUE))
+table(feature_groups$final_score_group)
+```
+
+### Violins with the Wilcoxon tests
+
+```{r D-violin-function}
+p_to_stars <- function(p_value) ifelse(p_value < 0.001, "***", ifelse(p_value < 0.01, "**", ifelse(p_value < 0.05, "*", "NS.")))
+make_violin <- function(violin_data, value_column, ylab, y_cap, offset) {
+  violin_theme <- theme_classic(base_size = 28) + theme(panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA), axis.text = element_text(color = "black"))
+  trimmed_data <- trim_outliers(violin_data, value_column)
+  group_levels <- levels(trimmed_data$final_score_group)
+  group_pairs <- lapply(group_levels[group_levels != "ultra\nstop"], function(group_name) c("ultra\nstop", group_name))
+  for (pair in group_pairs) {                                   # the same test geom_signif runs, written down explicitly
+    p_value <- wilcox.test(trimmed_data[[value_column]][trimmed_data$final_score_group == pair[1]], trimmed_data[[value_column]][trimmed_data$final_score_group == pair[2]])$p.value
+    add_number("D", paste0(value_column, ": ultrastop vs ", sub("\n", " ", pair[2])), sprintf("%s (p=%.3g)", p_to_stars(p_value), p_value))
+  }
+  violin_plot <- ggplot(trimmed_data, aes(x = final_score_group, y = .data[[value_column]], fill = final_score_group, color = final_score_group)) +
+    geom_violin(trim = FALSE, alpha = 0.6, width = 0.9) +
+    geom_boxplot(fill = NA, width = 0.5, outlier.shape = NA, linewidth = 0.8, color = "black") +
+    scale_fill_manual(values = group_cols) + scale_color_manual(values = group_cols) + labs(x = NULL, y = ylab) + violin_theme
+  data_max <- max(trimmed_data[[value_column]], na.rm = TRUE)
+  bracket_top <- if (y_cap == 0) data_max + offset else min(y_cap, data_max) + offset
+  violin_plot <- violin_plot + geom_signif(comparisons = group_pairs, map_signif_level = TRUE, y_position = seq(bracket_top * 0.6, bracket_top * 0.9, length.out = length(group_pairs)),
+                         test = wilcox.test, tip_length = 0.01, colour = "black", textsize = 4)
+  if (y_cap == 0) violin_plot else violin_plot + coord_cartesian(ylim = c(0, bracket_top * 1.2), clip = "on")
+}
+```
+
+```{r D-violins, fig.width = 18, fig.height = 5}
+panel_d_gini_ratio <- make_violin(feature_groups, "gini_second_main_ration", "Gini (SCR extension)/\nGini (Canonical ORF)", 0, 0.5)
+panel_d_covered <- make_violin(feature_groups, "percentage_of_non_zero_bp_second", "% of extension\ncovered by reads", 0, 0.5)
+panel_d_density <- make_violin(feature_groups, "mean_coverage_second", "ribosome density\n(extension)", 0.0025, 0.00005)
+panel_d_gini_ratio | panel_d_covered | panel_d_density
+bind_rows(key_numbers) %>% filter(panel == "D", grepl(":", item))   # the test results
+```
+
+### The four parts side by side (as in the original panel) and checks
+
+```{r D-assemble, fig.width = 24, fig.height = 5}
+panel_margin <- theme(plot.margin = margin(5.5, 5.5, 5.5, 5.5))
+clip_panel <- function(plot_object) { grob <- ggplotGrob(plot_object); grob$layout$clip[grob$layout$name == "panel"] <- "on"; grob }
+grobs <- list(clip_panel(panel_d_support + theme(legend.position = "none", axis.title.x = element_blank()) + panel_margin),
+              clip_panel(panel_d_gini_ratio + theme(legend.position = "none", axis.title.x = element_blank()) + panel_margin),
+              clip_panel(panel_d_covered + theme(legend.position = "none") + panel_margin), clip_panel(panel_d_density + theme(legend.position = "none") + panel_margin))
+panel_columns <- lapply(grobs, function(grob) { panel_cells <- grob$layout[grob$layout$name == "panel", ]; panel_cells$l:panel_cells$r })
+for (k in seq_len(max(lengths(panel_columns)))) {                 # align the plot areas of the four parts
+  max_width <- do.call(unit.pmax, lapply(seq_along(grobs), function(i) if (k <= length(panel_columns[[i]])) grobs[[i]]$widths[panel_columns[[i]][k]] else unit(0, "pt")))
+  for (i in seq_along(grobs)) if (k <= length(panel_columns[[i]])) grobs[[i]]$widths[panel_columns[[i]][k]] <- max_width
+}
+figure_d <- arrangeGrob(grobs = grobs, ncol = 4)
+grid.newpage(); grid.draw(figure_d)
+save_panel(figure_d, "fig1D_model_support_and_violins", 24, 5)
+save_table(support_counts, "fig1D_model_support_data.tsv", raw = TRUE)
+save_table(feature_groups[, c("transcript_id", "gene_ID", "final_score_group", "gini_second_main_ration", "percentage_of_non_zero_bp_second", "mean_coverage_second")],
+           "fig1D_violin_data.tsv", raw = TRUE)
+check_table("fig1D_model_support_data.tsv"); check_table("fig1D_violin_data.tsv")
+```
+
+## Panel E - canonical CDS vs SCR extension
+
+**What it shows.** For each tier, the canonical CDS (light background) next to its SCR extension (dark background):
+conservation of the stop codon, codon adaptation index (CAI: how much the codons match those of highly expressed
+genes), nucleotide identity and amino-acid identity across 23 *Drosophila* species. If an extension is translated and
+useful, it should look more like a coding sequence (conserved, CDS-like codon usage), especially in tier 1.
+
+```{r E-data}
+metric_columns <- c("stop_codon_identity_nt.main", "stop_codon_identity_nt.second", "seq_identity_nt.main", "seq_identity_prot.main",
+              "seq_identity_nt.second", "seq_identity_prot.second", "CAI_main", "CAI_second")
+long_metrics <- catalogue_with_utr %>% pivot_longer(cols = all_of(metric_columns), names_to = c("metric", "orf"), names_pattern = "(.+)[\\._](main|second)$", values_to = "value") %>%
+  mutate(orf = factor(ifelse(orf == "main", "Canonical", "SCR extension"), levels = c("Canonical", "SCR extension")),
+         final_score_group = factor(final_score_group, levels = c("tier1", "tier2", "tier3", "tier4")))
+metric_medians <- long_metrics %>% group_by(metric, orf, final_score_group) %>% summarise(median = round(median(value, na.rm = TRUE), 3), .groups = "drop")
+metric_medians %>% pivot_wider(names_from = final_score_group, values_from = median)
+```
+
+```{r E-plot, fig.width = 30, fig.height = 5}
+tier_fill_cols <- c("#5e3c99", "#b2abd2", "#fdb863", "#e66101", "grey")
+plot_numeric_metric <- function(metric_name, ylab) {
+  metric_data <- long_metrics %>% filter(metric == metric_name)
+  background_rects <- metric_data %>% distinct(final_score_group, orf) %>% mutate(x = as.numeric(final_score_group),
+    xmin = ifelse(orf == levels(orf)[1], x - 0.5, x), xmax = ifelse(orf == levels(orf)[1], x, x + 0.5), ymin = -Inf, ymax = Inf, bg = orf)
+  ggplot(metric_data, aes(x = final_score_group, y = value, group = interaction(final_score_group, orf))) +
+    geom_rect(data = background_rects, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = bg), inherit.aes = FALSE, alpha = 0.4, color = "black") +
+    scale_fill_manual(values = c(Canonical = "grey", `SCR extension` = "grey25")) + new_scale_fill() +
+    geom_violin(aes(fill = final_score_group), position = position_dodge(width = 1), width = 1, trim = TRUE, color = "black", linewidth = 0.5) +
+    geom_boxplot(aes(fill = final_score_group), position = position_dodge(width = 1), width = 0.25, outlier.size = 0.5, alpha = 0.6,
+                 color = "black", linewidth = 0.4) +
+    scale_fill_manual(values = tier_fill_cols) + guides(fill = "none", linetype = "none") + labs(x = "", y = ylab) +
+    theme_classic(base_size = 28) + theme(legend.position = "none", axis.text = element_text(colour = "black"),
+      axis.title.y = element_text(margin = margin(r = 5)), plot.margin = margin(0, 0, 0, 0))
+}
+figure_e <- (plot_numeric_metric("stop_codon_identity_nt", "Conservation of stop") | plot_numeric_metric("CAI", "CAI") |
+         plot_numeric_metric("seq_identity_nt", "nucleotide identity") | plot_numeric_metric("seq_identity_prot", "amino acid identity")) +
+  plot_layout(guides = "collect") & theme(legend.position = "none", legend.title = element_blank())
+figure_e
+```
+
+```{r E-check}
+save_panel(figure_e, "fig1E_paired_metrics", 30, 5)
+save_table(long_metrics[, c("transcript_id", "final_score_group", "metric", "orf", "value")], "fig1E_data.tsv", raw = TRUE)
+save_table(metric_medians, "fig1E_medians.tsv", raw = TRUE)
+check_table("fig1E_data.tsv"); check_table("fig1E_medians.tsv")
+save_table(bind_rows(key_numbers), "fig1_numbers.tsv", raw = TRUE); check_table("fig1_numbers.tsv")
+```
+
+## Panel F - average Ribo-seq profiles (metagene)
+
+**What it shows.** Footprint density averaged over the genes of each group, position by position, in five windows:
+around the start codon, the 30 nt before the first (canonical) stop, the 30 nt after it (start of the extension), the
+24 nt before the second stop, and the 30 nt after the second stop. Readthrough genes (tiers 1-2) should keep ribosomes
+after the first stop and show a termination peak before the second stop; ultrastop and non-SCR genes should not.
+
+**Level:** these profiles were counted from the BAM files on the server (`c10_metagene.py`, uniquely mapped reads,
+one transcript per gene); the notebook starts from the aggregated profiles (one value per position, group and window).
+
+```{r F-data}
+window_labels <- c(UTR5_coverage = "around start", CDS_coverage = "30 nt before first stop",
+             UTR3_first_coverage = "30 nt after first stop", UTR3_last_coverage = "24 nt before second stop",
+             region_after_stop = "30 nt after second stop")
+metagene <- bind_rows(lapply(names(window_labels), function(window) {
+  read.delim(input_file(sprintf("metagene_ribo_%s_by_replicate_all.tsv", window))) |>
+    pivot_longer(-position, names_to = "variable", values_to = "value") |>
+    mutate(region = window_labels[[window]])
+}))
+# Ultrastop genes have no extension window, so their "24 nt before second stop" profile is all zeros (n = 0); the
+# published figure removed this line by hand. Done here explicitly.
+metagene <- metagene[!(metagene$region == window_labels[["UTR3_last_coverage"]] & metagene$variable == "ultra_set"), ]
+metagene$variable <- factor(metagene$variable, levels = c("high_set", "low_set", "ultra_set", "nonrt_set"))
+metagene$region <- factor(metagene$region, levels = unname(window_labels))
+read.delim(input_file("metagene_group_sizes.tsv"))   # number of transcripts per group and window
+```
+
+```{r F-plot, fig.width = 17, fig.height = 5}
+legend_labels <- setNames(c("Tier 1,2", "Tier 3,4", "Ultra stop", "non SCR"), c("high_set", "low_set", "ultra_set", "nonrt_set"))
+group_colours <- setNames(c("#5e3c99", "#e66101", "#AB0202", "darkgrey"), c("high_set", "low_set", "ultra_set", "nonrt_set"))
+build_metagene_figure <- function(text_size = 14, line_width = 1.2) {
+  text_theme <- theme(legend.position = "right", strip.text = element_text(size = text_size), axis.text = element_text(size = text_size),
+               axis.title = element_text(size = text_size), legend.text = element_text(size = text_size), legend.title = element_blank())
+  panels <- list()
+  for (window_name in levels(metagene$region)) {
+    window_plot <- ggplot(metagene[metagene$region == window_name, ], aes(x = position, y = value, color = variable, group = variable)) +
+      facet_wrap(~region, ncol = 1) + geom_line(linewidth = line_width, alpha = 0.8) +
+      scale_color_manual(values = group_colours, labels = legend_labels) + labs(x = "", y = "") + theme_classic() + text_theme
+    if (!grepl("CDS|5UTR|start|before first stop", window_name)) {   # the 3' windows share a fixed y range, as originally
+      window_plot <- window_plot + coord_cartesian(ylim = c(0, 0.004)) + guides(color = guide_legend(ncol = 3))
+    }
+    panels[[window_name]] <- window_plot
+  }
+  shared_legend <- get_legend(panels[[length(panels)]])
+  plot_grid(plot_grid(plotlist = lapply(panels, `+`, theme(legend.position = "none")), ncol = 5), shared_legend, ncol = 1, rel_heights = c(4, 1))
+}
+panel_f <- build_metagene_figure()
+panel_f
+```
+
+```{r F-check}
+save_table(metagene, "fig1F_data.tsv", raw = TRUE); save_panel(panel_f, "fig1F_metagene", 17, 5)
+check_table("fig1F_data.tsv")
+```
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+n_bad <- sum(summary_tbl$result == "DIFFERENT")
+if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+  cat("✘", n_bad, "table(s) differ: see the details above and the README section 'If a check fails'.\n")
+write.table(summary_tbl, file.path(OUT, "CHECKS_Figure1.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published page (for visual comparison)
+
+Panel A (the scheme) is drawn by hand. Panels B-F carry the data computed above, re-labelled and arranged by hand.
+
+```{r published-page, out.width = "100%"}
+knitr::include_graphics("static/Figure1/Figure1_published_layout_V06.png")
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, "sessionInfo_Figure1.txt"))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

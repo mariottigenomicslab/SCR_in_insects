@@ -1,0 +1,308 @@
+---
+title: "Supplementary Figures S38, S39 and S42 - raw luciferase signals of the validated constructs"
+subtitle: "Firefly (after the stop) and Renilla (before the stop) luciferase per construct, with one-sided t-tests"
+date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start
+
+## What these figures show
+
+Figure 3I shows the **readthrough rate** of each construct: Firefly / Renilla, as % of the sense version. A ratio can
+change because the numerator changes (more readthrough) or because the denominator changes (less Renilla, e.g. if the
+insert is spliced out or the mRNA is unstable). These supplementary figures therefore show the two **raw signals**:
+
+- **Fluc** (Firefly luciferase, made *after* the stop): rises with readthrough;
+- **Rluc** (Renilla luciferase, made *before* the stop): should be similar for all versions of a construct.
+
+| Figure | Cells | Readings shown | Original block of the authors' script |
+|---|---|---|---|
+| S38 | S2 (fly) and HEK293 (human) | stop, AUG-mutated, frameshift (FS) versions; **no sense** | block B (l.1906-2346) |
+| S39 | S2 and HEK293 | all versions **including sense** | block A (l.1476-1903) |
+| S42 | C2C12 (mouse) | all versions including sense | block A |
+
+Each version of a construct is compared with one-sided t-tests (stop > FS, stop > stop with AUG mutated,
+FS > FS with AUG mutated, stop with AUG mutated > FS with AUG mutated).
+
+**The paper uses them to argue** that CG31140 is a false positive ("its apparent SCR matched the frameshift control and
+showed strongly reduced first-luciferase signal (Supplementary Figure S38)").
+
+## Differences between the two original blocks (kept, not harmonised)
+
+The authors' script draws S38 and S39/S42 with two different blocks of code; the port keeps both as they were:
+
+| | block A (S39, S42) | block B (S38) |
+|---|---|---|
+| readings kept | Fluc/Rluc x 1000 < 200 | all |
+| NR ("non-reliable") | Rluc < 300,000 | Rluc < 90,000 |
+| t-tests | always unpaired (Welch) | paired when both groups have 3 values, else Welch |
+
+**Note (reported, not changed):** the legend says tests are "paired when both groups have 3 matched observations"; block
+A, as run, used unpaired tests for all comparisons (its paired branch is commented out in the authors' script). Status:
+**Likely** a legend wording issue for S39/S42; the figures are not changed.
+
+## Code source and levels
+
+Code: release `SCR_insects_paper/5_experiments/1_build_screen_inputs.R` (T12 part), `7_suppl_luciferase_data.R`
+(sections S38/S39/S42) and `8_suppl_luciferase_figures.R` (bar panels). These are copies of the working project's
+`workflow/fig3_screen_luciferase/00_extract_tables.R`, `workflow/figures/suppl_wetlab/l10_luciferase_suppl_data.R` and
+`l20_luciferase_suppl_plots.R`, themselves ports of the authors' `all_luciferase_table_with_raw_values.R`. The same
+table-reading code is used by the S44, S45 and S49 notebooks (duplicated on purpose, so that each notebook runs alone).
+
+| Data | Level |
+|---|---|
+| Fluc, Rluc readings (Suppl. Table T12) | given (raw plate-reader values, as published) |
+| filters, NR flags, tests, plotted values | **recomputed** |
+| panel layout | original ggplot code of the port (brackets drawn with `geom_segment` instead of `ggpubr`; panel letters and other hand edits of the published pages approximated) |
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(patchwork) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS38_S39_S42"
+OUT <- make_output_dir(FIGURE)
+save_fig <- function(plot_object, name, width, height) {   # sizes in inches, as the production script; cairo PDF when available
+  pdf_device <- if (capabilities("cairo")) grDevices::cairo_pdf else grDevices::pdf
+  suppressMessages(suppressWarnings({
+    ggsave(file.path(OUT, paste0(name, ".pdf")), plot_object, width = width, height = height, device = pdf_device)
+    ggsave(file.path(OUT, paste0(name, ".png")), plot_object, width = width, height = height, dpi = 150, bg = "white")
+  }))
+}
+```
+
+# The luciferase table (Suppl. Table T12)
+
+One row per reading: `symbol` (gene of the insert; NO_INSERT = empty plasmid), `stop_codon` (TGA / TAG / TAA; CGA or
+CAG = sense version; TAAA = frameshift version), `ATG_mutated` (YES: downstream AUG codons mutated), `cells`,
+`experiment` (number of the transfection experiment), `Fluc`, `Rluc` (luminescence counts),
+`SCR_rate_normalised_to_sense`.
+
+```{r t12}
+# turn a column into numbers if no entry is lost by doing so; the columns named in text_columns stay text
+convert_numeric_columns <- function(readings, text_columns) { for (column_name in setdiff(names(readings), text_columns)) {
+    numeric_values <- suppressWarnings(as.numeric(readings[[column_name]]))
+    if (all(is.na(numeric_values) == is.na(readings[[column_name]]))) readings[[column_name]] <- numeric_values }; readings }
+t12_raw <- read.delim(input_file("luciferase_T12.tsv"), quote = "", colClasses = "character")
+save_table(convert_numeric_columns(t12_raw, c("symbol", "stop_codon", "ATG_mutated", "cells")), "T12_luciferase.tsv", raw = TRUE)   # as step 5.1
+gene_order <- c("ADGF-A", "BI", "YEM", "DARK", "CG6282", "NACHRALPHA1", "UNC80", "LCP65AG2", "REB", "CG31140")
+# luciferase_table: the T12 readings with tidied names and the version ("condition") of each construct
+luciferase_table <- read.delim(file.path(OUT, "T12_luciferase.tsv"), stringsAsFactors = FALSE) %>%
+  mutate(row = row_number(),
+         symbol = toupper(symbol), symbol = ifelse(grepl("^NACHR", symbol), "NACHRALPHA1", symbol),
+         stop_codon = toupper(stop_codon), ATG_mutated = toupper(ATG_mutated), cells = toupper(cells),
+         new_RT_rate = SCR_rate_normalised_to_sense, RT_rate = Fluc / Rluc * 1000,
+         condition = case_when(stop_codon %in% c("CAG", "CGA") ~ "sense",
+                               stop_codon %in% c("TGA", "TAA", "TAG") & ATG_mutated == "NO"  ~ "stop",
+                               stop_codon %in% c("TGA", "TAA", "TAG") & ATG_mutated == "YES" ~ "stop_ATGmut",
+                               stop_codon == "TAAA" & ATG_mutated == "NO"  ~ "TAAA",
+                               stop_codon == "TAAA" & ATG_mutated == "YES" ~ "TAAA_ATGmut"),
+         construct = paste(symbol, condition, sep = "_"))
+experiments_by_cell_line <- list(S2 = c(8, 9), HEK293 = c(4, 5, 6), C2C12 = 2)           # experiments used per cell line
+in_cell_experiments <- function(readings, cell_line) readings$cells == cell_line & readings$experiment %in% experiments_by_cell_line[[cell_line]]
+condition_levels <- c("stop", "stop_ATGmut", "TAAA", "TAAA_ATGmut", "sense")
+comparisons <- tribble(~group1, ~group2, "stop", "TAAA", "stop", "stop_ATGmut", "TAAA", "TAAA_ATGmut", "stop_ATGmut", "TAAA_ATGmut")
+significance_stars <- function(p) ifelse(is.na(p), NA, ifelse(p <= 1e-4, "****", ifelse(p <= 1e-3, "***", ifelse(p <= 0.01, "**",
+                     ifelse(p <= 0.05, "*", "ns")))))
+cat(nrow(luciferase_table), "readings\n")
+```
+
+# Values and tests (`7_suppl_luciferase_data.R`)
+
+```{r data-functions}
+bar_data <- function(cell_line, block) {
+  readings <- luciferase_table[in_cell_experiments(luciferase_table, cell_line) & luciferase_table$stop_codon %in% c("CGA", "TAAA", "TGA", "TAG", "TAA", "CAG") & luciferase_table$symbol %in% gene_order, ]
+  if (block == "A") readings <- readings[readings$RT_rate < 200, ]
+  if (block == "B") readings <- readings[readings$condition != "sense", ]
+  readings %>% mutate(ND = Rluc < ifelse(block == "A", 3e5, 9e4), block = block,
+               order_group = match(condition, condition_levels)) %>%
+    pivot_longer(c(Fluc, Rluc), names_to = "variable", values_to = "value")
+}
+bar_tests <- function(values_long, block) {
+  values_long %>% distinct(cells, variable, symbol) %>% tidyr::crossing(comparisons) %>% rowwise() %>% do({
+    comparison <- .
+    readings <- values_long %>% filter(cells == comparison$cells, variable == comparison$variable, symbol == comparison$symbol) %>% arrange(row)
+    values_group1 <- readings$value[readings$condition == comparison$group1]
+    values_group2 <- readings$value[readings$condition == comparison$group2]
+    if (length(values_group1) >= 2 && length(values_group2) >= 2) {
+      paired <- block == "B" && length(values_group1) == 3 && length(values_group2) == 3
+      t_test <- t.test(values_group1, values_group2, alternative = "greater", paired = paired)
+      tibble(cells = comparison$cells, variable = comparison$variable, symbol = comparison$symbol, group1 = comparison$group1, group2 = comparison$group2,
+             n1 = length(values_group1), n2 = length(values_group2), test = ifelse(paired, "paired_t", "welch_t"),
+             statistic = unname(t_test$statistic), p = t_test$p.value)
+    } else tibble()
+  }) %>% ungroup() %>% mutate(p.signif = significance_stars(p), block = block)
+}
+figure_settings <- list(S38 = list(block = "B", cells = c("S2", "HEK293")),
+             S39 = list(block = "A", cells = c("S2", "HEK293")),
+             S42 = list(block = "A", cells = "C2C12"))
+```
+
+```{r data-run}
+for (figure_id in names(figure_settings)) {
+  values_long <- bind_rows(lapply(figure_settings[[figure_id]]$cells, bar_data, block = figure_settings[[figure_id]]$block))
+  save_table(values_long %>% select(row, cells, experiment, symbol, stop_codon, ATG_mutated, condition, order_group, variable, value, ND),
+             paste0(figure_id, "_values.tsv"), raw = TRUE)
+  save_table(bar_tests(values_long, figure_settings[[figure_id]]$block), paste0(figure_id, "_ttests.tsv"), raw = TRUE)
+  check_table(paste0(figure_id, "_values.tsv")); check_table(paste0(figure_id, "_ttests.tsv"))
+}
+```
+
+```{r data-summary}
+for (figure_id in names(figure_settings)) { ttests <- read.delim(file.path(OUT, paste0(figure_id, "_ttests.tsv")))
+  cat(figure_id, ": tests", nrow(ttests), "; p < 0.05:", sum(ttests$p < 0.05), "; paired:", sum(ttests$test == "paired_t"), "\n") }
+```
+
+**What the paper says about CG31140** (S38): its apparent readthrough matched the frameshift control and its first
+luciferase (Rluc) was strongly reduced. Mean Rluc per version, S2 cells, compared with a confirmed construct (Bi):
+
+```{r cg31140}
+read.delim(file.path(OUT, "S38_values.tsv")) %>% filter(variable == "Rluc", cells == "S2", symbol %in% c("CG31140", "BI")) %>%
+  group_by(symbol, condition) %>% summarise(mean_Rluc = round(mean(value)), n = n(), .groups = "drop")
+```
+
+# Plots (`8_suppl_luciferase_figures.R`)
+
+```{r plot-functions}
+stop_colors <- c(TGA = "#1f77b4", TAA = "#58388F", TAG = "#ff7f0e", TAAA = "#BF2B0D", FS = "#BF2B0D",
+                 ATG_mut = "black", sense = "#2ca02c")
+gene_labels   <- c("ADGF-A" = "Adgf-A", BI = "Bi", YEM = "Yem", DARK = "Dark", CG6282 = "CG6282", NACHRALPHA1 = "nAChRa1",
+                UNC80 = "Unc80", LCP65AG2 = "Lcp65Ag2", REB = "Reb", CG31140 = "CG31140")
+luciferase_axis_labels <- c(Fluc = "Fluc (after stop)", Rluc = "Rluc (before stop)")
+cell_line_labels <- c(S2 = "S2 cells", HEK293 = "Hek293 cells", C2C12 = "C2C12 cells")
+read_output <- function(file_name) read.delim(file.path(OUT, file_name), stringsAsFactors = FALSE)
+# one block of bars (one cell line, one luciferase) + the indicator rows underneath (stop codon, frameshift, AUG mutated, sense)
+bar_panel <- function(values_table, tests_table, cell_line, luciferase, with_sense, published_rows) {
+  plot_values <- values_table %>% filter(cells == cell_line, variable == luciferase) %>%
+    mutate(symbol = factor(symbol, gene_order), x = factor(match(condition, condition_levels)))
+  nr_labels <- plot_values %>% group_by(symbol, x) %>% summarise(NR = all(ND), y = 0, .groups = "drop") %>% filter(NR)
+  gene_max <- plot_values %>% group_by(symbol) %>% summarise(ymax = max(value), .groups = "drop")
+  brackets <- tests_table %>% filter(cells == cell_line, variable == luciferase, p.signif != "ns") %>%
+    mutate(symbol = factor(symbol, gene_order), x1 = match(group1, condition_levels), x2 = match(group2, condition_levels)) %>%
+    left_join(gene_max, by = "symbol") %>% group_by(symbol) %>% mutate(y = ymax * (1 + 0.15 * row_number())) %>% ungroup()
+  bar_positions <- plot_values %>% distinct(symbol, x) %>% group_by(symbol) %>% arrange(as.integer(as.character(x)), .by_group = TRUE) %>%
+    mutate(pos = row_number(), x = as.integer(as.character(x))) %>% ungroup()
+  brackets <- brackets %>% left_join(rename(bar_positions, x1 = x, p1 = pos), by = c("symbol", "x1")) %>%
+    left_join(rename(bar_positions, x2 = x, p2 = pos), by = c("symbol", "x2")) %>% filter(!is.na(p1), !is.na(p2))
+  bars_plot <- ggplot(plot_values, aes(x, value)) +
+    stat_summary(fun = mean, geom = "col", width = 1, alpha = 0.35, colour = "black", fill = "grey") +
+    stat_summary(fun.data = mean_se, geom = "errorbar", width = 0.4, linewidth = 0.4) +
+    geom_point(size = 0.9, alpha = 0.7) +
+    geom_segment(data = brackets, aes(x = p1, xend = p2, y = y, yend = y), inherit.aes = FALSE, linewidth = 0.3) +
+    geom_text(data = brackets, aes(x = (p1 + p2) / 2, y = y, label = p.signif), inherit.aes = FALSE, size = 2.6, vjust = 0.2) +
+    geom_text(data = nr_labels, aes(x, y, label = "NR"), inherit.aes = FALSE, size = if (published_rows) 1.9 else 2.6, vjust = -0.3, fontface = "bold") +
+    facet_grid(~ symbol, scales = "free_x", space = "free_x", labeller = as_labeller(gene_labels)) +
+    labs(x = NULL, y = luciferase_axis_labels[[luciferase]], title = cell_line_labels[[cell_line]]) +
+    theme_classic(base_size = 9) +
+    theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), panel.spacing.x = unit(0.4, "lines"),
+          strip.background = element_blank(), strip.clip = "off", strip.text = element_text(angle = 30, hjust = 0.2, size = 8),
+          plot.title = element_text(size = 9, face = "bold"), plot.margin = margin(2, 4, 0, 4))
+  indicator_rows <- c("Stop codon", "Frameshift", "ATG_mut", if (with_sense) "Sense")
+  indicator_data <- plot_values %>% distinct(symbol, x, stop_codon, ATG_mutated) %>%
+    left_join(bar_positions %>% mutate(x = factor(x)), by = c("symbol", "x")) %>%
+    { constructs <- .; bind_rows(
+        constructs %>% filter(stop_codon %in% c("TGA", "TAA", "TAG")) %>% mutate(feat = "Stop codon", fill = stop_codon),
+        constructs %>% filter(stop_codon == "TAAA") %>% mutate(feat = "Frameshift", fill = "TAAA"),
+        constructs %>% filter(ATG_mutated == "YES") %>% mutate(feat = "ATG_mut", fill = "ATG_mut"),
+        constructs %>% filter(stop_codon %in% c("CGA", "CAG")) %>% mutate(feat = "Sense", fill = "sense")) } %>%
+    filter(feat %in% indicator_rows)
+  indicator_colours <- stop_colors
+  row_levels <- rev(indicator_rows); row_labels <- row_levels
+  if (published_rows) {   # row order, names and sense colour of the published S38 / S39 pages
+    row_levels <- c("Stop codon", "Frameshift", "ATG_mut", if (with_sense) "Sense")
+    row_labels <- if (with_sense) c("Stop codon", "frameshift", "ATG_mut", "sense") else row_levels
+    indicator_colours[["sense"]] <- "#00FF00"
+  }
+  indicator_plot <- ggplot(indicator_data, aes(pos, factor(feat, row_levels, row_labels), fill = fill)) + geom_point(shape = 21, size = 1.8, colour = "black") +
+    scale_fill_manual(values = indicator_colours, guide = "none") + scale_x_continuous(expand = expansion(add = 0.5)) +
+    facet_grid(~ symbol, scales = "free_x", space = "free_x") + labs(x = NULL, y = NULL) +
+    theme_minimal(base_size = 8) +
+    theme(axis.text.x = element_blank(), panel.grid = element_blank(), strip.text = element_blank(),
+          panel.spacing.x = unit(0.4, "lines"), plot.margin = margin(0, 4, 4, 4))
+  bars_plot / indicator_plot + plot_layout(heights = c(3, 1))
+}
+stop_codon_key <- function() {      # boxed stop-codon key, as on the published pages
+  y <- c(0.8, 0.5, 0.2)
+  wrap_elements(full = grid::grobTree(
+    grid::rectGrob(gp = grid::gpar(fill = "white", lwd = 1.2)),
+    grid::pointsGrob(rep(0.2, 3), y, pch = 16, size = unit(2.6, "mm"), gp = grid::gpar(col = stop_colors[c("TGA", "TAG", "TAA")])),
+    grid::textGrob(c("UGA", "UAG", "UAA"), 0.38, y, just = "left", gp = grid::gpar(fontsize = 9))))
+}
+panel_layout <- list(S38 = list(c("S2", "Fluc"), c("HEK293", "Fluc"), c("S2", "Rluc"), c("HEK293", "Rluc")),
+             S39 = list(c("S2", "Fluc"), c("HEK293", "Fluc"), c("S2", "Rluc"), c("HEK293", "Rluc")),
+             S42 = list(c("C2C12", "Fluc"), c("C2C12", "Rluc")))
+make_figure <- function(figure_id) {
+  values_table <- read_output(paste0(figure_id, "_values.tsv")); tests_table <- read_output(paste0(figure_id, "_ttests.tsv"))
+  panel_list <- lapply(panel_layout[[figure_id]], function(panel_spec) wrap_elements(bar_panel(values_table, tests_table,
+    panel_spec[1], panel_spec[2], figure_id != "S38", figure_id != "S42")))
+  # UAA takes the colour of the plotted UAA dots (purple); the published key shows it red, the frameshift colour
+  if (figure_id != "S42") panel_list[[2]] <- panel_list[[2]] + inset_element(stop_codon_key(), 0.925, 0.43, 0.998, 0.74, align_to = "full", ignore_tag = TRUE)
+  wrap_plots(panel_list, ncol = 1)
+}
+```
+
+## Supplementary Figure S38 (S2 and HEK293, without sense)
+
+```{r S38, fig.width = 7.5, fig.height = 10.4}
+figure_plot <- make_figure("S38"); figure_plot; save_fig(figure_plot, "S38", 7.5, 2.6 * 4)
+```
+
+## Supplementary Figure S39 (S2 and HEK293, with sense)
+
+```{r S39, fig.width = 7.5, fig.height = 10.4}
+figure_plot <- make_figure("S39"); figure_plot; save_fig(figure_plot, "S39", 7.5, 2.6 * 4)
+```
+
+## Supplementary Figure S42 (C2C12)
+
+```{r S42, fig.width = 7.5, fig.height = 5.2}
+figure_plot <- make_figure("S42"); figure_plot; save_fig(figure_plot, "S42", 7.5, 2.6 * 2)
+```
+
+Note (from the production script, kept): in the boxed key, UAA has the colour of the plotted UAA dots (purple); the
+published key shows UAA in red, which is the frameshift colour. Layout only.
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+n_bad <- sum(summary_tbl$result == "DIFFERENT")
+if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+  cat("✘", n_bad, "table(s) differ: see the details above.\n")
+write.table(summary_tbl, file.path(OUT, paste0("CHECKS_", FIGURE, ".tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published pages (for visual comparison)
+
+```{r published, out.width = "100%"}
+knitr::include_graphics(file.path("static", FIGURE, c("S38_published_V06.png", "S39_published_V06.png", "S42_published_V06.png")))
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, paste0("sessionInfo_", FIGURE, ".txt")))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

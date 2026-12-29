@@ -1,0 +1,853 @@
+---
+title: "Figure 3 - Finding and validating sequences that stimulate readthrough"
+subtitle: "Reporter screen (panels D-G) and dual-luciferase assays (panels H-J), recomputed from raw read counts and plate-reader values"
+date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start (read this once)
+
+## The two experiments
+
+**1. The reporter screen (panels D-G).** Several thousand short sequences (inserts of 129 nt, each containing a stop
+codon and its surroundings) were cloned between two fluorescent proteins: iRFP (made before the stop) and eGFP (made only
+if the ribosome reads through the stop). The library was integrated in the genome of *Drosophila* S2R+ cells, one insert
+per cell. Cells were sorted by flow cytometry into four eGFP fractions: **ultralow, low, medium, high**. Each insert was
+then counted by sequencing in each fraction (and in unsorted cells and the plasmid library). An insert that stimulates
+readthrough should be **over-represented in the brighter fractions**. Each candidate element is present as several
+"evolutionary replicates" (the same element from *D. melanogaster* and from other *Drosophila* species), and the sort
+was done twice (replicate 1, replicate 2).
+
+The statistics, per element: a **negative binomial regression** (the standard model for sequencing counts) of the read
+counts on the fraction (and the species of the insert), comparing medium vs low+ultralow and high vs low+ultralow. A
+likelihood-ratio test gives a P value; P values are corrected for testing many elements (FDR, Benjamini-Hochberg).
+**A hit** is an element with FDR < 0.1 and a positive fold change in **both** sorting replicates (medium vs low+ultralow).
+
+**2. Dual-luciferase assays (panels H-J).** Selected hits were tested one by one. Each plasmid makes Renilla luciferase
+(**Rluc**, before the stop) and Firefly luciferase (**Fluc**, after the stop, made only by readthrough). The readthrough
+rate is Fluc / Rluc, expressed as % of the same construct with the stop replaced by a sense codon (CGA/CAG; 100 % =
+no stop). Controls: a frameshift version (**FS**, "TAAA": the Fluc is out of frame, so any signal is background), and
+versions with downstream AUG codons mutated ("AUG mut", to exclude re-initiation). Measurements were made in fly S2
+cells, human HEK293 and mouse C2C12 cells.
+
+## What this notebook does
+
+| Step | Production script (release `SCR_insects_paper/5_experiments/`) | What it computes |
+|---|---|---|
+| 1 | `1_build_screen_inputs.R` | counts per million (CPM) and fold changes from the raw counts (Suppl. Table T9), luciferase table (T12) |
+| 2 | `2_screen_statistics.R` | negative binomial model per element, P values, FDR, hits; checks against the published T9 and the collaborator's own output |
+| 3 | `2b_assemble_screen_tables.R` | the complete T9 table; checks that the hits equal the authors' record (T7) |
+| 4 | `3_screen_panel_data.R` | data of panels D, E, F, G |
+| 5 | `5_luciferase_statistics.R` | data and tests of panels H, I, J |
+| 6 | `6_figure3_panels.R` | the plots of panels D-J |
+
+Each production script is itself a copy of a script of the working project (`workflow/fig3_screen_luciferase/00-30_*.R`),
+with only the file paths changed. The code here is the same, split into smaller chunks.
+
+**Not computed:** panels A-C (schemes of the reporter, the library and the workflow) are drawings. The published page is
+the authors' own page (they drew D-J from the same numbers); the production pipeline only re-stamps the tier digits of
+panel I on it. The panels below are drawn by the reconstructed panel code of `6_figure3_panels.R` (the original plotting
+code of the screen panels was not available; the luciferase panels follow the authors' script). Their numbers are those
+of the page; their look is close to, not identical with, the page.
+
+## Levels of reproduction
+
+| Data | Level reached here | What would be needed to go further |
+|---|---|---|
+| Insert read counts per fraction (Suppl. Table T9, count columns) | given (processed input) | sequencing reads of the sorted fractions, demultiplexing and counting (collaborator) |
+| CPM, fold changes, statistics, FDR, hits, panel data D-G | **recomputed** | - |
+| Luciferase readings Fluc / Rluc (Suppl. Table T12) | given (raw plate-reader values, as published) | - |
+| SCR rates normalised to sense (column of T12) | given | (the normalisation is described in the Methods; this notebook uses the published column, as the authors' script) |
+| Tests and data of panels H-J | **recomputed** | - |
+| Tier digits under panel I | read from the readthrough catalogue (Figure 1 notebook) | - |
+
+## How to run
+
+Open `SCR_figures_RStudio.Rproj`, run `00_setup.Rmd` once, then this notebook from top to bottom (about 2-3 minutes;
+step 2, the 3,300 regression fits, takes most of it). Results go to `output/Figure3/`.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({
+  library(dplyr); library(tidyr)              # tables
+  library(MASS)                               # glm.nb: negative binomial regression (comes with R)
+  library(ggplot2); library(patchwork); library(ggrepel)   # plots
+})
+select <- dplyr::select                       # MASS also has a select(); use dplyr's
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "Figure3"
+OUT <- make_output_dir(FIGURE)
+# Panel sizes of the production script are in millimetres; this local function saves a panel at those sizes.
+# It uses the cairo PDF device when available (needed for the characters "alpha" and "dagger" in panel I).
+save_panel_mm <- function(p, name, w_mm, h_mm) {
+  pdf_dev <- if (capabilities("cairo")) grDevices::cairo_pdf else grDevices::pdf
+  suppressMessages(suppressWarnings({
+    ggsave(file.path(OUT, paste0(name, ".pdf")), p, width = w_mm, height = h_mm, units = "mm", device = pdf_dev)
+    ggsave(file.path(OUT, paste0(name, ".png")), p, width = w_mm, height = h_mm, units = "mm", dpi = 200)
+  }))
+}
+```
+
+# The input files
+
+| File | Content | Origin |
+|---|---|---|
+| `screen_T9_raw_counts.tsv` | one insert per row: its sequence, element (`structure_id`), gene, species, stop codon, control type (`is_control`: no / negative = frameshift / positive = sense), location of the element (around stop, CDS, CDS & 3'UTR, 3'UTR), and the **read counts** in the 8 sorted fractions (`ultralow01`, `Low01`, `Medium01`, `high01`, same with `02` for replicate 2), unsorted cells and plasmid | published Suppl. Table T9 (count columns) |
+| `screen_T9_published.tsv` | the complete published Suppl. Table T9 (counts, CPM, fold changes and statistics), extracted from the paper's spreadsheet; used for the panels, as the accepted figure | published T9 |
+| `screen_T9_published_statistics.tsv` | the statistics columns of the published T9 (for comparison only) | published T9 |
+| `screen_asrun_DGM_codon_rt_analysis.tsv` | the screen collaborator's own output of the statistics (for comparison only) | collaborator |
+| `screen_T7_curation.tsv` | the authors' record of selected hits and validations (Suppl. Table T7) | published T7 |
+| `luciferase_T12.tsv` | one luciferase reading per row: gene (`symbol`), stop codon (TGA/TAG/TAA, CGA/CAG = sense, TAAA = frameshift), `ATG_mutated`, cell line, experiment number, `Fluc`, `Rluc`, `SCR_rate_normalised_to_sense` | published Suppl. Table T12 |
+| `screen_gene_symbols.tsv` | gene symbol of each FlyBase gene ID of the library | Bioconductor org.Dm.eg.db 3.21.0; FlyBase r5.57 for the IDs not in it |
+| `luciferase_constructs.tsv` | the constructs of panel I: display name, insert type, tier shown in the published figure | transcribed from the published panel I |
+| `scored_candidates_T3.tsv` | readthrough catalogue (tier of each gene), for the digits under panel I | Figure 1 notebook / release step 3 |
+
+# Step 1 - counts per million and fold changes (`1_build_screen_inputs.R`)
+
+**CPM** (counts per million): the count of an insert divided by the total count of that sample, times 10^6, so that
+samples sequenced to different depths can be compared. **logFC** of a fraction: log2((CPM in the fraction + 1) /
+(CPM in unsorted cells + 1)): how enriched an insert is in that fraction compared with all cells.
+
+```{r s1-read}
+read_character_table <- function(f, ...) read.delim(input_file(f), check.names = FALSE, quote = "", na.strings = c("", "NA"),
+                                  comment.char = "", colClasses = "character", ...)
+convert_numeric_columns <- function(data_table, text_columns) { for (column in setdiff(names(data_table), text_columns)) {      # make numeric every column that is a number
+    as_number <- suppressWarnings(as.numeric(data_table[[column]])); if (all(is.na(as_number) == is.na(data_table[[column]]))) data_table[[column]] <- as_number }; data_table }
+T9 <- convert_numeric_columns(read_character_table("screen_T9_raw_counts.tsv"), c("nt_seq", "aa_seq", "original_sequence", "structure_prediction", "nt_seq_id"))
+cat(nrow(T9), "inserts;", length(unique(na.omit(T9$structure_id))), "elements\n")
+table(control = T9$is_control)
+```
+
+```{r s1-derive}
+samples <- c("ultralow01", "Low01", "Medium01", "high01", "ultralow02", "Low02", "Medium02", "high02",
+             "Unsorted01", "Unsorted02", "plasmid")
+cpm <- setNames(lapply(samples, function(sample_name) 1e6 * T9[[sample_name]] / sum(T9[[sample_name]])), samples)
+norm_names  <- paste0("norm_", samples); norm_names[samples == "high02"] <- "norm_high2"      # column name as published (sic)
+derived_columns <- setNames(cpm, norm_names)
+derived_columns$nt_seq_id <- T9$nt_seq_id
+for (r in 1:2) derived_columns[[paste0("reads_allbin_rep", r)]] <- rowSums(T9[paste0(c("ultralow0", "Low0", "Medium0", "high0"), r)])
+for (fraction_name in c("medium", "low", "ultralow", "high", "plasmid")) for (r in 1:2) {
+  sample_name <- if (fraction_name == "plasmid") "plasmid" else paste0(c(medium = "Medium0", low = "Low0", ultralow = "ultralow0", high = "high0")[[fraction_name]], r)
+  derived_columns[[sprintf("logFC_%s_rep%d", fraction_name, r)]] <- log2((cpm[[sample_name]] + 1) / (cpm[[paste0("Unsorted0", r)]] + 1))
+}
+T9 <- cbind(T9[, setdiff(names(T9), "nt_seq_id")], as.data.frame(derived_columns, check.names = FALSE))
+save_table(T9, "T9_counts.tsv", raw = TRUE)                      # intermediate (production: data/T9_counts.tsv.gz)
+T7 <- read_character_table("screen_T7_curation.tsv"); save_table(T7, "T7_hits.tsv", raw = TRUE)
+luciferase_raw <- read.delim(input_file("luciferase_T12.tsv"), quote = "", colClasses = "character")
+save_table(convert_numeric_columns(luciferase_raw, c("symbol", "stop_codon", "ATG_mutated", "cells")), "T12_luciferase.tsv", raw = TRUE)
+check_table("T7_hits.tsv"); check_table("T12_luciferase.tsv")
+cat(sprintf("T9 %d inserts, %d columns; T12 %d readings\n", nrow(T9), ncol(T9), nrow(luciferase_raw)))
+```
+
+# Step 2 - screen statistics (`2_screen_statistics.R`)
+
+## Filtering, as the original analysis
+
+Per sorting replicate, inserts are kept when: they carry the native *D. melanogaster* stop codon of their element; the
+element has at least 3 species (evolutionary replicates), unless it is a control; the insert is not a "pattern_2"
+mutant; the insert has more reads than the 10 % least-read inserts; and at least 3 inserts of the element remain.
+The two dimmest fractions (ultralow + low) are pooled into "low2".
+
+```{r s2-function}
+T9 <- read.delim(file.path(OUT, "T9_counts.tsv"), stringsAsFactors = FALSE)     # read back from text, as the original
+count_cols <- c("ultralow01", "Low01", "Medium01", "high01", "ultralow02", "Low02", "Medium02", "high02")
+screen_counts <- T9[, c(count_cols, "nt_seq", "structure_id", "species", "nt_seq_id", "wt_dm6_stop", "stop_codon",
+              "mutation_pattern", "is_control", "location")]
+# likelihood-ratio test of "fraction" (full model value ~ species + fraction vs reduced value ~ species), two forms
+likelihood_ratio_p <- function(fit, element_data) {
+  loglik_full <- as.numeric(logLik(fit))
+  reduced_fixed_theta <- glm(value ~ species, data = element_data, family = negative.binomial(fit$theta))          # dispersion kept fixed
+  reduced_refit_theta <- tryCatch(suppressWarnings(glm.nb(value ~ species, data = element_data)), error = function(e) NULL)   # re-estimated
+  c(fixed = pchisq(2 * (loglik_full - as.numeric(logLik(reduced_fixed_theta))), df = 1, lower.tail = FALSE),
+    refit = if (is.null(reduced_refit_theta)) NA else
+      pchisq(2 * (loglik_full - as.numeric(logLik(reduced_refit_theta))), df = 1, lower.tail = FALSE))
+}
+fit_replicate <- function(replicate) {
+  rep_counts <- screen_counts
+  rep_counts$nt_seq <- NULL
+  if (replicate == 1) rep_counts[, 5:8] <- NULL else rep_counts[, 1:4] <- NULL
+  colnames(rep_counts)[1:4] <- c("ultra_low", "low", "medium", "high")
+  ## filtering (verbatim logic of the collaborator's script)
+  rep_counts <- rep_counts %>%
+    arrange(structure_id) %>%
+    group_by(structure_id) %>%
+    fill(wt_dm6_stop, .direction = "downup") %>%
+    filter(stop_codon == wt_dm6_stop) %>%
+    filter(n_distinct(species) >= 3 | is_control != "no") %>%
+    ungroup() %>%
+    filter(mutation_pattern != "pattern_2") %>%
+    group_by(nt_seq_id) %>%
+    mutate(totalcounts = sum(ultra_low, low, medium, high)) %>%
+    ungroup() %>%
+    filter(totalcounts > quantile(totalcounts, 0.1)) %>%
+    group_by(structure_id) %>%
+    filter(n() >= 3 | is_control != "no") %>%
+    dplyr::select(-c(wt_dm6_stop, mutation_pattern, totalcounts, stop_codon, location)) %>%
+    as.data.frame()
+  counts <- cbind(rep_counts[, 1] + rep_counts[, 2], rep_counts[, 3], rep_counts[, 4]); colnames(counts) <- c("low2", "medium", "high")
+  rep_counts[, 1:4] <- NULL; rep_counts <- cbind(counts, rep_counts); rep_counts$nt_seq_id <- NULL
+  counts_long <- rep_counts %>% filter(is_control == "no") %>% dplyr::select(-c(is_control)) %>%
+    pivot_longer(cols = c(low2, medium, high), names_to = "fraction", values_to = "value") %>% as.data.frame()
+  ## one model per element and comparison (the third fraction is left out each time)
+  fraction_names <- c("high", "medium", "low2")
+  results <- c()
+  for (left_out_fraction in fraction_names) {
+    comparison_results <- c()
+    compared_fractions <- fraction_names[fraction_names != left_out_fraction]
+    comp <- paste0(compared_fractions, collapse = "VS")
+    for (element_id in sort(unique(counts_long$structure_id))) {
+      element_data <- counts_long[counts_long$structure_id == element_id & counts_long$fraction != left_out_fraction, ]
+      fit <- tryCatch(suppressWarnings(glm.nb(value ~ species + fraction, data = element_data)), error = function(e) NA)
+      fold_changes <- element_data[element_data$fraction == compared_fractions[1], "value"] / element_data[element_data$fraction == compared_fractions[2], "value"]
+      log2mfc <- log2(mean(fold_changes)); consfc <- 1 / (sd(fold_changes) / mean(fold_changes))
+      log2mfc_median <- log2(median(fold_changes))   # T9 'log2mfc' = this (median of the per-insert ratios)
+      p_pair <- if (length(fit) == 1) c(fixed = NA, refit = NA) else
+        tryCatch(suppressWarnings(likelihood_ratio_p(fit, element_data)), error = function(e) c(fixed = NA, refit = NA))
+      comparison_results <- rbind(comparison_results, data.frame(structure_id = element_id, comp, log2mfc, log2mfc_median, consfc,
+                                           p_theta_fixed = p_pair[["fixed"]], p_theta_refit = p_pair[["refit"]]))
+    }
+    for (p_column in c("p_theta_fixed", "p_theta_refit")) {
+      p_values <- comparison_results[[p_column]]; p_values[!is.na(p_values) & p_values < .Machine$double.eps] <- .Machine$double.eps   # as-run truncation
+      comparison_results[[p_column]] <- p_values; comparison_results[[sub("^p_", "fdr_", p_column)]] <- p.adjust(p_values, "fdr")
+    }
+    results <- rbind(results, comparison_results)
+  }
+  results$rep <- replicate
+  results
+}
+```
+
+Notes on the model, from the production script: the original used `car::Anova` for the P value of `fraction`; the
+port computes the same likelihood-ratio test without the `car` package, in two forms. The form with the dispersion
+(`theta`) kept fixed is the one that reproduces the published P values (shown below); it is the one used for the hits.
+
+## Fit the models (about 1-2 minutes)
+
+```{r s2-fit}
+start_time <- Sys.time()
+asrun <- bind_rows(fit_replicate(1), fit_replicate(2))
+cat("fits done in", round(difftime(Sys.time(), start_time, units = "secs")), "s;", nrow(asrun), "rows\n")
+save_table(asrun, "codon_rt_analysis_asrun.tsv", raw = TRUE); check_table("codon_rt_analysis_asrun.tsv")
+head(asrun)
+```
+
+## Comparison with the published statistics (T9)
+
+```{r s2-published}
+published <- read.delim(input_file("screen_T9_published_statistics.tsv"), stringsAsFactors = FALSE)
+published_long <- published %>% filter(!is.na(structure_id)) %>% group_by(structure_id) %>%
+  summarise(across(matches("^(p|log2mfc|fdr)_rep[12]_(medium|high)VSlow2$"), dplyr::first), .groups = "drop") %>%
+  pivot_longer(-structure_id, names_to = c(".value", "rep", "comp"),
+               names_pattern = "^(p|log2mfc|fdr)_rep([12])_(.*)$") %>%
+  mutate(rep = as.integer(rep)) %>% filter(!is.na(p) | !is.na(fdr))
+comparison <- inner_join(asrun, published_long, by = c("structure_id", "rep", "comp"), suffix = c("_asrun", "_pub"))
+relative_difference <- function(a, b) abs(a - b) / pmax(abs(b), 1e-300)
+match_summary <- comparison %>% group_by(comp, rep) %>% summarise(
+  n_published = n(),
+  log2mfc_mean_match_1e6   = sum(relative_difference(log2mfc_asrun, log2mfc_pub) < 1e-6, na.rm = TRUE),
+  log2mfc_median_match_1e6 = sum(relative_difference(log2mfc_median, log2mfc_pub) < 1e-6, na.rm = TRUE),
+  p_fixed_match_1e6   = sum(relative_difference(p_theta_fixed, p) < 1e-6, na.rm = TRUE),
+  p_refit_match_1e6   = sum(relative_difference(p_theta_refit, p) < 1e-6, na.rm = TRUE),
+  p_fixed_match_1e2   = sum(relative_difference(p_theta_fixed, p) < 1e-2, na.rm = TRUE),
+  p_refit_match_1e2   = sum(relative_difference(p_theta_refit, p) < 1e-2, na.rm = TRUE),
+  fdr_fixed_match_1e6 = sum(relative_difference(fdr_theta_fixed, fdr) < 1e-6, na.rm = TRUE),
+  fdr_refit_match_1e6 = sum(relative_difference(fdr_theta_refit, fdr) < 1e-6, na.rm = TRUE),
+  .groups = "drop")
+match_summary <- bind_rows(match_summary, tibble(comp = "structures (as-run, any comp)",
+  rep = NA, n_published = n_distinct(published_long$structure_id), log2mfc_mean_match_1e6 = n_distinct(asrun$structure_id)))
+save_table(match_summary, "screen_asrun_vs_published.tsv", raw = TRUE); check_table("screen_asrun_vs_published.tsv")
+match_summary
+```
+
+How to read it: for each comparison and replicate, `n_published` elements have published statistics; the `_match`
+columns count how many of them are reproduced (relative difference < 10^-6). `log2mfc_median` and `p_fixed` match the
+published values; `log2mfc_mean` and `p_refit` (the other forms) do not, which is how the published forms were identified.
+
+## Comparison with the collaborator's own output
+
+```{r s2-dgm}
+collaborator <- read.delim(input_file("screen_asrun_DGM_codon_rt_analysis.tsv"), colClasses = c(structure_id = "character"))
+asrun_text_ids  <- asrun %>% mutate(structure_id = as.character(structure_id))
+joined <- inner_join(asrun_text_ids, collaborator, by = c("structure_id", "comp", "rep"))
+collaborator_match <- joined %>% group_by(center, comp, rep) %>% summarise(
+  n_dgm = n(),
+  log2mfc_match = sum(relative_difference(if_else(center == "median", log2mfc_median, log2mfc.x), log2mfc.y) < 1e-6, na.rm = TRUE),
+  consfc_match  = sum(relative_difference(consfc.x, consfc.y) < 1e-6, na.rm = TRUE),
+  p_match       = sum(relative_difference(p_theta_fixed, p) < 1e-6, na.rm = TRUE),
+  fdr_match     = sum(relative_difference(fdr_theta_fixed, fdr) < 1e-6, na.rm = TRUE),
+  p_na_mismatch = sum(is.na(p_theta_fixed) != is.na(p)), .groups = "drop") %>%
+  mutate(n_port = sapply(seq_len(n()), function(i) sum(asrun$comp == comp[i] & asrun$rep == rep[i])),
+         n_dgm_total = sapply(seq_len(n()), function(i) sum(collaborator$center == center[i] & collaborator$comp == comp[i] & collaborator$rep == rep[i])))
+save_table(collaborator_match, "screen_asrun_vs_DGM_table.tsv", raw = TRUE); check_table("screen_asrun_vs_DGM_table.tsv")
+collaborator_match
+```
+
+## The hits
+
+```{r s2-hits}
+hits_for <- function(fdr_column, comp_name) {
+  wide_stats <- asrun %>% filter(comp == comp_name) %>%
+    dplyr::select(structure_id, rep, log2mfc = log2mfc_median, fdr = all_of(fdr_column)) %>%
+    pivot_wider(names_from = rep, values_from = c(log2mfc, fdr))
+  wide_stats %>% filter(fdr_1 < 0.1, fdr_2 < 0.1, log2mfc_1 > 0, log2mfc_2 > 0) %>% pull(structure_id)
+}
+element_genes <- T9 %>% filter(!is.na(structure_id)) %>% distinct(structure_id, .keep_all = TRUE) %>%
+  dplyr::select(structure_id, gene_ID, location)
+hits <- bind_rows(lapply(c("fdr_theta_fixed", "fdr_theta_refit"), function(v) bind_rows(
+  tibble(structure_id = hits_for(v, "mediumVSlow2"), comp = "mediumVSlow2"),
+  tibble(structure_id = hits_for(v, "highVSlow2"),   comp = "highVSlow2")) %>% mutate(p_form = v))) %>%
+  left_join(element_genes, by = "structure_id")
+save_table(hits, "screen_hits_asrun.tsv", raw = TRUE); check_table("screen_hits_asrun.tsv")
+hits %>% group_by(p_form, comp) %>% summarise(elements = n(), genes = n_distinct(gene_ID), .groups = "drop")
+```
+
+**What the paper says:** "27 elements were enriched in the medium fraction (Figure 3G, Supplementary Table T7),
+corresponding to 21 genes". The row `fdr_theta_fixed / mediumVSlow2` is that rule.
+
+# Step 3 - the complete T9 table and the check against T7 (`2b_assemble_screen_tables.R`)
+
+```{r s3-t9}
+T9 <- read.delim(file.path(OUT, "T9_counts.tsv"), check.names = FALSE, stringsAsFactors = FALSE, quote = "")
+screen_stats <- read.delim(file.path(OUT, "codon_rt_analysis_asrun.tsv"), stringsAsFactors = FALSE)
+for (comp in c("mediumVSlow2", "highVSlow2")) for (r in 1:2) {
+  stats_subset <- screen_stats[screen_stats$comp == comp & screen_stats$rep == r, ]; row_index <- match(as.character(T9$structure_id), as.character(stats_subset$structure_id))
+  T9[[sprintf("p_rep%d_%s", r, comp)]]       <- stats_subset$p_theta_fixed[row_index]
+  T9[[sprintf("log2mfc_rep%d_%s", r, comp)]] <- stats_subset$log2mfc_median[row_index]      # kept where the model failed (as published)
+  T9[[sprintf("fdr_rep%d_%s", r, comp)]]     <- stats_subset$fdr_theta_fixed[row_index]
+}
+save_table(T9, "T9_screen.tsv", raw = TRUE)
+# Compared with the PUBLISHED T9 (see the text below): equal within a relative difference of 5e-5, not byte-identical.
+# check_table() would count "-Inf vs -Inf" (log fold changes of inserts with zero reads) as a difference, so this one
+# comparison is written out here: identical values (including equal infinities and NAs) count as equal.
+compare_tolerant <- function(name, tolerance) {
+  mine <- read.delim(file.path(OUT, name), check.names = FALSE, quote = "")
+  expected <- read.delim(expected_file(FIGURE, name), check.names = FALSE, quote = "")
+  stopifnot(identical(dim(mine), dim(expected)), identical(names(mine), names(expected)))
+  largest_difference <- 0; n_bad <- 0
+  for (cn in names(mine)) {
+    x <- mine[[cn]]; y <- expected[[cn]]
+    same <- (is.na(x) & is.na(y)) | (!is.na(x) & !is.na(y) & x == y)
+    if (is.numeric(x)) {
+      rel_diff <- abs(x - y) / pmax(1e-300, abs(y)); rel_diff[same] <- 0
+      largest_difference <- max(largest_difference, rel_diff, na.rm = TRUE); n_bad <- n_bad + sum(is.na(rel_diff) | rel_diff > tolerance)
+    } else n_bad <- n_bad + sum(!same)
+  }
+  status <- if (n_bad == 0) "equal (tolerance)" else "DIFFERENT"
+  detail <- sprintf("%d rows; largest relative difference %.2g (tolerance %g); values outside tolerance: %d", nrow(mine), largest_difference, tolerance, n_bad)
+  .check_log$rows[[name]] <- data.frame(table = name, result = status, detail = detail)   # recorded like check_table()
+  cat(if (n_bad == 0) "\u2714" else "\u2718", name, ":", status, "-", detail, "\n")
+}
+compare_tolerant("T9_screen.tsv", tolerance = 5e-5)
+recomputed_hits <- T9 %>% filter(fdr_rep1_mediumVSlow2 < 0.1, fdr_rep2_mediumVSlow2 < 0.1, log2mfc_rep1_mediumVSlow2 > 0,
+                        log2mfc_rep2_mediumVSlow2 > 0) %>% distinct(structure_id, gene_ID)
+T7 <- read.delim(file.path(OUT, "T7_hits.tsv"), check.names = FALSE, quote = "")
+recorded_ids <- T7$structure_id[grepl("screening", T7$Assay)]
+stopifnot(setequal(as.character(recorded_ids), as.character(recomputed_hits$structure_id)))   # production stops here if they differ
+cat(sprintf("✔ hits: %d elements / %d genes = the screening rows of the authors' record (T7)\n",
+            nrow(recomputed_hits), n_distinct(recomputed_hits$gene_ID)))
+```
+
+## Recomputed vs published T9 (read this)
+
+The table just checked is T9 **recomputed from the raw counts**. It is compared with the **published** Suppl. Table T9:
+
+- counts per million and fold changes agree to floating-point precision (relative difference ~10^-14);
+- the P values of the model agree exactly for all but 4 elements per comparison and replicate (see the table
+  `screen_asrun_vs_published` above: e.g. 1,147 of 1,151), which differ by at most 3.1 x 10^-5 (relative). The published
+  values come from the screen collaborator's own run; tiny differences in the iterative model fit explain them. Because
+  every FDR depends on all P values of its comparison, many FDR values move by the same tiny amount;
+- the hits (27 elements, 21 genes) are identical.
+
+**Conclusion (Confirmed):** the recomputation reproduces the published statistics to within 3.1 x 10^-5 (relative); no
+hit, no label and no visible value changes. It is not byte-identical, so the check above uses a stated tolerance of 5e-5.
+
+The accepted V06 panels D-G (and Supplementary Figures S35, S36, S40, S41) were drawn from the **published** T9. To
+reproduce them exactly, the next steps read the published T9 by default. Set `T9_FOR_PANELS <- "recomputed"` to draw
+them from your recomputed table instead (the panel G checks will then report the same tiny differences).
+
+```{r t9-choice}
+T9_FOR_PANELS <- "published"     # or "recomputed"
+t9_panels <- if (T9_FOR_PANELS == "published") input_file("screen_T9_published.tsv") else file.path(OUT, "T9_screen.tsv")
+cat("panel data D-G read from:", t9_panels, "\n")
+```
+
+# Step 4 - data of the screen panels (`3_screen_panel_data.R`)
+
+The original plotting code of panels D-G was not available; the production script reconstructs each panel from the
+figure legend and T9 (choices read off the published panels, listed in its header). The numbers below are those plotted.
+
+```{r s4-setup}
+T9 <- read.delim(t9_panels, colClasses = c(structure_id = "character"), stringsAsFactors = FALSE)
+names(T9)[names(T9) == "norm_high2"] <- "norm_high02"            # T9 header typo
+gene_symbols <- read.delim(input_file("screen_gene_symbols.tsv"), header = FALSE)[, 1:2] %>%
+  distinct() %>% setNames(c("symbol", "gene_ID")) %>% distinct(gene_ID, .keep_all = TRUE) %>%
+  mutate(symbol = recode(symbol, hdc = "heca"))   # r5.57 symbol hdc = current FlyBase 'heca' (headcase), as in the figure
+elements <- T9 %>% filter(!is.na(structure_id)) %>% distinct(structure_id, .keep_all = TRUE) %>% left_join(gene_symbols, by = "gene_ID")
+is_hit <- function(f1, l1, f2, l2) !is.na(f1) & !is.na(f2) & f1 < 0.1 & f2 < 0.1 & l1 > 0 & l2 > 0
+elements <- elements %>% mutate(hit = is_hit(fdr_rep1_mediumVSlow2, log2mfc_rep1_mediumVSlow2,
+                                      fdr_rep2_mediumVSlow2, log2mfc_rep2_mediumVSlow2))
+fraction_labels <- c(ultralow = "Ultralow", Low = "Low", Medium = "Medium", high = "High")
+```
+
+**Panel D** - where in the gene the elements lie (around the stop, CDS, CDS & 3'UTR, 3'UTR), in the whole library and
+among the hits.
+
+```{r s4-D}
+loc_lab <- c(around_stop = "around stop", CDS = "CDS", CDS_UTR = "CDS & 3'UTR", UTR = "3'UTR")
+panel_d_data <- elements %>% filter(is_control == "no") %>%
+  summarise(library = n(), hits = sum(hit), .by = location) %>%
+  pivot_longer(c(library, hits), names_to = "set", values_to = "n") %>%
+  group_by(set) %>% mutate(pct = 100 * n / sum(n)) %>% ungroup() %>%
+  mutate(location_label = loc_lab[location])
+save_table(panel_d_data, "panelD_composition.tsv", raw = TRUE); check_table("panelD_composition.tsv")
+panel_d_data
+```
+
+**Panel E** - CPM of the controls in each fraction: frameshift controls (cannot make eGFP), sense controls (always make
+eGFP) and three known readthrough elements (Dark, mIF3, tadr; "bona fide").
+
+```{r s4-E}
+bona_fide_ids <- elements %>% filter(symbol %in% c("Dark", "mIF3", "tadr"), location == "around_stop") %>% pull(structure_id)
+panel_e_data <- T9 %>% filter(is_control != "no" | structure_id %in% bona_fide_ids) %>%
+  mutate(group = case_when(is_control == "negative" ~ "frameshift", is_control == "positive" ~ "sense",
+                           TRUE ~ "bona-fide")) %>%
+  dplyr::select(nt_seq_id, structure_id, gene_ID, group, starts_with("norm_")) %>%
+  pivot_longer(starts_with("norm_"), names_to = "col", values_to = "cpm") %>%
+  mutate(base = sub("^norm_(.*?)(0[12])?$", "\\1", col),
+         rep = suppressWarnings(as.integer(sub(".*(0[12])$", "\\1", col))),
+         fraction = factor(ifelse(base %in% names(fraction_labels), fraction_labels[base], ifelse(base == "Unsorted", "Unsorted", "Plasmid")),
+                           levels = c(fraction_labels, "Unsorted", "Plasmid")),
+         log10cpm = log10(cpm + 1)) %>% filter(!is.na(cpm))
+save_table(panel_e_data, "panelE_controls.tsv", raw = TRUE); check_table("panelE_controls.tsv")
+table(panel_e_data$group, panel_e_data$fraction)
+```
+
+**Panel F** - the Dark element as an example: its *D. melanogaster* insert and the orthologous inserts of two other
+species (the "evolutionary replicates"), across fractions.
+
+```{r s4-F}
+species_labels <- c(dm6 = "D.mel", droEre2 = "D.ere", droKik2 = "D.kik")
+panel_f_data <- T9 %>% filter(structure_id == "1119") %>%
+  group_by(structure_id) %>% tidyr::fill(wt_dm6_stop, .direction = "downup") %>% ungroup() %>%
+  filter(stop_codon == wt_dm6_stop, mutation_pattern != "pattern_2") %>%
+  dplyr::select(nt_seq_id, species, starts_with("norm_")) %>%
+  pivot_longer(starts_with("norm_"), names_to = "col", values_to = "cpm") %>%
+  mutate(base = sub("^norm_(.*?)(0[12])?$", "\\1", col),
+         fraction = factor(ifelse(base %in% names(fraction_labels), fraction_labels[base], ifelse(base == "Unsorted", "Unsorted", "Plasmid")),
+                           levels = c(fraction_labels, "Unsorted", "Plasmid")),
+         species_label = ifelse(species %in% names(species_labels), species_labels[species], species), log10cpm = log10(cpm + 1))
+save_table(panel_f_data, "panelF_dark.tsv", raw = TRUE); check_table("panelF_dark.tsv")
+```
+
+**Panel G** - agreement of the two sorting replicates: for each element, signed log10(FDR) = sign of the fold change x
+-log10(FDR), replicate 1 (x) vs replicate 2 (y). Labels: validated genes (blue) and known readthrough genes that did not
+reach significance (grey); one label per gene, on its strongest element.
+
+```{r s4-G}
+validated <- c("nAChRalpha1", "Adgf-A", "yem", "Dark", "tadr", "mIF3", "unc80", "bi", "CG6282")
+known_ns  <- c("vvl", "kel", "tj", "heca", "Syn")
+panel_g_data <- elements %>% filter(!is.na(fdr_rep1_mediumVSlow2), !is.na(fdr_rep2_mediumVSlow2), is_control == "no") %>%
+  mutate(x = sign(log2mfc_rep1_mediumVSlow2) * -log10(fdr_rep1_mediumVSlow2),
+         y = sign(log2mfc_rep2_mediumVSlow2) * -log10(fdr_rep2_mediumVSlow2),
+         sig1 = fdr_rep1_mediumVSlow2 < 0.1 & log2mfc_rep1_mediumVSlow2 > 0,
+         sig2 = fdr_rep2_mediumVSlow2 < 0.1 & log2mfc_rep2_mediumVSlow2 > 0,
+         n_sig = factor(paste0(sig1 + sig2, "rep"), levels = c("0rep", "1rep", "2rep")),
+         symbol_plot = ifelse(symbol == "nAChRalpha1", "nAChRα1", symbol)) %>%
+  group_by(symbol) %>%
+  mutate(label = case_when(
+    symbol %in% validated & hit & (x + y) == suppressWarnings(max((x + y)[hit])) ~ "validated",
+    symbol %in% known_ns & !any(hit) & (x + y) == max(x + y) ~ "known_ns",
+    TRUE ~ NA_character_)) %>% ungroup() %>%
+  dplyr::select(structure_id, gene_ID, symbol, symbol_plot, location, x, y, sig1, sig2, n_sig, hit, label)
+save_table(panel_g_data, "panelG_replicates.tsv", raw = TRUE); check_table("panelG_replicates.tsv")
+cat(nrow(panel_g_data), "elements with statistics in both replicates;", paste(names(table(panel_g_data$n_sig)), table(panel_g_data$n_sig), collapse = "  "), "\n")
+```
+
+**What the paper says:** "Of the 1,095 elements with sufficient coverage, 27 elements were enriched in the medium
+fraction". 1,095 = the elements of panel G (statistics in both replicates).
+
+# Step 5 - luciferase statistics (`5_luciferase_statistics.R`)
+
+Definitions of the original script (`all_luciferase_table_with_raw_values.R`), kept:
+
+- experiments used: S2 = experiments 8 and 9; HEK293 = 4, 5, 6; C2C12 = 2; panel H = all experiments except 2 and 7;
+- **NR** ("non-reliable") = Rluc < 90,000: too little first luciferase to trust the ratio;
+- tests: one-sided t-test ("greater"); paired when both groups have 3 values, else Welch (unpaired). Pairing follows the
+  row order of T12 (**Uncertain**: the original paired by the row order of its in-memory table, assumed identical);
+- stars: \*\*\*\* < 10^-4, \*\*\* < 0.001, \*\* < 0.01, \* < 0.05, ns.
+
+```{r s5-read}
+luciferase <- read.delim(file.path(OUT, "T12_luciferase.tsv"), stringsAsFactors = FALSE) %>%
+  mutate(row = row_number(),
+         symbol_key = toupper(symbol), symbol_key = sub("NACHRΑ1|NACHRα1", "NACHRALPHA1", symbol_key),
+         symbol_key = ifelse(grepl("^NACHR", symbol_key), "NACHRALPHA1", symbol_key),
+         stop_codon = toupper(stop_codon), ATG_mutated = toupper(ATG_mutated),
+         new_RT_rate = SCR_rate_normalised_to_sense,
+         RT_rate = Fluc / Rluc * 1000,
+         ND = Rluc < 90000,
+         condition = case_when(stop_codon %in% c("CAG", "CGA") ~ "sense",
+                               stop_codon != "TAAA" & ATG_mutated == "NO"  ~ "stop",
+                               stop_codon != "TAAA" & ATG_mutated == "YES" ~ "stop_ATGmut",
+                               stop_codon == "TAAA" & ATG_mutated == "NO"  ~ "TAAA",
+                               stop_codon == "TAAA" & ATG_mutated == "YES" ~ "TAAA_ATGmut"))
+select_experiments <- function(d) d %>% filter((cells == "S2" & experiment %in% c(8, 9)) |
+                                    (cells == "HEK293" & experiment %in% c(4, 5, 6)) |
+                                    (cells == "C2C12" & experiment %in% c(2)))
+p_to_stars <- function(p) cut(p, c(-Inf, 1e-4, 1e-3, 0.01, 0.05, Inf), c("****", "***", "**", "*", "ns"))
+table(cells = luciferase$cells, condition = luciferase$condition)
+```
+
+**Panel H** - basal readthrough of a plasmid without any insert (only the stop codon), in five cell lines.
+
+```{r s5-H}
+panel_h_points <- luciferase %>% filter(symbol_key == "NO_INSERT", !experiment %in% c(2, 7), RT_rate < 200,
+                  stop_codon %in% c("TGA", "TAG", "TAA"))
+save_table(panel_h_points %>% dplyr::select(cells, experiment, stop_codon, Fluc, Rluc, new_RT_rate), "panelH_basal_points.tsv", raw = TRUE)
+panel_h_summary <- panel_h_points %>% group_by(cells, stop_codon) %>% summarise(n = n(), mean = mean(new_RT_rate), se = sd(new_RT_rate) / sqrt(n()), .groups = "drop")
+save_table(panel_h_summary, "panelH_basal.tsv", raw = TRUE)
+check_table("panelH_basal_points.tsv"); check_table("panelH_basal.tsv")
+panel_h_summary
+```
+
+**Panel I** - readthrough rate of each validated construct in the three cell lines, and the tests stop > FS,
+stop > stop with AUG mutated, etc.
+
+```{r s5-I}
+gene_order <- c("ADGF-A", "BI", "YEM", "DARK", "CG6282", "NACHRALPHA1", "UNC80", "LCP65AG2", "REB", "CG31140")
+panel_i_values <- select_experiments(luciferase) %>% filter(stop_codon %in% c("TAAA", "TGA", "TAG", "TAA"), symbol_key %in% gene_order) %>%
+  mutate(order_group = match(condition, c("stop", "stop_ATGmut", "TAAA", "TAAA_ATGmut")))
+save_table(panel_i_values %>% dplyr::select(row, cells, symbol, symbol_key, stop_codon, ATG_mutated, condition, order_group, experiment,
+                               Fluc, Rluc, new_RT_rate, ND), "panelI_values.tsv", raw = TRUE)
+group_pairs <- tribble(~group1, ~group2,
+                 "stop", "TAAA", "stop", "stop_ATGmut", "TAAA", "TAAA_ATGmut", "stop_ATGmut", "TAAA_ATGmut")
+tests <- panel_i_values %>% distinct(cells, symbol_key) %>% tidyr::crossing(group_pairs) %>% rowwise() %>% do({
+  this_test <- .
+  construct_values <- panel_i_values %>% filter(cells == this_test$cells, symbol_key == this_test$symbol_key) %>% arrange(row)
+  values_group1 <- construct_values$new_RT_rate[construct_values$condition == this_test$group1]; values_group2 <- construct_values$new_RT_rate[construct_values$condition == this_test$group2]
+  if (length(values_group1) >= 2 && length(values_group2) >= 2) {
+    paired <- length(values_group1) == 3 && length(values_group2) == 3
+    t_result <- t.test(values_group1, values_group2, alternative = "greater", paired = paired)
+    tibble(cells = this_test$cells, symbol_key = this_test$symbol_key, group1 = this_test$group1, group2 = this_test$group2, n1 = length(values_group1),
+           n2 = length(values_group2), test = ifelse(paired, "paired_t", "welch_t"), statistic = unname(t_result$statistic), p = t_result$p.value)
+  } else tibble()
+}) %>% ungroup() %>% mutate(p.signif = as.character(p_to_stars(p)))
+save_table(tests, "panelI_ttests.tsv", raw = TRUE)
+check_table("panelI_values.tsv"); check_table("panelI_ttests.tsv")
+cat(nrow(tests), "tests;", sum(tests$p < 0.05), "with p < 0.05\n")
+```
+
+**What the paper says:** in S2 cells, "the UGA stop-overlapping elements from Adgf-A, bi, and yem promoted robust SCR at
+rates of 15-25%"; rates "not exceeding ~15% in HEK293 and 10% in C2C12 cells".
+
+```{r s5-I-statement}
+panel_i_values %>% filter(condition == "stop") %>% group_by(cells, symbol_key, stop_codon) %>%
+  summarise(mean_SCR_rate = round(mean(new_RT_rate), 1), .groups = "drop") %>%
+  pivot_wider(names_from = cells, values_from = mean_SCR_rate)
+```
+
+**Panel J** - is a construct's readthrough rate in fly cells (S2) related to its rate in human cells (HEK293)?
+Pearson correlation of the mean rates.
+
+```{r s5-J}
+construct_means <- luciferase %>% filter((cells == "S2" & experiment %in% c(8, 9)) | (cells == "HEK293" & experiment %in% c(4, 5, 6)),
+                   stop_codon %in% c("CGA", "TAAA", "TGA", "TAG", "TAA", "CAG")) %>%
+  group_by(cells, symbol_key, condition, stop_codon, ATG_mutated) %>%
+  summarise(mean_rt = mean(new_RT_rate), se_rt = sd(new_RT_rate) / sqrt(n()), n = n(), all_nd = all(ND), .groups = "drop")
+panel_j_data <- construct_means %>% pivot_wider(id_cols = c(symbol_key, condition, stop_codon, ATG_mutated), names_from = cells,
+                         values_from = c(mean_rt, se_rt, n, all_nd)) %>%
+  filter(condition != "sense", symbol_key %in% c("ADGF-A", "BI", "CG6282", "DARK", "NACHRALPHA1", "UNC80", "YEM")) %>%
+  mutate(construct = paste(symbol_key, condition, sep = "_"),
+         excluded_in_code = symbol_key == "CG6282" | construct == "DARK_TAAA",               # script: `perfect_correlation`
+         excluded_in_legend = construct %in% c("CG6282_stop", "DARK_TAAA"))                  # legend: CG6282 UAG, Dark FS
+save_table(panel_j_data, "panelJ_means.tsv", raw = TRUE)
+correlate <- function(d, set) { test <- cor.test(d$mean_rt_S2, d$mean_rt_HEK293)
+  tibble(set = set, n = nrow(d), r = unname(test$estimate), p = test$p.value) }
+correlation_results <- bind_rows(correlate(panel_j_data, "all validated constructs"),
+                correlate(filter(panel_j_data, !excluded_in_code), "excluding all CG6282 + Dark FS (script)"),
+                correlate(filter(panel_j_data, !excluded_in_legend), "excluding CG6282 UAG + Dark FS (legend wording)"))
+save_table(correlation_results, "panelJ_correlation.tsv", raw = TRUE)
+check_table("panelJ_means.tsv"); check_table("panelJ_correlation.tsv")
+correlation_results
+```
+
+**What the legend says:** "R = 0.7, p.value = 0.00039; or R = 0.9 and p.val = 3.14 * 10-7 when excluding CG6282 UAG
+and Dark FS". Compare with the rows above. Note (from the production script, kept): the original code excluded **all**
+CG6282 constructs and Dark FS (row 2, used for the regression line of the plot), while the legend names only CG6282 UAG
+and Dark FS (row 3); both are computed so that you can see which one the legend's numbers correspond to.
+
+The effect on the first luciferase (Rluc) is Figure 6 of the paper, computed in `SCR_insects_paper/5_experiments/`
+(`14_boost_panelA_wells.R` to `16_figure_boosting.R`).
+
+# Step 6 - the panels (`6_figure3_panels.R`)
+
+Panel sizes are those of the production script (in mm). Panels G, I and J place labels with `ggrepel`; panel G stops
+searching after 3 seconds (`max.time = 3`), so the exact label positions can differ slightly between computers. Only the
+label placement can change, not the data.
+
+```{r s6-theme}
+theme_set(theme_classic(base_size = 8) +
+          theme(axis.text = element_text(size = 8, colour = "black"), legend.text = element_text(size = 8),
+                legend.title = element_text(size = 8), strip.text = element_text(size = 8),
+                strip.background = element_blank(), plot.tag = element_text(size = 12, face = "bold")))
+stop_cols <- c(UGA = "#1f77b4", UAG = "#ff7f0e", UAA = "#58388F", FS = "#BF2B0D")
+to_rna <- c(TGA = "UGA", TAG = "UAG", TAA = "UAA", TAAA = "FS")
+read_output <- function(f) read.delim(file.path(OUT, f), stringsAsFactors = FALSE, check.names = FALSE)
+```
+
+## Panel D
+
+```{r p-D, fig.width = 60/25.4, fig.height = 55/25.4}
+panel_d_data <- read_output("panelD_composition.tsv") %>%
+  mutate(location_label = factor(location_label, levels = c("around stop", "CDS", "CDS & 3'UTR", "3'UTR")),
+         set = factor(ifelse(set == "library", "Total library", "Selected hits"), levels = c("Selected hits", "Total library")))
+panel_d <- ggplot(panel_d_data, aes(pct, location_label, fill = set)) +
+  geom_col(position = position_dodge(0.8), width = 0.75, colour = "black", linewidth = 0.2) +
+  geom_text(aes(label = n, x = pct - 1), position = position_dodge(0.8), hjust = 1, size = 2.8,
+            colour = ifelse(panel_d_data$set == "Selected hits", "white", "black")) +
+  scale_fill_manual(values = c("Total library" = "grey85", "Selected hits" = "grey20"), name = NULL) +
+  labs(x = "% of structures", y = NULL) + theme(legend.position = "inside", legend.position.inside = c(0.75, 0.6))
+panel_d; save_panel_mm(panel_d, "Fig3D", 60, 55)
+```
+
+## Panel E
+
+```{r p-E, fig.width = 85/25.4, fig.height = 60/25.4}
+panel_e_data <- read_output("panelE_controls.tsv") %>%
+  mutate(fraction = factor(fraction, levels = c("Ultralow", "Low", "Medium", "High", "Unsorted", "Plasmid")),
+         group = factor(group, levels = c("bona-fide", "frameshift", "sense")))
+group_cols <- c("bona-fide" = "#5A6ACF", frameshift = "grey70", sense = "#6BAA5E")
+panel_e <- ggplot(panel_e_data, aes(fraction, log10cpm, fill = group)) +
+  geom_boxplot(outlier.shape = NA, position = position_dodge(0.8), width = 0.7, linewidth = 0.25) +
+  geom_point(aes(colour = group), position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.8, seed = 1),
+             size = 0.5, show.legend = FALSE) +
+  scale_fill_manual(values = group_cols, name = NULL) +
+  scale_colour_manual(values = c("bona-fide" = "#1F2A6B", frameshift = "black", sense = "#1E5A14")) +
+  labs(x = NULL, y = "log10(CPM + 1)") +
+  theme(legend.position = "top", axis.text.x = element_text(angle = 35, hjust = 1, vjust = 1))
+panel_e; save_panel_mm(panel_e, "Fig3E", 85, 60)
+```
+
+## Panel F
+
+```{r p-F, fig.width = 55/25.4, fig.height = 60/25.4}
+panel_f_data <- read_output("panelF_dark.tsv") %>%
+  mutate(fraction = factor(fraction, levels = c("Ultralow", "Low", "Medium", "High", "Unsorted", "Plasmid")))
+panel_f <- ggplot(panel_f_data, aes(fraction, log10cpm)) +
+  geom_boxplot(outlier.shape = NA, width = 0.6, linewidth = 0.25) +
+  geom_point(aes(colour = species_label), size = 1.4, position = position_jitter(width = 0.1, seed = 1)) +
+  scale_colour_manual(values = c(D.ere = "grey15", D.kik = "grey75", D.mel = "#F5A742"), name = NULL) +
+  labs(x = NULL, y = "log10(CPM + 1)", subtitle = "Dark (around-stop element)") +
+  theme(legend.position = "bottom", axis.text.x = element_text(angle = 35, hjust = 1, vjust = 1))
+panel_f; save_panel_mm(panel_f, "Fig3F", 55, 60)
+```
+
+## Panel G
+
+```{r p-G, fig.width = 90/25.4, fig.height = 90/25.4}
+panel_g_data <- read_output("panelG_replicates.tsv") %>% mutate(n_sig = factor(n_sig, levels = c("0rep", "1rep", "2rep")))
+sig_cols <- c("0rep" = "grey80", "1rep" = "grey35", "2rep" = "#3C8CE7")
+labelled_points <- panel_g_data %>% filter(!is.na(label))
+axis_limits <- c(-1, 1) * ceiling(max(abs(c(panel_g_data$x, panel_g_data$y))))
+scatter_plot <- ggplot(panel_g_data, aes(x, y, colour = n_sig)) +
+  geom_hline(yintercept = 0, linetype = 2, colour = "grey50", linewidth = 0.3) +
+  geom_vline(xintercept = 0, linetype = 2, colour = "grey50", linewidth = 0.3) +
+  geom_point(data = arrange(panel_g_data, n_sig), size = 0.7) +
+  geom_label_repel(data = labelled_points, aes(label = symbol_plot), size = 2.4, label.size = 0.2, label.padding = 0.1,
+                   colour = ifelse(labelled_points$label == "validated", "#2F7BD6", "grey50"), segment.colour = "grey30",
+                   segment.size = 0.25, min.segment.length = 0, box.padding = 0.35, force = 3, force_pull = 0.5,
+                   xlim = axis_limits, ylim = axis_limits, max.overlaps = Inf, max.time = 3, seed = 1) +
+  scale_colour_manual(values = sig_cols, name = "Significant", labels = c("0 reps", "1 rep", "2 reps")) +
+  coord_cartesian(xlim = axis_limits, ylim = axis_limits) +
+  labs(x = "signed log10 (FDR) rep1", y = "signed log10 (FDR) rep2") +
+  guides(colour = guide_legend(override.aes = list(size = 1.6))) +
+  theme(legend.position = "inside", legend.position.inside = c(0.01, 0.99), legend.justification = c(0, 1),
+        legend.background = element_rect(colour = "black", linewidth = 0.2), legend.key.size = unit(3, "mm"),
+        legend.margin = margin(1, 2, 1, 2))
+top_density <- ggplot(panel_g_data, aes(x, fill = n_sig)) + geom_density(alpha = 0.6, linewidth = 0.2) +
+  scale_x_continuous(limits = axis_limits) + scale_fill_manual(values = sig_cols, guide = "none") + theme_void()
+right_density <- ggplot(panel_g_data, aes(y, fill = n_sig)) + geom_density(alpha = 0.6, linewidth = 0.2) + coord_flip() +
+  scale_x_continuous(limits = axis_limits) + scale_fill_manual(values = sig_cols, guide = "none") + theme_void()
+panel_g <- top_density + plot_spacer() + scatter_plot + right_density + plot_layout(ncol = 2, widths = c(6, 1), heights = c(1, 6))
+panel_g; save_panel_mm(panel_g, "Fig3G", 90, 90)
+```
+
+## Panel H
+
+```{r p-H, fig.width = 75/25.4, fig.height = 55/25.4}
+cell_levels <- c("S2", "24B5-B8", "BG3", "HEK293", "C2C12")
+cell_cols <- c(S2 = "grey85", "24B5-B8" = "grey55", BG3 = "grey35", HEK293 = "#6BAA5E", C2C12 = "white")
+panel_h_summary <- read_output("panelH_basal.tsv") %>% mutate(stop = factor(to_rna[stop_codon], levels = c("UGA", "UAG", "UAA")),
+                                            cells = factor(cells, levels = cell_levels))
+panel_h_points <- read_output("panelH_basal_points.tsv") %>% mutate(stop = factor(to_rna[stop_codon], levels = c("UGA", "UAG", "UAA")),
+                                                   cells = factor(cells, levels = cell_levels))
+dodge <- position_dodge(0.85)
+panel_h <- ggplot(panel_h_summary, aes(stop, mean, fill = cells)) +
+  geom_col(position = dodge, width = 0.8, colour = "black", linewidth = 0.25) +
+  geom_errorbar(aes(ymin = mean - se, ymax = mean + se), position = dodge, width = 0.25, linewidth = 0.3) +
+  geom_point(data = panel_h_points, aes(y = new_RT_rate, group = cells), position = dodge, size = 0.6, show.legend = FALSE) +
+  scale_fill_manual(values = cell_cols, name = "Cells") + labs(x = NULL, y = "SCR rate (%)")
+panel_h; save_panel_mm(panel_h, "Fig3H", 75, 55)
+```
+
+## Panel I, with the tier digits of the final catalogue
+
+The digit under each gene is its tier in the readthrough catalogue (V06); the symbol before it is the insert type
+(\* around the stop, # RNA structure in CDS & 3'UTR, & RNA structure in 3'UTR). A dagger (†) marks genes that have no
+tier in V06 (Lcp65Ag2 and Reb), with the tier of the published library design.
+
+```{r p-I-marks}
+constructs <- read.delim(input_file("luciferase_constructs.tsv"), stringsAsFactors = FALSE)
+catalogue_tiers <- read.delim(input_file("scored_candidates_T3.tsv"), stringsAsFactors = FALSE)[, c("symbol", "tier_group")] %>%
+  mutate(symbol_key = toupper(symbol), tier_version = sub("tier", "", tier_group))
+constructs <- constructs %>% left_join(catalogue_tiers %>% dplyr::select(symbol_key, tier_version), by = "symbol_key")
+constructs <- constructs %>% mutate(tier_shown = coalesce(tier_version, paste0(tier_published, "†")),   # dagger = no tier in V06
+                      mark = paste0(c(around_stop = "*", CDS_UTR = "#", UTR = "&")[insert_type], tier_shown))
+save_table(constructs, "panel_I_tier_marks.tsv", raw = TRUE); check_table("panel_I_tier_marks.tsv")
+constructs[, c("display", "insert_type", "tier_published", "tier_version", "mark")]
+```
+
+```{r p-I, fig.width = 180/25.4, fig.height = 125/25.4}
+VERSION <- "V06"
+panel_i_values <- read_output("panelI_values.tsv") %>% left_join(constructs %>% dplyr::select(symbol_key, display, mark), by = "symbol_key") %>%
+  mutate(display = factor(display, levels = constructs$display), cells = factor(cells, levels = c("S2", "HEK293", "C2C12")),
+         cond = factor(c("stop", "stop_ATGmut", "TAAA", "TAAA_ATGmut")[order_group],
+                       levels = c("stop", "stop_ATGmut", "TAAA", "TAAA_ATGmut")))
+panel_i_summary <- panel_i_values %>% group_by(cells, display, symbol_key, cond, stop_codon, ATG_mutated) %>%
+  summarise(mean = mean(new_RT_rate), se = sd(new_RT_rate) / sqrt(n()), n = n(), nr = all(ND), ymax = max(new_RT_rate),
+            .groups = "drop")
+significant_tests <- read_output("panelI_ttests.tsv") %>% filter(p < 0.05) %>%
+  left_join(constructs %>% dplyr::select(symbol_key, display), by = "symbol_key") %>%
+  mutate(display = factor(display, levels = constructs$display), cells = factor(cells, levels = levels(panel_i_values$cells)),
+         x1 = match(group1, levels(panel_i_values$cond)), x2 = match(group2, levels(panel_i_values$cond)))
+bar_tops <- panel_i_summary %>% group_by(cells, display) %>% summarise(top = max(mean + coalesce(se, 0), ymax), .groups = "drop")
+row_max <- bar_tops %>% group_by(cells) %>% summarise(rm = max(top))
+significant_tests <- significant_tests %>% left_join(bar_tops, by = c("cells", "display")) %>% left_join(row_max, by = "cells") %>%
+  group_by(cells, display) %>% mutate(k = row_number(), yb = top + rm * 0.09 * k) %>% ungroup()
+bar_positions <- panel_i_values %>% distinct(display, cond) %>% arrange(display, cond) %>% group_by(display) %>%   # bars packed per gene
+  mutate(xi = row_number()) %>% ungroup()
+panel_i_summary <- panel_i_summary %>% left_join(bar_positions, by = c("display", "cond"))
+xlims <- bar_positions %>% group_by(display) %>% summarise(lo = 0.4, hi = max(xi) + 0.6) %>%
+  pivot_longer(c(lo, hi), values_to = "xi")
+panel_i_values  <- panel_i_values %>% left_join(bar_positions, by = c("display", "cond"))
+significant_tests <- significant_tests %>% mutate(g1 = factor(group1, levels = levels(panel_i_values$cond)), g2 = factor(group2, levels = levels(panel_i_values$cond))) %>%
+  left_join(bar_positions %>% rename(g1 = cond, x1p = xi), by = c("display", "g1")) %>%
+  left_join(bar_positions %>% rename(g2 = cond, x2p = xi), by = c("display", "g2"))
+not_confirmed <- c("Lcp65Ag2", "Reb", "CG31140")                     # grey box "SCR not confirmed" in the figure
+grey_boxes <- tibble(display = factor(not_confirmed, levels = constructs$display), xmin = -Inf, xmax = Inf, ymin = -Inf, ymax = Inf)
+strip_labels <- setNames(paste0(constructs$display, "\n", constructs$mark), constructs$display)
+panel_i_bars <- ggplot(panel_i_summary, aes(xi, mean)) +
+  geom_rect(data = grey_boxes, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax), inherit.aes = FALSE, fill = "grey93") +
+  geom_hline(yintercept = 10, linetype = 2, linewidth = 0.3) +
+  geom_col(width = 0.85, fill = "grey88", colour = "black", linewidth = 0.25) +
+  geom_errorbar(aes(ymin = mean - se, ymax = mean + se), width = 0.3, linewidth = 0.3) +
+  geom_point(data = panel_i_values, aes(xi, new_RT_rate), size = 0.5, position = position_jitter(width = 0.12, seed = 1)) +
+  geom_text(data = filter(panel_i_summary, nr), aes(y = ymax, label = "NR"), vjust = -0.6, size = 2.2, fontface = "bold") +
+  geom_segment(data = significant_tests, aes(x = x1p, xend = x2p, y = yb, yend = yb), linewidth = 0.25) +
+  geom_text(data = significant_tests, aes(x = (x1p + x2p) / 2, y = yb, label = p.signif), vjust = 0.15, size = 2.2) +
+  geom_blank(data = tidyr::crossing(xlims, cells = factor(levels(panel_i_values$cells), levels = levels(panel_i_values$cells))),
+             aes(x = xi), inherit.aes = FALSE) +
+  facet_grid(cells ~ display, scales = "free", space = "free_x", switch = "y",
+             labeller = labeller(display = strip_labels)) +
+  scale_x_continuous(expand = c(0, 0)) +
+  labs(x = NULL, y = "SCR rate (% of sense)") +
+  theme(axis.text.x = element_blank(), axis.ticks.x = element_blank(), strip.placement = "outside",
+        panel.spacing.x = unit(1.2, "mm"), strip.text.x = element_text(size = 7, angle = 35, hjust = 0.2, vjust = 0), strip.clip = "off")
+annotation_marks <- panel_i_values %>% distinct(display, xi, stop_codon, ATG_mutated) %>%      # annotation rows under the bars
+  mutate(`AUG mut` = ATG_mutated == "YES", Frameshift = stop_codon == "TAAA",
+         stop = ifelse(stop_codon == "TAAA", NA, to_rna[stop_codon])) %>%
+  pivot_longer(c(`AUG mut`, Frameshift), names_to = "row", values_to = "on") %>%
+  bind_rows(distinct(., display, xi, stop) %>% mutate(row = "Stop codon", on = !is.na(stop))) %>%
+  filter(on) %>% mutate(row = factor(row, levels = c("Stop codon", "Frameshift", "AUG mut")),
+                        fill = ifelse(row == "Stop codon", stop, "none"), strip_row = "C2C12")
+panel_i_annotation <- ggplot(annotation_marks, aes(xi, row)) +
+  geom_rect(data = grey_boxes, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax), inherit.aes = FALSE, fill = "grey93") +
+  geom_point(aes(colour = fill), shape = 18, size = 2, show.legend = FALSE) +
+  scale_colour_manual(values = c(stop_cols, none = "grey20")) +
+  geom_blank(data = xlims %>% mutate(strip_row = "C2C12"), aes(x = xi), inherit.aes = FALSE) +
+  facet_grid(strip_row ~ display, scales = "free_x", space = "free_x", switch = "y") +
+  scale_x_continuous(expand = c(0, 0)) +
+  labs(x = NULL, y = NULL,
+       caption = paste0("* no structure, region around stop;  # RNAz structure in CDS & 3'UTR;  & RNAz structure in 3'UTR;",
+                        "  digit = tier in ", VERSION, "\n(† = no tier in this version; published value).",
+                        "  Shaded: SCR not confirmed.  NR: non-reliable (Rluc < 90,000).")) +
+  theme(strip.text.x = element_blank(), strip.text.y.left = element_text(colour = NA), strip.placement = "outside",
+        axis.text.x = element_blank(), axis.ticks.x = element_blank(),
+        axis.line.x = element_blank(), axis.text.y = element_text(size = 7), panel.spacing.x = unit(1.2, "mm"),
+        plot.caption = element_text(size = 6, hjust = 0))
+panel_i <- panel_i_bars / panel_i_annotation + plot_layout(heights = c(12, 2.2))
+panel_i; save_panel_mm(panel_i, "Fig3I", 180, 125)
+```
+
+The production script draws panel I without the y-axis break of the published page (the `ggbreak` package is not used);
+rows use free y scales instead. Layout only.
+
+## Panel J
+
+```{r p-J, fig.width = 80/25.4, fig.height = 65/25.4}
+panel_j_data  <- read_output("panelJ_means.tsv") %>% mutate(stop = factor(to_rna[stop_codon], levels = names(stop_cols)),
+                                            label = constructs$display[match(symbol_key, constructs$symbol_key)])
+correlation_results <- read_output("panelJ_correlation.tsv")
+fit_line <- lm(mean_rt_HEK293 ~ mean_rt_S2, data = filter(panel_j_data, !excluded_in_code))
+panel_j <- ggplot(panel_j_data, aes(mean_rt_S2, mean_rt_HEK293, colour = stop, shape = ATG_mutated)) +
+  geom_abline(slope = 1, intercept = 0, linetype = 3, linewidth = 0.5) +
+  geom_abline(slope = coef(fit_line)[2], intercept = coef(fit_line)[1], linewidth = 0.4) +
+  geom_errorbar(aes(ymin = mean_rt_HEK293 - se_rt_HEK293, ymax = mean_rt_HEK293 + se_rt_HEK293), width = 0, linewidth = 0.3) +
+  geom_errorbar(aes(xmin = mean_rt_S2 - se_rt_S2, xmax = mean_rt_S2 + se_rt_S2), width = 0, linewidth = 0.3, orientation = "y") +
+  geom_point(size = 1.8) +
+  geom_text_repel(data = filter(panel_j_data, mean_rt_S2 > 3 | mean_rt_HEK293 > 1.5), aes(label = label), size = 2.6,
+                  show.legend = FALSE, seed = 1) +
+  scale_colour_manual(values = stop_cols, name = NULL) + scale_shape_manual(values = c(NO = 16, YES = 17), name = "AUG mut") +
+  labs(x = "SCR rate in S2 (%)", y = "SCR rate in HEK293 (%)",
+       subtitle = sprintf("all: R = %.2f, p = %.2g\nexcl. CG6282 + Dark FS: R = %.2f, p = %.2g",
+                          correlation_results$r[1], correlation_results$p[1], correlation_results$r[2], correlation_results$p[2])) +
+  theme(plot.subtitle = element_text(size = 7))
+panel_j; save_panel_mm(panel_j, "Fig3J", 80, 65)
+```
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+n_bad <- sum(summary_tbl$result == "DIFFERENT")
+if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+  cat("✘", n_bad, "table(s) differ: see the details above and the README section 'If a check fails'.\n")
+write.table(summary_tbl, file.path(OUT, "CHECKS_Figure3.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published page (for visual comparison)
+
+Panels A-C are drawings; panels D-J were drawn by the authors from the same numbers as computed above. The tier digits
+under panel I are those of the final catalogue (V06).
+
+```{r published-page, out.width = "100%"}
+knitr::include_graphics("static/Figure3/Figure3_published_layout_V06.png")
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, "sessionInfo_Figure3.txt"))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

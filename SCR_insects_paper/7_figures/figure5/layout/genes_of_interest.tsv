@@ -1,0 +1,21 @@
+# Genes of interest of Figure 5 (gene list = fig5_upstream_clustering.R l.1432/1456, the original code).
+# colour / markers TRANSCRIBED from the published composite docs/manuscript/figures_original/fig4_MM.3.pdf (zoom 8x, 2026-12-03):
+# blue = luciferase reporter outcome shown, marker o = validated, x = dismissed (published legend "Screening").
+# Uncertain: CG6282 carries both o and x in the published figure; tadr and mIF3 are blue but absent from Suppl. Table T12;
+# heca is in T12 but drawn black (OQ, see FIGURES.md). Kept exactly as published; to be confirmed by the authors.
+symbol	colour	markers
+Syn	black	
+vvl	black	
+tj	black	
+tadr	blue	o
+CG6282	blue	o,x
+bi	blue	o
+Hk	black	
+Sps2	black	
+kel	black	
+mIF3	blue	o
+heca	black	
+Dark	blue	o
+BthD	black	
+yem	blue	o
+Adgf-A	blue	o

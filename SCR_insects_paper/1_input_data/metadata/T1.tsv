@@ -1,0 +1,11 @@
+Supplementary Table S1. Ribosome profiling data from Drosophila melanogaster used in this study.						
+PMID	GEO number	Type of samples	Digestion	Number of samples (only ribo)	ref	Biological condition
+24302569	GSE49197	Ribo-Seq  RNA-Seq	MNase	12	(Dunn et al. 2013)	early embryo, S2 cells
+32471506	GSE147619	Ribo-Seq (digestion of polysome fractions by RNAse I) RNA-Seq	RNase I	6	(Patraquim et al. 2020)	early embryo, late embryo, S2 cells
+29194454	GSE99920	Ribo-Seq (from tagged ribosomes) RNA-seq TRAP (undigested RNA from tagged ribosomes)	RNase T1	9	(Chen and Dickman 2017)	larvae
+28344080	GSE79626	Ribo-Seq	RNase I	4	(Pamudurti et al. 2017)	heads
+27474798	GSE83616	Ribo-Seq	RNase I	14	(Eichhorn et al. 2016)	oocyte, early embryo, mid embryo
+24882012	GSE52799	Ribo-Seq	RNase I	6	(Kronja et al. 2014)	oocyte
+29548011	GSE106697	Ribo-Seq	MNase	11	(Luo et al. 2018)	S2 cells
+30028832	PRJNA306373	Ribo-Seq	MNase	13	(Zhang et al. 2018)	bodies, heads, larvae, pupae, S2 cells
+34495316	GSE168878	Ribo-Seq	MNase	4	(Jang et al. 2021)	ovaries

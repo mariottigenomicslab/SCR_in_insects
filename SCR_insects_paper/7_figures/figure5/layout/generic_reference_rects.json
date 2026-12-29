@@ -1,0 +1,7 @@
+{
+ "_note": "Cluster-independent hand-made elements of the published Figure 5 (legends, track headers, column headers; the 'Genes' label and nuclease legend are drawn by the overlay), cropped from the vector composite fig4_MM.3.pdf and placed at their published positions in versions other than v1 (fig5_annotation_overlay.R / run_fig5_version.sh --annotate). Rects in figure pt (482.25 x 458.37, y from top), chosen to avoid every data piece (hm_coltop 31.8-216.6 x 43.8-74.2; tracks from y 76.06; rowdend from x 9.42; hm_nuclease to y 442.0). Measured on a 2 px/pt render (2026-12-03).",
+ "ref_top":    {"rect": [0, 0, 482.25, 43.6],      "note": "Heatmap, Sample category, Screening and Expression legends (upper parts), track headers (upper parts)"},
+ "ref_left":   {"rect": [0, 43.6, 31.6, 75.2],     "note": "Heatmap-legend arrow left of the column dendrogram"},
+ "ref_right":  {"rect": [216.8, 43.6, 482.25, 75.3], "note": "track headers, Screening legend, 'Genes of interest', 'GO enrichment', Expression legend"},
+ "ref_vio_title": {"rect": [436.0, 444.3, 482.25, 458.37], "note": "violin axis title 'log2FC' (hand-edited in the published figure)"}
+}

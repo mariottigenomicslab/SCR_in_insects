@@ -1,0 +1,109 @@
+---
+title: "Step 8 - Supplementary Tables T1-T15, T17 and T18"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+params:
+  results: "results"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+RES <- params$results; O <- file.path(RES, "8_tables")
+rd <- function(n, ...) read.delim(file.path(O, paste0(n, ".tsv")), check.names = FALSE, stringsAsFactors = FALSE, ...)
+show <- function(x, n = 10) knitr::kable(head(x, n), row.names = FALSE)
+```
+
+# What this step does
+
+It writes the supplementary tables of the paper (T1-T15, T17 and T18), each as a TSV file and all together in one Excel file
+(`Supplementary_Tables.xlsx`, with an "Index and captions" sheet first, each table with its caption and coloured header, and a "Column definitions"
+sheet). The published Excel file is not read.
+
+| Table | Content | Source |
+|---|---|---|
+| T1 | Ribo-Seq datasets | sample table, study descriptions (`1_input_data/metadata/T1.tsv`, `T1_excluded_study.tsv`) |
+| T2 | classifier accuracy | step 3 |
+| T3 | reduced footprint coverage | step 6 |
+| T4 | localisation changes | Supplementary Figure S32 (step 7) |
+| T5, T6 | screen results, selected hits | step 5, from raw counts; cluster column from Figure 5 |
+| T7 | genes of the Figure 5 heatmap | Figure 5 (step 7) |
+| T8–T12, T18 | proteomics datasets, cell numbers, primers, luciferase readings, termination sites | fixed tables (`1_input_data/metadata/`) |
+| T13, T14, T15 | candidate genes, precision, tiers with held-out control genes | steps 3–4 |
+| T16 | error rates of the peptide search (decoy and entrapment tests) | not in this release; given only in the paper |
+| T17 | RT-qPCR and Renilla values | raw measurements (`data/inputs/rtqpcr/`) |
+
+Nothing is refitted here; every value is read from the earlier steps. **How to run** (from `SCR_insects_paper/`):
+
+```
+Rscript --vanilla -e 'rmarkdown::render("8_tables/8_supplementary_tables.Rmd")'
+```
+
+# Code
+
+```{r code-run, eval = FALSE, code = readLines("8_tables/run_tables.sh")}
+```
+
+```{r code-1, eval = FALSE, code = readLines("8_tables/1_supplementary_tables.R")}
+```
+
+```{r code-2, eval = FALSE, code = readLines("8_tables/2_tables_to_excel.py")}
+```
+
+# Run
+
+```{r run}
+if (file.exists(file.path(O, "Supplementary_Tables.xlsx"))) {
+  cat("Already done (", O, " exists): not rerun.\n", sep = "")
+} else {
+  st <- system2("bash", "8_tables/run_tables.sh", stdout = TRUE, stderr = TRUE, env = paste0("SCR_RESULTS=", RES))
+  cat(st, sep = "\n"); if (!is.null(attr(st, "status"))) stop("tables failed (see ", RES, "/logs/8_tables.log)")
+}
+```
+
+# The tables
+
+```{r captions, results = "asis"}
+cap <- rd("captions")
+for (i in seq_len(nrow(cap))) cat("- **", cap$table[i], "**: ", sub("^Supplementary [Tt]able T[0-9]+\\. *", "", cap$caption[i]),
+                                   "\n", sep = "")
+```
+
+## T1 - datasets
+
+```{r t1}
+show(rd("T1"), 20)
+```
+
+## T2 - held-out classifier performance
+
+```{r t2}
+show(rd("T2"), 20)
+```
+
+## T13 - the candidate genes (first 10 of `r nrow(rd("T13"))`)
+
+```{r t13}
+t13 <- rd("T13")
+show(t13[, c("gene_ID", "symbol", "Conserved_SCR", "how_many_models_predicted", "final_score", "tier_group")])
+table(tier = t13$tier_group, conserved = t13$Conserved_SCR)
+```
+
+## T14 and T15 - precision and held-out controls
+
+```{r tiers}
+show(rd("T14")); show(rd("T15"))
+```
+
+## T4 - localisation changes (first 10)
+
+```{r t4}
+show(rd("T4"))
+```
+
+```{r session}
+sessionInfo()
+```

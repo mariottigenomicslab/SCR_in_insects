@@ -1,0 +1,392 @@
+---
+title: "Supplementary Figure S4 - Which Ribo-seq features do the models rely on?"
+subtitle: "Variable importance of the three readthrough models (A) and of a sensitivity refit with imputation indicators (B)"
+date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start
+
+## What the figure shows
+
+The three machine-learning models of the paper (GBM = boosted trees, LR = logistic regression, NNET = small neural
+network; see `Figure1.Rmd`) decide whether a gene reads through its stop codon from 32 Ribo-seq features. S4 asks
+**which features matter most** to each model.
+
+- **Panel A**: for each of the 32 features, its importance in each model (caret's `varImp`, scaled so that the most
+  important feature of each model scores 100). Features are sorted by their median importance over the three models.
+  This order is reused by Supplementary Figures S19 and S20.
+- **Panel B**: a sensitivity check. Some Gini values are missing (no reads) and were filled with a fixed value
+  ("imputed"; Methods). Could the models simply learn "this value was imputed" instead of the biology? The models are
+  refitted with two extra yes/no indicators ("Gini of the control region was imputed", "Gini of the extension was
+  imputed"; 36 columns because each indicator is coded twice, TRUE and FALSE). If the indicators had dominated, they
+  would appear at the top of panel B.
+
+## How to run
+
+Open `SCR_figures_RStudio.Rproj`, run `00_setup.Rmd` once, then run the chunks from top to bottom. Each model fit takes
+about 1 minute (two fits in total). Results go to `output/FigureS04/`.
+
+## Levels of reproduction
+
+| Step | Level here |
+|---|---|
+| Feature table and model matrix | **recomputed here** from the per-gene Ribo-seq features (same code as `Figure1.Rmd` Part 1) |
+| The three models (A) and the 36-feature refit (B) | **recomputed here** |
+| Importance values, ranking, plots | **recomputed here** |
+| Ribo-seq features themselves | processed input (release step 2, from the BAM files) |
+
+## Source of the code (duplicated code, documented)
+
+- Model matrix and model fitting: the same code as `Figure1.Rmd` Part 1 (from the release
+  `3_readthrough_prediction/0_build_model_inputs.R` section 4 and `lib_prediction.R` `fit_three()` / `fit_model()`),
+  repeated here so that this notebook runs on its own.
+- Panel B refit: `7_figures/supplementary/s04b_imputation_models.R` (port of the working project's
+  `workflow/scripts/s3b_imputation_sensitivity.R`).
+- Importance and ranking: `7_figures/supplementary/s04_feature_importance_page.R` (port of the authors'
+  `ML_final_version_very_final.R` l.338-437 and l.1290-1376); combined page: `s04_combined_page.R`.
+
+The model inputs are rebuilt from the per-gene Ribo-seq features with the code of `Figure1.Rmd` Part 1 (duplicated
+on purpose, see "The model matrix" below).
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({
+  library(dplyr); library(tidyr); library(tibble); library(stringr)
+  library(caret); library(gbm); library(nnet)
+  library(ggplot2); library(patchwork)
+})
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS04"
+OUT <- make_output_dir(FIGURE)
+LABEL <- "Jungreis_detected_Ribo_detected"   # YES = conserved SCR gene, NO = ultrastop gene
+```
+
+# The model matrix (rebuilt from the per-gene Ribo-seq features)
+
+The models are trained on a matrix of 32 Ribo-seq features per gene (suffix `_main` = canonical CDS, `_second` = SCR
+extension, no suffix = control region after the second stop): mean footprint density (`mean_coverage`), % of the region
+covered (`percentage_of_non_zero_bp`), Gini index (unevenness of the footprints), footprint counts on the last codons
+before each stop (`minus_one_codon_main`, ..., `minus12_second`), and Gini ratios between regions.
+
+**Why this notebook rebuilds the matrix from the raw features instead of reading `feature_table.tsv`:** the text file
+stores numbers with 15 significant digits. A first version of this notebook built the matrix from that file; the
+neural network then gave importances differing in the 6th digit, and two features with almost equal importance (ranks
+21-22 of panel A) swapped places. The production pipeline builds the matrix in memory, at full precision, so this
+notebook does the same. The code below is **copied unchanged from `Figure1.Rmd` Part 1** (steps 1 and the start of
+step 2; release `3_readthrough_prediction/0_build_model_inputs.R` and `lib_prediction.R` `load_inputs()`); see
+`Figure1.Rmd` for the step-by-step explanation. It takes a few seconds. The feature table it produces is checked against
+the paper's (expected `Figure1/feature_table.tsv`).
+
+```{r rebuild-inputs}
+# ---- s1-extension (Figure1.Rmd) ----
+extension_gtf <- read.table(input_file("extension_lengths_annotation.gtf"), quote = "\"", comment.char = "", stringsAsFactors = FALSE)
+colnames(extension_gtf)[16] <- "second_orf_length"; colnames(extension_gtf)[13] <- "cds_id"
+extension_gtf <- extension_gtf %>% separate(cds_id, c("transcript_id", "trash1", "trash2"), sep = "_")
+# annotated length after trimming + the 6 nt trimmed at the ends, summed over the pieces of each transcript (decision S16)
+extension_lengths <- extension_gtf %>% group_by(transcript_id) %>% summarise(length = sum(second_orf_length) + 6)
+conserved_ids <- read.delim(input_file("flybase_scr_genes_converted_to_old_version.tsv"))$primary_old
+cat(length(conserved_ids), "conserved SCR genes in the published list\n")
+# ---- s1-features (Figure1.Rmd) ----
+FORCED_TO_PREDICTION <- c("FBgn0030501", "FBgn0030350", "FBgn0032224")   # hard-coded in the original analysis (OQ34)
+FEATURES <- c(
+  "mean_coverage_main", "percentage_of_non_zero_bp_main", "gini_main",
+  "mean_coverage_second", "percentage_of_non_zero_bp_second", "gini_second",
+  "mean_coverage", "percentage_of_non_zero_bp", "gini", "gini_downstream_second_second_ration",
+  "minus_one_codon_main", "minus_two_codon_main", "minus_three_codon_main", "minus_four_codon_main",
+  "minus_one_codon_second", "minus_two_codon_second", "minus_three_codon_second", "minus_four_codon_second",
+  paste0("minus", 12:1, "_second"),
+  "gini_second_main_ration", "gini_drop_off_RT_rate")
+# suffix _main = CDS; _second = extension; no suffix = control region after the 2nd stop
+region_features <- read.delim(input_file("riboseq_features_all_genes.tsv"), stringsAsFactors = FALSE)
+ultrastop_features <- read.delim(input_file("ultrastop_features.tsv"), stringsAsFactors = FALSE)
+ultrastop_features <- ultrastop_features[!(ultrastop_features$SCR_status == "YES"), ]          # ultrastop transcripts that are conserved SCR are not negatives
+ultrastop_tids <- unique(ultrastop_features$transcript_id)
+region_features <- rbind(region_features, ultrastop_features)
+# gene_features: one row per transcript; the columns of the CDS and the extension get the suffix _main / _second
+gene_features <- merge(region_features[region_features$region == "main_orf", ], region_features[region_features$region == "second_orf", ], "transcript_id", suffixes = c("_main", "_second"))
+gene_features <- merge(gene_features, region_features[region_features$region == "downstream_second", ], "transcript_id")
+gene_features <- gene_features[gene_features$mean_coverage_main != 0, ]                            # genes without any CDS footprint are removed
+gene_features$zero_ext <- gene_features$mean_coverage_second == 0                      # no footprint in the extension
+gene_features$main_second_ratio <- gene_features$mean_coverage_second / gene_features$mean_coverage_main
+gene_features$second_downstream_second_ratio <- gene_features$mean_coverage / gene_features$mean_coverage_second
+gene_features <- merge(gene_features, extension_lengths, "transcript_id")
+transcript_genes <- read.delim(input_file("CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv"), header = FALSE)
+colnames(transcript_genes) <- c("transcript_id", "gene_ID", "length_main_orf")
+gene_features <- merge(gene_features, transcript_genes, "transcript_id")
+cat(nrow(gene_features), "transcripts with CDS footprints;", sum(gene_features$zero_ext), "of them without extension footprints\n")
+# ---- s1-gini (Figure1.Rmd) ----
+gene_features$gini <- ifelse(is.na(gene_features$gini), max(gene_features[!is.na(gene_features$gini), ]$gini), gene_features$gini)
+gene_features$gini_second <- ifelse(is.na(gene_features$gini_second) & gene_features$zero_ext, max(gene_features$gini_second, na.rm = TRUE), gene_features$gini_second)
+gene_features$gini_second <- ifelse(gene_features$gini_second == 0, min(gene_features[!(gene_features$gini_second == 0), ]$gini_second), gene_features$gini_second)
+# depth-adjusted CDS Gini: remove the trend with footprint density and CDS length (local regression, loess)
+gini_trend_fit <- loess(gini_main ~ log10(mean_coverage_main) + log10(length_of_region_main), data = gene_features[!gene_features$zero_ext, ], span = 0.5, degree = 1)
+median_depth_point <- data.frame(mean_coverage_main = median(gene_features$mean_coverage_main[!gene_features$zero_ext]), length_of_region_main = gene_features$length_of_region_main)
+gene_features$gini_main_raw <- gene_features$gini_main
+predicted_gini <- predict(gini_trend_fit, gene_features)
+if (anyNA(predicted_gini)) {   # genes outside the fitted range: evaluate the fit at the nearest edge
+  fitted_genes <- gene_features[!gene_features$zero_ext, ]; clamped_features <- gene_features
+  clamped_features$mean_coverage_main    <- pmin(pmax(clamped_features$mean_coverage_main,    min(fitted_genes$mean_coverage_main)),    max(fitted_genes$mean_coverage_main))
+  clamped_features$length_of_region_main <- pmin(pmax(clamped_features$length_of_region_main, min(fitted_genes$length_of_region_main)), max(fitted_genes$length_of_region_main))
+  predicted_gini[is.na(predicted_gini)] <- predict(gini_trend_fit, clamped_features[is.na(predicted_gini), ])
+}
+gene_features$gini_main <- gene_features$gini_main - predicted_gini + predict(gini_trend_fit, median_depth_point)
+stopifnot(all(is.finite(gene_features$gini_main)))
+# ratios between regions (e.g. extension Gini / CDS Gini, one of the strongest features)
+gene_features$gini_downstream_second_second_ration <- gene_features$gini / gene_features$gini_second
+gene_features$gini_second_main_ration <- gene_features$gini_second / gene_features$gini_main
+gene_features$gini_drop_off_RT_rate <- gene_features$gini_downstream_second_second_ration / gene_features$gini_second_main_ration
+# ---- s1-filters (Figure1.Rmd) ----
+stop_in_cds <- read.delim(input_file("genes_with_stop_codon_in_CDS_Jungreis2016.tsv"), header = FALSE)
+colnames(stop_in_cds)[1:4] <- c("transcript.ID", "Gene.ID", "CDS_length", "Stop_position")
+gene_features <- gene_features[!(gene_features$gene_ID %in% stop_in_cds$Gene.ID) | (gene_features$gene_ID %in% conserved_ids), ]   # in-frame stop inside the CDS: out
+gene_features <- gene_features[!duplicated(gene_features$transcript_id), ]
+gene_features$SCR_status <- ifelse(gene_features$gene_ID %in% conserved_ids, "YES", "NO")
+gene_features <- gene_features[!gene_features$zero_ext | gene_features$transcript_id %in% ultrastop_tids | gene_features$gene_ID %in% conserved_ids, ]   # no extension reads: labelled genes only
+save_table(gene_features, "feature_table.tsv", raw = TRUE); check_table("feature_table.tsv", figure = "Figure1")
+cat(nrow(gene_features), "genes in the feature table\n")
+# ---- s1-labels (Figure1.Rmd) ----
+gene_features <- gene_features[gene_features$length >= 15, ]                                       # extensions shorter than 15 nt: out
+gene_features$Jungreis_detected_Ribo_detected <- ifelse(gene_features$gene_ID %in% conserved_ids, "YES", "NO")
+genes_for_training <- as.character(unique(gene_features[((gene_features$transcript_id %in% ultrastop_tids) | gene_features$Jungreis_detected_Ribo_detected == "YES") &
+                                              !(gene_features$gene_ID %in% FORCED_TO_PREDICTION), ]$gene_ID))
+genes_to_test <- as.character(na.omit(unique(gene_features[!(gene_features$gene_ID %in% genes_for_training) | gene_features$gene_ID %in% FORCED_TO_PREDICTION, ]$gene_ID)))
+all_gene_ids <- c(genes_for_training, genes_to_test)
+gene_sets <- data.frame(gene_ID = all_gene_ids, role = rep(c("training", "prediction"), c(length(genes_for_training), length(genes_to_test))),
+                        label = ifelse(all_gene_ids %in% conserved_ids, "conserved_SCR",
+                                       ifelse(all_gene_ids %in% gene_features$gene_ID[gene_features$transcript_id %in% ultrastop_tids], "ultrastop", "unlabelled")))
+table(gene_sets$role, gene_sets$label)
+# feature matrix: one row per gene, the 32 features + the label; missing values (from noise removal) -> 0
+feature_matrix <- as.data.frame(gene_features[, c("gene_ID", FEATURES, "Jungreis_detected_Ribo_detected")])
+feature_matrix[is.na(feature_matrix)] <- 0
+rownames(feature_matrix) <- feature_matrix$gene_ID; feature_matrix <- na.omit(feature_matrix); feature_matrix <- feature_matrix[, -1]
+# model_table: genes x features, still with the depth-adjusted CDS Gini (model_inputs below uses the raw one)
+dummy_encoder <- dummyVars(Jungreis_detected_Ribo_detected ~ ., data = feature_matrix)    # identity here; fixes the column order (as originally)
+model_table <- as_tibble(predict(dummy_encoder, newdata = feature_matrix))
+model_table <- cbind(Jungreis_detected_Ribo_detected = feature_matrix$Jungreis_detected_Ribo_detected, model_table); rownames(model_table) <- rownames(feature_matrix)
+stopifnot(ncol(model_table) == length(FEATURES) + 1)
+cat("feature matrix:", nrow(model_table), "genes x", ncol(model_table) - 1, "features\n")
+# ---- s1-folds (Figure1.Rmd) ----
+gene_feature_table <- read.delim(file.path(OUT, "feature_table.tsv")); gene_feature_table <- gene_feature_table[!duplicated(gene_feature_table$gene_ID), ]   # read back from text, as the original
+cds_density <- setNames(gene_feature_table$mean_coverage_main, gene_feature_table$gene_ID); no_extension_reads <- setNames(gene_feature_table$zero_ext, gene_feature_table$gene_ID)
+labelled_ids <- rownames(model_table)[rownames(model_table) %in% genes_for_training]
+cv_folds <- read.delim(input_file("cv_folds_reference.tsv"), stringsAsFactors = FALSE)
+cv_folds <- cv_folds[cv_folds$gene_ID %in% labelled_ids, ]; stopifnot(setequal(cv_folds$gene_ID, labelled_ids))
+cv_folds$cds <- unname(cds_density[cv_folds$gene_ID]); cv_folds$zero <- unname(no_extension_reads[cv_folds$gene_ID])
+table(label = cv_folds$y, extension_reads = !cv_folds$zero)
+# ---- s2-inputs (Figure1.Rmd) ----
+# model_inputs: the table the models are trained on
+model_inputs <- model_table
+model_inputs[[LABEL]] <- factor(model_inputs[[LABEL]], levels = c("YES", "NO"))
+gene_feature_table <- gene_feature_table[match(rownames(model_inputs), gene_feature_table$gene_ID), ]; stopifnot(identical(gene_feature_table$gene_ID, rownames(model_inputs)))
+stopifnot(max(abs(gene_feature_table$gini_second / model_inputs$gini_main - model_inputs$gini_second_main_ration)) < 1e-9)   # matrix holds the adjusted Gini
+model_inputs$gini_main <- gene_feature_table$gini_main_raw
+model_inputs$gini_second_main_ration <- model_inputs$gini_second / model_inputs$gini_main
+model_inputs$gini_drop_off_RT_rate <- model_inputs$gini_downstream_second_second_ration / model_inputs$gini_second_main_ration
+stopifnot(all(is.finite(as.matrix(model_inputs[, names(model_inputs) != LABEL]))))
+cds_density_all <- setNames(gene_feature_table$mean_coverage_main, gene_feature_table$gene_ID); no_extension_reads_all <- setNames(gene_feature_table$zero_ext, gene_feature_table$gene_ID)
+training_ids <- gene_sets$gene_ID[gene_sets$role == "training"]; prediction_ids <- gene_sets$gene_ID[gene_sets$role == "prediction"]
+cat("model matrix:", nrow(model_inputs), "genes x", ncol(model_inputs) - 1, "features\n")
+feature_table_full <- read.delim(file.path(OUT, "feature_table.tsv"))   # the full feature table, read back from text (as s04b_imputation_models.R)
+```
+
+The training genes: the final models are trained on all labelled genes (conserved SCR = YES, ultrastop = NO) that
+have footprints in the extension.
+
+```{r training-genes}
+labelled_genes <- cv_folds[, c("gene_ID", "y", "cds", "zero")]
+stopifnot(setequal(labelled_genes$gene_ID, training_ids))
+table(label = labelled_genes$y, extension_reads = !labelled_genes$zero)
+```
+
+# The model fitting functions (same code as `Figure1.Rmd`, from `lib_prediction.R`)
+
+Equal total weight per class, re-weighting of the negatives to the expression distribution of the positives,
+caret tuning by 10-fold cross-validation repeated 5 times, `set.seed(1650)` before GBM and NNET. See `Figure1.Rmd`
+("The training function") for the explanation.
+
+```{r fit-functions}
+train_three_models <- function(train_data, cds_density) {
+  class_counts <- table(train_data[[LABEL]])
+  sample_weights <- ifelse(train_data[[LABEL]] == "YES", (1 / class_counts[1]) * 0.5 * 1000, (1 / class_counts[2]) * 0.5 * 1000)
+  log_density <- log10(cds_density[rownames(train_data)]); stopifnot(!anyNA(log_density))
+  density_bins <- cut(log_density, unique(quantile(log_density, seq(0, 1, 0.1))), include.lowest = TRUE)
+  is_positive <- train_data[[LABEL]] == "YES"
+  positive_bin_share <- prop.table(table(density_bins[is_positive])); negative_bin_share <- prop.table(table(density_bins[!is_positive]))
+  match_weights <- ifelse(is_positive, 1, as.numeric(positive_bin_share[as.character(density_bins)] / negative_bin_share[as.character(density_bins)]))
+  match_weights[!is_positive & !is.finite(match_weights)] <- 0
+  match_weights[!is_positive] <- match_weights[!is_positive] / mean(match_weights[!is_positive])
+  sample_weights <- as.numeric(sample_weights * match_weights)
+  cv_control <- trainControl(method = "repeatedcv", number = 10, repeats = 5,
+                       summaryFunction = twoClassSummary, classProbs = TRUE, savePredictions = "final")
+  set.seed(1650)
+  gbm_fit <- train(Jungreis_detected_Ribo_detected ~ ., data = train_data, method = "gbm",
+                   weights = sample_weights, verbose = FALSE, trControl = cv_control, preProcess = NULL)
+  lr_fit <- train(Jungreis_detected_Ribo_detected ~ ., data = train_data, method = "glm",
+                  trControl = cv_control, weights = sample_weights, preProcess = c("center", "scale"))
+  set.seed(1650)
+  nnet_fit <- train(Jungreis_detected_Ribo_detected ~ ., data = train_data, method = "nnet",
+                    trControl = cv_control, weights = sample_weights, preProcess = c("center", "scale"), trace = FALSE)
+  list(GBM = gbm_fit, LR = lr_fit, NNET = nnet_fit)
+}
+fit_models <- function(input_matrix, gene_info) {        # fit_model() of lib_prediction.R without the predictions (not needed here)
+  feature_names <- setdiff(names(input_matrix), LABEL)
+  selected_ids <- gene_info$gene_ID[!gene_info$zero]
+  selected_ids <- rownames(input_matrix)[rownames(input_matrix) %in% selected_ids]          # matrix order (drives caret's inner folds)
+  train_three_models(input_matrix[selected_ids, c(feature_names, LABEL)], cds_density_all)
+}
+```
+
+# Importance and ranking (`s04_feature_importance_page.R`)
+
+caret's `varImp` gives, for each model, an importance per feature scaled 0-100 (GBM: how much the feature improves
+the trees' splits; LR: size of the standardised coefficient's test statistic; NNET: the Gevrey method, from the
+connection weights). Features are then sorted by the **median** importance over the three models, ties broken by the
+sum of the per-model ranks.
+
+Note (reported, not changed): the legend says the features are "sorted by their maximum mean importance"; the code,
+and the published panel, sort by the median.
+
+```{r importance-functions}
+importance_table <- function(fitted_models, model_set) {
+  all_importances <- bind_rows(lapply(c("GBM", "LR", "NNET"), function(model_name) {
+    importance <- varImp(fitted_models[[model_name]])$importance; data.frame(model = model_name, feature = rownames(importance), Overall = importance$Overall) }))
+  all_importances$feature <- gsub("`", "", all_importances$feature)
+  importance_wide <- all_importances %>% pivot_wider(names_from = model, values_from = Overall, values_fill = 0) %>%
+    mutate(mean_importance = (LR + GBM + NNET) / 3) %>% rowwise() %>% mutate(median_importance = median(c(LR, GBM, NNET))) %>% ungroup()
+  rank_sums <- all_importances %>% group_by(model) %>% mutate(rank = rank(-Overall)) %>% ungroup() %>% group_by(feature) %>% summarise(rank_sum = sum(rank))
+  figure_feature_name <- function(feature_name) case_when(                       # the names shown in the figure
+    str_ends(feature_name, "_main") ~ str_replace(feature_name, "_main$", "_canonical_CDS"),
+    str_ends(feature_name, "_second") ~ str_replace(feature_name, "_second$", "_SCR_extension"),
+    feature_name == "gini_downstream_second_second_ration" ~ "gini_neg_ctrl_to_extension_ratio",
+    feature_name == "gini_second_main_ration" ~ "gini_canonical_extension_ratio",
+    feature_name == "gini_drop_off_RT_rate" ~ "gini_ratio_of_ratios",
+    str_starts(feature_name, "gini_second_was_imputed") ~ str_replace(feature_name, "^gini_second_was_imputed", "gini_SCR_extension_was_imputed"),
+    str_starts(feature_name, "gini_was_imputed") ~ str_replace(feature_name, "^gini_was_imputed", "gini_neg_control_was_imputed"),
+    TRUE ~ paste0(feature_name, "_neg_control"))
+  merge(importance_wide, rank_sums, "feature") %>% arrange(desc(median_importance), rank_sum) %>%
+    mutate(feature_new = figure_feature_name(feature), order = row_number(), model_set = model_set)
+}
+```
+
+# Panel A - the final models (32 features)
+
+```{r fit-A}
+start_time <- Sys.time()
+models_a <- fit_models(model_inputs, labelled_genes)
+cat("fitted in", round(difftime(Sys.time(), start_time, units = "secs")), "s\n")
+importance_a <- importance_table(models_a, "deploy (100%) models")
+head(importance_a[, c("order", "feature_new", "GBM", "LR", "NNET", "median_importance")], 10)
+save_table(importance_a, "S04_importance_sorted.tsv", raw = TRUE)
+check_table("S04_importance_sorted.tsv")
+```
+
+**Reading it:** the extension features (footprint coverage of the extension, its Gini, the Gini ratio extension/CDS)
+are expected near the top: the models decide mainly from whether ribosomes are found after the stop codon, and how
+evenly.
+
+# Panel B - sensitivity refit with imputation indicators (`s04b_imputation_models.R`)
+
+```{r fit-B}
+filled_control_gini <- max(feature_table_full$gini, na.rm = TRUE)                                    # the value used to fill a missing control-region Gini
+filled_extension_gini <- min(feature_table_full$gini_second[feature_table_full$gini_second > 0], na.rm = TRUE)    # the value used for an extension Gini of 0
+# indicator_matrix: model_inputs plus the "was this Gini imputed?" columns
+class_labels <- model_inputs[[LABEL]]; indicator_matrix <- model_inputs[, names(model_inputs) != LABEL]
+control_imputed <- abs(indicator_matrix$gini - filled_control_gini) < 1e-12; extension_imputed <- abs(indicator_matrix$gini_second - filled_extension_gini) < 1e-12
+cat("genes with an imputed control-region Gini:", sum(control_imputed), "; with an imputed extension Gini:", sum(extension_imputed), "\n")
+indicator_matrix$gini_was_imputedTRUE <- as.numeric(control_imputed); indicator_matrix$gini_second_was_imputedTRUE <- as.numeric(extension_imputed)
+indicator_matrix$gini_was_imputedFALSE <- 1 - as.numeric(control_imputed); indicator_matrix$gini_second_was_imputedFALSE <- 1 - as.numeric(extension_imputed)
+indicator_matrix[[LABEL]] <- class_labels
+start_time <- Sys.time()
+models_b <- fit_models(indicator_matrix, labelled_genes)
+cat("fitted in", round(difftime(Sys.time(), start_time, units = "secs")), "s\n")
+importance_b <- importance_table(models_b, "deploy (100%) models, 36 features with imputation indicators")
+save_table(importance_b, "S04B_importance_sorted.tsv", raw = TRUE)
+check_table("S04B_importance_sorted.tsv")
+importance_b[grepl("imputed", importance_b$feature), c("order", "feature_new", "GBM", "LR", "NNET", "median_importance")]
+```
+
+**Reading it:** the rows above give the rank of the four indicator columns among the 36. If they are far from the top,
+the models do not lean on the imputation itself (the conclusion of the Methods).
+
+# Plots
+
+## Panel A as a stand-alone panel (`s04_feature_importance_page.R`)
+
+```{r plot-A, fig.width = 5.2, fig.height = 7.5}
+importance_long <- importance_a %>% select(feature_new, LR, GBM, NNET) %>% pivot_longer(c(LR, GBM, NNET), names_to = "model", values_to = "importance") %>%
+  mutate(feature_new = factor(feature_new, levels = importance_a$feature_new))
+panel_a <- ggplot(importance_long, aes(x = importance, y = feature_new, color = model)) + geom_point(size = 2) +
+  geom_line(aes(group = feature_new), color = "grey70") + theme_classic(base_size = 12) + theme(axis.text = element_text(size = 12.5, colour = "black")) +
+  labs(x = "Relative importance", y = "Feature", title = "") +
+  theme(legend.position = c(0.75, 0.6))
+importance_long$model <- factor(importance_long$model, levels = c("GBM", "LR", "NNET"))
+panel_a <- panel_a %+% importance_long + scale_color_manual(values = c(GBM = "#F8766D", LR = "#00BA38", NNET = "#619CFF"))
+panel_a
+save_panel(panel_a, "S04A", 5.2, 7.5)
+```
+
+## The published page: A and B side by side (`s04_combined_page.R`)
+
+```{r plot-combined, fig.width = 13.4, fig.height = 9.7}
+importance_panel <- function(importance_data) {
+  importance_long <- importance_data %>% select(feature_new, GBM, LR, NNET) %>% pivot_longer(-feature_new, names_to = "model", values_to = "importance") %>%
+    mutate(feature_new = factor(feature_new, levels = importance_data$feature_new))
+  ggplot(importance_long, aes(importance, feature_new, colour = model)) + geom_line(aes(group = feature_new), colour = "grey70") + geom_point(size = 2) +
+    scale_colour_manual(values = c(GBM = "#F8766D", LR = "#00BA38", NNET = "#619CFF")) + labs(x = "Relative importance", y = "Feature") +
+    theme_classic(base_size = 11) + theme(axis.text = element_text(colour = "black"), legend.position = c(0.8, 0.6))
+}
+# the production page reads the two importance tables back from text
+combined_page <- (importance_panel(read.delim(file.path(OUT, "S04_importance_sorted.tsv"))) | importance_panel(read.delim(file.path(OUT, "S04B_importance_sorted.tsv")))) +
+  plot_annotation(tag_levels = "A")
+combined_page
+save_panel(combined_page, "S04_combined", 13.4, 9.7)
+```
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary()
+summary_tbl
+n_bad <- sum(summary_tbl$result == "DIFFERENT")
+if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+  cat("✘", n_bad, "table(s) differ: see the details above.\n")
+write.table(summary_tbl, file.path(OUT, "CHECKS_FigureS04.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+Note: even the authors' own two runs of the same pipeline (the working project and the release) differ in the 15th
+digit of one logistic-regression importance value (`gini_second`, 39.4182217427647 vs ...646). Such last-digit
+differences come from floating-point arithmetic and are reported as "equal (tolerance)".
+
+# The published page
+
+```{r published-page, out.width = "100%"}
+knitr::include_graphics("static/FigureS04/S04_published_layout_V06.png")
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, "sessionInfo_FigureS04.txt"))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

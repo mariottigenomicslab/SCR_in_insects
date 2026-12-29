@@ -1,0 +1,1 @@
+s2_wt_harr30,Glu_ribo_1,Glu_ribo_2,Glu_ribo_3,Tor_ribo_1,Tor_ribo_2,Tor_ribo_3,Wt_ribo_1,Wt_ribo_2,Wt_ribo_3

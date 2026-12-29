@@ -1,0 +1,79 @@
+---
+title: "Step 4 - How reliable is each tier?"
+subtitle: "Estimated share of genuine readthrough genes per tier (Suppl. Table T5; labels in Fig. 1B)"
+output:
+  html_document:
+    toc: true
+    code_folding: hide
+    df_print: kable
+params:
+  results: "results"   # same output folder as step 3 (relative to SCR_insects_paper/)
+---
+
+```{r setup, include = FALSE}
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 6, fig.height = 3.5)
+suppressPackageStartupMessages({ library(ggplot2); library(dplyr) })
+RES <- params$results
+```
+
+# What this step does
+
+**Question.** If we pick a gene from tier 1 (or 2, 3, 4), how likely is it to be a genuine readthrough gene?
+
+**Idea.** The cross-validation of step 3 tells us how often a gene called by 1, 2 or all 3 models is a true
+readthrough gene (*precision*). Each tier contains a mix of genes called by 1, 2 or 3 models, so the expected precision
+of a tier is the average of those precisions, weighted by how many genes of each kind the tier holds:
+
+precision(tier) = sum over k of [ n~k~(tier) x precision~k~ ] / n(tier),  k = number of models that call the gene.
+
+**Caveat (important when reading T5).** Precision is measured on *labelled* genes, about half of which are known
+readthrough genes. Among unlabelled genes the true share of readthrough genes is unknown and probably lower, so these
+values are **estimates for ranking tiers**, not genome-wide error rates.
+
+**Needs** step 3 (`results/3_readthrough_prediction/catalogue/`). **How to run** (from `SCR_insects_paper/`):
+
+```
+Rscript --vanilla -e 'rmarkdown::render("4_readthrough_score/4_readthrough_score.Rmd")'
+```
+
+# Code
+
+```{r code, eval = FALSE, code = readLines("4_readthrough_score/1_tier_precision_T5.R")}
+```
+
+```{r run}
+out <- file.path(RES, "4_readthrough_score", "tier_precision_T5.tsv")
+if (file.exists(out)) {
+  cat("Already done (", out, " exists): not rerun.\n", sep = "")
+} else {
+  dir.create(file.path(RES, "logs"), recursive = TRUE, showWarnings = FALSE)
+  log <- file.path(RES, "logs", "4_tier_precision_T5.log")
+  st <- system2("Rscript", c("--vanilla", "4_readthrough_score/1_tier_precision_T5.R"), stdout = log, stderr = log,
+                env = paste0("SCR_RESULTS=", RES))
+  if (st != 0) stop("failed: see ", log)
+}
+```
+
+# Results
+
+```{r agreement}
+agree <- read.delim(file.path(RES, "3_readthrough_prediction", "catalogue", "validation_agreement.tsv"))
+cat("Precision by number of agreeing models, measured on held-out labelled genes (Suppl. Table T4):\n")
+agree
+```
+
+```{r t5, fig.cap = "Estimated precision per tier, and how many genes of each tier are called by 1, 2 or 3 models."}
+t5 <- read.delim(out)
+t5
+long <- tidyr::pivot_longer(t5, c(n_1_model, n_2_models, n_3_models), names_to = "models", values_to = "genes")
+long$models <- sub("n_(\\d)_models?", "\\1", long$models)
+ggplot(long, aes(tier_group, genes, fill = models)) + geom_col() +
+  geom_text(data = t5, aes(tier_group, n_genes, label = sprintf("%.0f %%", 100 * estimated_precision)),
+            inherit.aes = FALSE, vjust = -0.4, size = 3.2) +
+  labs(x = NULL, y = "genes", fill = "models\ncalling") + theme_bw()
+```
+
+```{r session}
+sessionInfo()
+```

@@ -1,0 +1,10 @@
+Number of collected cells across sorted fractions. Fractions represent cell populations with different GFP intensities, reflecting SCR efficiency (GFP is located downstream of the stop codon).		
+Fraction	cell number	replicate
+ultra low	333242	1
+low	1347947	1
+medium	571536	1
+high	2005165	1
+ultra low	476149	2
+low	1300291	2
+medium	539272	2
+high	2476875	2

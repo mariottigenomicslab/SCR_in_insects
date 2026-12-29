@@ -1,0 +1,139 @@
+---
+title: "Step 2 - Ribo-seq processing"
+subtitle: "From aligned reads to 32 footprint features per gene (uniquely mapped reads, 67 libraries)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+    df_print: kable
+params:
+  results: "results"     # output folder (relative to SCR_insects_paper/); nothing is overwritten
+  from_bams: false       # true = also run the BAM passes 2.1-2.3 (several hours; needs BAM_ROOT in config/paths.sh)
+  workers: 4             # parallel workers for the BAM passes
+---
+
+```{r setup, include = FALSE}
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+suppressPackageStartupMessages({ library(ggplot2); library(dplyr) })
+RES <- params$results; O <- file.path(RES, "2_riboseq_processing")
+rd <- function(...) read.delim(file.path(O, ...), stringsAsFactors = FALSE)
+```
+
+# What this step does
+
+**Question.** Where are the ribosomes on each transcript, and what does the footprint pattern after the stop codon
+look like?
+
+**Idea.** A ribosome protects about 28-35 nucleotides of mRNA; sequencing these *footprints* (Ribo-seq) shows where
+ribosomes sit. For each read we compute the **P-site**, the codon the ribosome was reading, using an offset that depends
+on the read length and the library. We then count P-sites at every nucleotide of three regions of each gene: the
+**coding sequence (CDS)**, the **readthrough extension** (from the stop codon to the next in-frame stop) and a
+**control region** after that second stop. If ribosomes read through, the extension carries footprints and the control
+region does not.
+
+**Choices of the final analysis** (Methods; decisions S5, S24):
+
+- only **uniquely mapped reads** (a read that maps equally well to several places in the genome is not used), and
+  "reads per million" are computed from uniquely mapped reads as well;
+- **67 libraries** from 8 public datasets: 4 libraries deposited twice were removed, and the 9 libraries of GSE99920
+  (RNase T1 digestion) are left out;
+- single libraries are too sparse, so the 67 profiles are **averaged per nucleotide**; isolated technical spikes are
+  removed first. The averaged profiles are summarised into **32 features** per gene (mean density, share of covered
+  nucleotides, Gini index of unevenness, densities in the last codons before each stop, ...).
+
+| Part | Script | Reads BAMs? | Output |
+|---|---|---|---|
+| 2.1 | `1_psite_counts_per_library.py` | yes | P-site counts per library and nucleotide |
+| 2.2 | `2_unique_library_sizes.py` | yes | number of uniquely mapped reads per library |
+| 2.3 | `3_stop_codon_reads.py` | yes | reads spanning the stop codon, per library |
+| 2.4 | `4_aggregate_features.py` | no | `all/features.tsv`, `ultrastop/features.tsv` |
+| 2.5 | `3_stop_codon_reads.py --peak-only` | no | `c08/peak_at_second_stop.txt` |
+
+Shared P-site code: `psite_offsets.py`. Paths: `config/paths.sh`. All parts in order: `run_step2.sh`.
+
+**BAM files are not distributed** (several hundred GB; they can be rebuilt from the public FASTQ files, see
+`1_input_data/`). By default the notebook therefore starts at part 2.4 from the per-library counts of 2.1-2.3, which are
+provided. With `params = list(from_bams = TRUE)` and `BAM_ROOT` set it runs everything (several hours).
+
+**How to run** (from `SCR_insects_paper/`):
+
+```
+Rscript --vanilla -e 'rmarkdown::render("2_riboseq_processing/2_riboseq_processing.Rmd")'
+```
+
+**Key terms.** *P-site*: position of the codon in the ribosome's peptidyl site. *Ultrastop gene*: gene whose
+extension is closed by a strong double stop; its footprints show what "no readthrough" looks like. *Gini index*: 0 =
+footprints spread evenly, 1 = all in one place.
+
+# Code
+
+```{r code-run, eval = FALSE, code = readLines("2_riboseq_processing/run_step2.sh")}
+```
+
+```{r code-21, eval = FALSE, code = readLines("2_riboseq_processing/1_psite_counts_per_library.py")}
+```
+
+```{r code-22, eval = FALSE, code = readLines("2_riboseq_processing/2_unique_library_sizes.py")}
+```
+
+```{r code-23, eval = FALSE, code = readLines("2_riboseq_processing/3_stop_codon_reads.py")}
+```
+
+```{r code-24, eval = FALSE, code = readLines("2_riboseq_processing/4_aggregate_features.py")}
+```
+
+```{r code-psite, eval = FALSE, code = readLines("2_riboseq_processing/psite_offsets.py")}
+```
+
+# Run
+
+```{r run}
+if (file.exists(file.path(O, "c08", "SCR_supported_reads_all_genes.tsv"))) {
+  cat("Already done (", O, " exists): not rerun.\n", sep = "")
+} else {
+  args <- c("2_riboseq_processing/run_step2.sh", if (isTRUE(params$from_bams)) c("--from-bams", params$workers))
+  st <- system2("bash", args, stdout = TRUE, stderr = TRUE, env = paste0("SCR_RESULTS=", RES))
+  cat(st, sep = "\n")
+  if (!is.null(attr(st, "status"))) stop("step 2 failed (see the logs in ", RES, "/logs)")
+}
+```
+
+# Results
+
+## Libraries used
+
+```{r libraries}
+smp <- rd("all", "samples.tsv")
+cat(nrow(smp), "libraries from", n_distinct(smp$project), "datasets\n")
+smp %>% group_by(dataset = project) %>%
+  summarise(libraries = n(), `alignments in the BAM index, all (millions)` = round(sum(mapped_alignments_in_index) / 1e6, 1))
+```
+
+## Footprints in the three regions
+
+```{r regions, fig.cap = "Mean footprint density per region (67-library average; log scale; genes with zero density not shown), for known readthrough genes (conserved SCR) and all other genes."}
+ft <- rd("all", "features.tsv")
+ft$region <- factor(ft$region, c("main_orf", "second_orf", "downstream_second"),
+                    c("CDS", "readthrough extension", "control region"))
+ft$group <- ifelse(ft$SCR_status == "YES", "conserved SCR", "other genes")
+ggplot(filter(ft, mean_coverage > 0), aes(mean_coverage, colour = group)) + geom_density() +
+  scale_x_log10() + facet_wrap(~region) + labs(x = "mean footprint density", y = "density", colour = NULL) + theme_bw()
+ft %>% group_by(region, group) %>%
+  summarise(transcripts = n(), `with footprints (%)` = round(100 * mean(mean_coverage > 0), 1), .groups = "drop")
+```
+
+## Stop codon and second-stop peak
+
+```{r stops}
+pk <- rd("c08", "peak_at_second_stop.txt")
+sr <- rd("c08", "SCR_supported_reads_all_genes.tsv")
+cat("Transcripts with a footprint peak value at the second stop:", sum(!is.na(pk$peak_index)), "of", nrow(pk), "\n")
+cat("Stop-spanning read table:", n_distinct(paste(sr$project_name, sr$sample_name)), "libraries,",
+    n_distinct(sr$cds_id), "transcripts\n")
+```
+
+```{r session}
+sessionInfo()
+```

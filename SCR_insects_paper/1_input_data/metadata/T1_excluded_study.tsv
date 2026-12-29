@@ -1,0 +1,2 @@
+PMID	GEO number	Type of samples	Digestion	Number of samples used (only ribo)	ref	Biological condition
+29194454	GSE99920*	Ribo-Seq (from tagged ribosomes) RNA-seq TRAP (undigested RNA from tagged ribosomes)	RNase T1	0 (out of 9)	(Chen et al. 2017)	larvae

@@ -1,0 +1,190 @@
+---
+title: "Supplementary Figure S17 - Ribo-seq features of the training genes by model support"
+subtitle: "Do conserved SCR genes that the models miss simply lack ribosomes in their extension?"
+date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    code_folding: show
+    df_print: paged
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# Before you start
+
+## What the figure shows
+
+The three machine-learning models (GBM, LR, NNET; see `Figure1.Rmd`) were trained on two groups of genes whose answer
+is known: **conserved SCR genes** (readthrough known from evolutionary studies; positives, green) and **ultrastop
+genes** (negatives, red). After training, each model is asked again about these same genes ("in-sample" calls). Most
+conserved SCR genes are called by all three models, but some are called by none.
+
+S17 asks **why**: it plots three Ribo-seq features of the training genes, split by how many models (0-3) call them:
+
+- **Aggregated read density**: mean number of ribosome footprints per nucleotide (pooled over all libraries);
+- **% of the region covered with reads**;
+- **Gini coefficient**: how unevenly the footprints are spread (0 = even, 1 = all in one spot);
+
+for three regions: the canonical CDS, the SCR extension, and a negative-control region after the second stop.
+
+Expected (legend): "conserved SCR genes predicted by 0 or 1 model exhibited almost no detectable ribosome density
+within SCR extensions" - readthrough of these genes probably happens in conditions absent from the Ribo-seq data.
+
+## How to run
+
+Open `SCR_figures_RStudio.Rproj`, run `00_setup.Rmd` once, then run this notebook's chunks top to bottom (< 1 minute).
+Results go to `output/FigureS17/`.
+
+## Levels of reproduction
+
+| Step | Level here |
+|---|---|
+| Model calls of the training genes, feature table | read from the catalogue; recomputed from Ribo-seq features in `Figure1.Rmd` Part 1. If you ran `Figure1.Rmd`, its results are used; otherwise the paper's tables |
+| Outlier removal, plotted values, group sizes | **recomputed here** |
+| Ribo-seq features themselves | processed input (release step 2, from the BAM files on the server) |
+
+## Source of the code
+
+`SCR_insects_paper/7_figures/supplementary/s17_features_by_model_support_page.R` (copy of the working project's
+`workflow/figures/suppl/s17_features_by_model_support_page.R`; port of the authors' `ML_final_version_very_final.R`
+l.821-969). Run in the release with the setting `cds_gini = raw` (authors' decision S25: show the raw CDS Gini, the one the
+models use). Calculations unchanged; only the file paths and chunk boundaries differ.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(patchwork) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS17"
+OUT <- make_output_dir(FIGURE)
+# Catalogue tables: from Figure1.Rmd if you ran it (output/Figure1/), otherwise the paper's (expected/Figure1/)
+read_figure1_table <- function(name) {
+  table_file <- file.path("output", "Figure1", name)
+  if (file.exists(table_file)) { cat("reading", table_file, "(recomputed by Figure1.Rmd)\n"); read.delim(table_file, stringsAsFactors = FALSE) }
+  else { cat("reading the paper's", name, "(expected/Figure1/)\n"); read.delim(expected_file("Figure1", name), stringsAsFactors = FALSE) }
+}
+set.seed(1)   # only moves the jittered points (the original script was unseeded); no number depends on it
+```
+
+# Data
+
+- `predictions.tsv` (one row per gene given to the models): `role` (`training_in_sample` = a training gene, called
+  by the models that were trained on it), `label` (YES = conserved SCR, NO = ultrastop), `pred_GBM`, `pred_LR`,
+  `pred_NNET` (YES/NO calls at probability >= 0.5).
+- `feature_table.tsv` (one row per gene): the Ribo-seq features; suffix `_main` = CDS, `_second` = extension, no suffix =
+  control region; `gini_main_raw` = the raw CDS Gini.
+
+```{r data}
+predictions <- read_figure1_table("predictions.tsv")
+feature_table <- read_figure1_table("feature_table.tsv"); feature_table <- feature_table[!duplicated(feature_table$gene_ID), ]
+feature_table$gini_main <- feature_table$gini_main_raw                     # S25: show the raw CDS Gini (the one the models use)
+training_genes <- predictions %>% filter(role == "training_in_sample") %>%
+  mutate(n_models = factor((pred_GBM == "YES") + (pred_LR == "YES") + (pred_NNET == "YES"), levels = 0:3),
+         class = ifelse(label == "YES", "Conserved\nSCR", "Ultrastop"))
+stopifnot(all(training_genes$gene_ID %in% feature_table$gene_ID))
+table(class = sub("\n", " ", training_genes$class), models_calling = training_genes$n_models)
+```
+
+# Calculation
+
+## One row per gene, feature and region
+
+```{r long}
+REGION_LABELS <- c(main = "Canonical CDS", second = "SCR extension", neg = "Neg control")
+FEATURE_CODES <- c(mean_coverage_main = "cov|main", mean_coverage_second = "cov|second", mean_coverage = "cov|neg",
+          percentage_of_non_zero_bp_main = "pct|main", percentage_of_non_zero_bp_second = "pct|second", percentage_of_non_zero_bp = "pct|neg",
+          gini_main = "gini|main", gini_second = "gini|second", gini = "gini|neg")
+feature_long <- training_genes %>% select(gene_ID, class, n_models) %>% left_join(feature_table[, c("gene_ID", names(FEATURE_CODES))], by = "gene_ID") %>%
+  pivot_longer(all_of(names(FEATURE_CODES)), names_to = "metric", values_to = "value") %>%
+  mutate(kind = sub("\\|.*", "", FEATURE_CODES[metric]), region = factor(REGION_LABELS[sub(".*\\|", "", FEATURE_CODES[metric])], levels = REGION_LABELS))
+group_counts <- feature_long %>% filter(metric == "mean_coverage_main") %>% count(class, n_models, name = "n_genes")
+group_counts
+```
+
+**What the legend implies:** most conserved SCR genes are called by all 3 models, most ultrastop genes by none.
+
+## Outlier removal (for display)
+
+Per feature and number of models, values outside Q1 - 1.5 x IQR .. Q3 + 1.5 x IQR are removed. Note (as in the original
+script): this filter groups by number of models only, pooling conserved SCR and ultrastop genes.
+
+```{r outliers}
+feature_long <- feature_long %>% group_by(metric, n_models) %>%
+  mutate(Q1 = quantile(value, 0.25, na.rm = TRUE), Q3 = quantile(value, 0.75, na.rm = TRUE), IQR = Q3 - Q1) %>%
+  filter(value >= Q1 - 1.5 * IQR, value <= Q3 + 1.5 * IQR) %>% ungroup()
+# the legend's statement: extension read density of conserved SCR genes by number of models
+feature_long %>% filter(metric == "mean_coverage_second") %>% group_by(class = sub("\n", " ", class), n_models) %>%
+  summarise(n = n(), median_extension_density = signif(median(value), 3), .groups = "drop")
+```
+
+# Plot
+
+```{r plot, fig.width = 10, fig.height = 5.5}
+plot_features <- function(feature_kind, title, strip_right) {
+  ggplot(feature_long %>% filter(kind == feature_kind), aes(x = n_models, y = value)) +
+    geom_violin(aes(fill = class, alpha = n_models), trim = TRUE, scale = "width") +
+    geom_boxplot(aes(fill = class), width = 0.3, outlier.shape = NA, alpha = 0.5, color = "grey20") +
+    geom_jitter(size = 0.15, alpha = 0.2) +
+    facet_grid(region ~ class, scales = "free_y") +
+    scale_fill_manual(values = c("darkgreen", "darkred")) + scale_alpha_manual(values = c(0.1, 0.2, 0.4, 0.6)) +
+    scale_y_continuous(labels = function(x) format(x, scientific = FALSE, drop0trailing = TRUE, trim = TRUE)) +
+    theme_classic(base_size = 12) + labs(x = "", y = "", title = title) +
+    theme(legend.position = "none", strip.text = element_text(face = "bold", size = 12), axis.text = element_text(size = 12, colour = "black"),
+          plot.title = element_text(hjust = 0.5, size = 13, margin = margin(2, 0, 4, 0)),
+          plot.title.position = "panel", strip.text.y = if (strip_right) element_text(face = "bold", size = 12) else element_blank(),
+          strip.background.y = if (strip_right) element_rect() else element_blank())
+}
+page_plot <- (plot_features("cov", "Aggregated read density", FALSE) | plot_features("pct", "% of the region covered with reads", FALSE) |
+       plot_features("gini", "Gini coefficient", TRUE)) + plot_annotation(caption = "model support") &
+  theme(plot.caption = element_text(hjust = 0.5, size = 12))
+page_plot
+```
+
+Note (documented in the production script): the authors' script log10-transformed the read density, but the
+published panel shows linear values (axis 0.00-0.04); the published (linear) version is reproduced.
+
+# Save and check
+
+```{r check}
+save_table(group_counts %>% mutate(item = paste(class, "n_models", n_models)) %>% select(item, n_genes), "S17_numbers.tsv", raw = TRUE)
+save_table(feature_long %>% select(gene_ID, class, n_models, metric, region, value), "S17_data.tsv", raw = TRUE)
+save_panel(page_plot, "S17", 10, 5.5)
+check_table("S17_numbers.tsv"); check_table("S17_data.tsv")
+```
+
+(`raw = TRUE`: the production script writes the label "Conserved\nSCR" with its line break, so the files are written
+the same way to compare them byte for byte.)
+
+# Summary of all checks
+
+```{r summary}
+summary_tbl <- check_summary(); summary_tbl
+write.table(summary_tbl, file.path(OUT, "CHECKS_FigureS17.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+# The published page
+
+```{r published-page, out.width = "100%"}
+knitr::include_graphics("static/FigureS17/S17_published_layout_V06.png")
+```
+
+# Software versions
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, "sessionInfo_FigureS17.txt"))
+sessionInfo()
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

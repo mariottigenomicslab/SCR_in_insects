@@ -1,0 +1,193 @@
+---
+title: "Step 3 - Readthrough prediction"
+subtitle: "From per-gene Ribo-seq features to the SCR atlas (Suppl. Table T3)"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+    df_print: kable
+params:
+  results: "results"   # output folder (relative to SCR_insects_paper/); the scripts never overwrite existing results
+  cores: 4             # CPU cores for the cross-validation
+---
+
+```{r setup, include = FALSE}
+# The notebook is rendered from SCR_insects_paper/ (see "How to run" below): all paths are relative to that folder.
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+knitr::opts_chunk$set(message = FALSE, warning = FALSE, fig.width = 7, fig.height = 4)
+suppressPackageStartupMessages({ library(ggplot2); library(dplyr) })
+```
+
+```{r helpers, include = FALSE}
+RES <- params$results
+P   <- file.path(RES, "3_readthrough_prediction")
+# Run one numbered script in its own R process (exactly as run_step3.sh does), unless its outputs already exist.
+run_step <- function(script, marker, args = character()) {
+  if (file.exists(marker)) return(invisible(cat("Already done (", marker, " exists): not rerun.\n", sep = "")))
+  dir.create(file.path(RES, "logs"), recursive = TRUE, showWarnings = FALSE)
+  log <- file.path(RES, "logs", paste0(tools::file_path_sans_ext(basename(script)), ".log"))
+  st <- system2("Rscript", c("--vanilla", script, args), stdout = log, stderr = log,
+                env = c(paste0("SCR_RESULTS=", RES), "OMP_NUM_THREADS=1", "OPENBLAS_NUM_THREADS=1"))
+  if (st != 0) stop(script, " failed: see ", log)
+  cat(tail(readLines(log), 1), "\n")
+}
+rd <- function(...) read.delim(file.path(P, ...), stringsAsFactors = FALSE)
+```
+
+# What this step does
+
+**Question.** Which *Drosophila* genes show stop codon readthrough (SCR), and how strong is the evidence?
+
+**Idea in one paragraph.** Ribosomes that read through a stop codon leave footprints *after* it, in the readthrough
+extension. Each gene is described by 32 numbers (features) that summarise its Ribo-seq footprints in three regions:
+the coding sequence (CDS), the extension, and a control region after the next stop codon. Three machine-learning
+models learn what these features look like in **known readthrough genes** (conserved SCR genes, label YES) compared
+with **genes that almost certainly do not read through** (ultrastop genes, label NO). Every gene called by at least one
+model becomes a candidate and receives the published **0-15 evidence score** (Ribo-seq, conservation, codon usage);
+the score defines four **tiers**.
+
+| Part | Script | Output folder (in `results/3_readthrough_prediction/`) | Time |
+|---|---|---|---|
+| 3.0 | `0_build_model_inputs.R` | `model_inputs/` | < 1 min |
+| 3.1 | `1_cross_validation.R` | `cross_validation/` | 5-10 min (8 cores) |
+| 3.2 | `2_final_model.R` | `final_model/` | ~1 min |
+| 3.3 | `3_score_candidates.R` | `candidates/` | < 1 min |
+| 3.4 | `4_final_catalogue.R` | `catalogue/` (**Suppl. Table T3**) | seconds |
+| 3.5 | `5_heldout_performance.R` | `performance/` (**Suppl. Table T2**) | ~1 min |
+
+Shared functions (the three models, their weights): `lib_prediction.R`. Input files: `config/paths.R`.
+
+**How to run** (from the folder `SCR_insects_paper/`):
+
+```
+Rscript --vanilla -e 'rmarkdown::render("3_readthrough_prediction/3_readthrough_prediction.Rmd", params = list(cores = 8))'
+```
+
+The notebook runs each script in a separate R process, exactly as `run_step3.sh` does, then shows the key results.
+A part whose outputs already exist is not rerun, so rendering again only redraws the results. To start from
+scratch, give a new output folder: `params = list(results = "results/my_run")`. The R code of every script is shown
+under **Code** (click to unfold).
+
+**Key terms.** *Conserved SCR gene*: readthrough supported by evolutionary conservation of the extension (Jungreis et
+al.). *Ultrastop gene*: gene with a strong double stop codon, used as a negative example. *CDS density*: mean footprint
+coverage of the coding sequence, a measure of expression. *Held-out gene*: a gene the model did not see during
+training. *Tier*: score class (tier 1 = strongest evidence).
+
+```{r shared-code, eval = FALSE, code = readLines("3_readthrough_prediction/lib_prediction.R")}
+```
+
+# 3.0 Model inputs
+
+**What happens.** One transcript per gene is kept. Genes without CDS footprints, genes with an in-frame stop inside
+the CDS (unless known readthrough genes) and extensions shorter than 15 nt are removed. Missing Gini values (a measure
+of how unevenly footprints are spread) are imputed as described in the Methods. Labelled genes are split into 5
+cross-validation folds, 5 times; for this analysis the fold assignment of the reference run is reused, restricted to
+the labelled genes present.
+
+```{r code-30, eval = FALSE, code = readLines("3_readthrough_prediction/0_build_model_inputs.R")}
+```
+
+```{r run-30}
+run_step("3_readthrough_prediction/0_build_model_inputs.R", file.path(P, "model_inputs", "ml_matrix.rds"))
+```
+
+```{r show-30}
+gs <- rd("model_inputs", "gene_sets.tsv")
+count(gs, role, label, name = "genes")
+```
+
+# 3.1 Cross-validation: how well do the models work on unseen genes?
+
+**What happens.** For each of the 5 x 5 folds, the three models are trained on four fifths of the labelled genes and
+predict the remaining fifth. Only genes with footprints in the extension are used for training. Weights give both
+classes the same total weight and make the expression (CDS density) of the NO genes match that of the YES genes, so
+that the models cannot simply learn "highly expressed = readthrough".
+
+```{r code-31, eval = FALSE, code = readLines("3_readthrough_prediction/1_cross_validation.R")}
+```
+
+```{r run-31}
+run_step("3_readthrough_prediction/1_cross_validation.R", file.path(P, "cross_validation", "fits.tsv"), params$cores)
+```
+
+# 3.2 Final models
+
+**What happens.** The three models are trained once on all labelled genes with extension reads and predict every gene.
+A gene is *called* by a model when its probability of readthrough is at least 0.5.
+
+```{r code-32, eval = FALSE, code = readLines("3_readthrough_prediction/2_final_model.R")}
+```
+
+```{r run-32}
+run_step("3_readthrough_prediction/2_final_model.R", file.path(P, "final_model", "probabilities.tsv"))
+```
+
+```{r show-32, fig.cap = "Probability of readthrough from each model, for the labelled genes and the genes to predict. Dashed line: call threshold 0.5."}
+pr <- rd("final_model", "probabilities.tsv")
+long <- tidyr::pivot_longer(pr, any_of(c("GBM", "LR", "NNET")), names_to = "model", values_to = "p")
+long$group <- gs$label[match(long[[1]], gs$gene_ID)]
+ggplot(long, aes(p, fill = group)) + geom_histogram(bins = 40, position = "identity", alpha = .6) +
+  geom_vline(xintercept = .5, linetype = 2) + facet_wrap(~model) +
+  labs(x = "probability of readthrough", y = "genes", fill = NULL) + theme_bw()
+```
+
+# 3.3 Candidates and the 0-15 evidence score
+
+**What happens.** Every gene called by at least one model is a candidate. It receives one point for each of 15 lines
+of evidence (model calls, conservation of the extension, codon usage, footprints spanning the stop codon, a footprint
+peak at the second stop, reporter-screen hits). The 12 thresholds are in `candidates/score_thresholds.tsv`.
+
+```{r code-33, eval = FALSE, code = readLines("3_readthrough_prediction/3_score_candidates.R")}
+```
+
+```{r run-33}
+run_step("3_readthrough_prediction/3_score_candidates.R", file.path(P, "candidates", "scored_candidates_unfiltered.tsv"))
+```
+
+# 3.4 The catalogue (Suppl. Table T3)
+
+**What happens.** New candidates (not conserved SCR genes) need a minimum CDS footprint density of 10^-3^; below it
+the Ribo-seq evidence is too thin. Conserved SCR genes are exempt. Tiers: tier 1 = score >= 12, tier 2 >= 9,
+tier 3 >= 6, tier 4 below 6.
+
+```{r code-34, eval = FALSE, code = readLines("3_readthrough_prediction/4_final_catalogue.R")}
+```
+
+```{r run-34}
+run_step("3_readthrough_prediction/4_final_catalogue.R", file.path(P, "catalogue", "scored_candidates_T3.tsv"))
+```
+
+```{r show-34, fig.cap = "Score distribution of the catalogue, coloured by tier."}
+t3 <- rd("catalogue", "scored_candidates_T3.tsv")
+removed <- rd("catalogue", "novel_removed_lowCDS.tsv")
+tier_col <- grep("^tier", names(t3), value = TRUE, ignore.case = TRUE)[1]
+score_col <- grep("score", names(t3), value = TRUE, ignore.case = TRUE)
+score_col <- score_col[sapply(t3[score_col], is.numeric)][1]
+cat("Genes in the catalogue:", nrow(t3), "| new candidates removed by the CDS-density filter:", nrow(removed), "\n")
+count(t3, tier = .data[[tier_col]], name = "genes")
+ggplot(t3, aes(.data[[score_col]], fill = factor(.data[[tier_col]]))) + geom_bar() +
+  labs(x = "evidence score (0-15)", y = "genes", fill = "tier") + theme_bw()
+```
+
+# 3.5 Held-out performance (Suppl. Table T2)
+
+**What happens.** Accuracy, sensitivity, specificity and AUC are computed only from genes the models did not see
+(the cross-validation of 3.1), with 95 % bootstrap confidence intervals.
+
+```{r code-35, eval = FALSE, code = readLines("3_readthrough_prediction/5_heldout_performance.R")}
+```
+
+```{r run-35}
+run_step("3_readthrough_prediction/5_heldout_performance.R", file.path(P, "performance", "individual_models.tsv"))
+```
+
+```{r show-35}
+rd("performance", "individual_models.tsv")[, c("decision", "n_SCR", "n_ultrastop", "sensitivity", "specificity", "accuracy", "AUC")]
+```
+
+# Software
+
+```{r session}
+sessionInfo()
+```

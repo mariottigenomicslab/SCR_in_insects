@@ -1,0 +1,330 @@
+---
+title: "Step 7 - Main figures 1, 2, 4 and supplementary figures"
+subtitle: "Computational figures of the paper, in the published page layout"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+    df_print: kable
+params:
+  results: "results"   # same output folder as steps 2-4 (relative to SCR_insects_paper/)
+---
+
+```{r setup, include = FALSE}
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+RES <- params$results; O <- file.path(RES, "7_figures", "main"); IP <- file.path(O, "individual_panels")
+M <- "7_figures/main"
+SO <- file.path(RES, "7_figures", "supplementary"); SM <- "7_figures/supplementary"
+rd <- function(...) read.delim(file.path(IP, ...), stringsAsFactors = FALSE)
+```
+
+# What this step does
+
+It draws the computational figures of the paper from the results of steps 2-4 and assembles them in the published
+page layout. Every panel is also saved on its own (PDF), together with **the numbers it plots** (`*.tsv`), so each
+figure can be checked or redrawn without rerunning the analysis.
+
+| Figure | What it shows | Script(s) |
+|---|---|---|
+| 1 B-E | evidence score of the atlas, agreement of the three models, model support, paired Ribo-seq metrics | `fig1_BCDE.R` |
+| 1 F | average ribosome footprints around the stop codons (uniquely mapped reads, 67 libraries) | `fig1F_metagene.R` |
+| 2 | sequence features of readthrough genes (stop codon context, conservation, structure, disorder) | `fig2_panels.R` |
+| 4 | proteomics evidence for readthrough extensions | `fig4_panels.R` |
+| pages | assembly in the published layout; hand-drawn elements (schemes, Fig. 1A) come from the authors' figure files | `fig{1,2,4}_reference_layout.R`, `reference_layout_helpers.R`, `export_panels.R` |
+
+Figure 3 shows wet-lab experiments (step 5). Figure 5 is made by `figure5/run_figure5.sh`.
+
+**Supplementary figures** in this step (made by `supplementary/run_supplementary_figures.sh`, ~2 min):
+
+| Figure | What it shows | Script |
+|---|---|---|
+| S2 | Ribo-seq features of the training genes, by how many models call them | `s17_features_by_model_support_page.R` |
+| S3A | importance of the 32 training features in the three final models | `s04_feature_importance_page.R` |
+| S4 | overlap of the atlas with published readthrough gene sets (Venn diagrams) | `s08_venn_page.R` |
+| S5 | metrics used for the readthrough score, by tier | `s18_scoring_metrics_page.R` |
+| S6, S7 | the 32 Ribo-seq features across confidence groups (ultrastop control) | `s19_s20_feature_distributions_page.R` |
+| S8 | score tiers vs Ribo-seq support and evolutionary signatures | `s21_tier_gradient_page.R` |
+| S10 | GO biological-process enrichment of tier 1-2 genes | `s23_go_enrichment_page.R` |
+| S16 | extended nucleotide context around the stop codons | `s30_stop_context_extended_page.R` |
+| S17 | PhyloCSF of the readthrough extensions (at least 30 codons) | `s31_phylocsf_page.R` |
+| S18 | predicted localisation changes caused by the extension (DeepLoc2) | `s32_deeploc_page.R` |
+| S32 | extension length of proteins with readthrough peptides | `s46_extension_length_page.R` |
+
+Figure 5 (`figure5/run_figure5.sh`) and the supplementary figures built from per-gene Ribo-seq / RNA-seq profiles or
+from the Figure 5 run (S9, S11-S15, S35, S36, S38, S39, S45-S47; `supplementary/run_supplementary_profiles.sh`) are run
+separately; see `README.md` in this folder. All use one transcript per gene, the same as the catalogue, except S40 (profiles by read-length
+range), which uses the APPRIS transcript set.
+
+**Inputs** besides steps 2-4 (paths in `config/paths.sh`): the Fig. 1F metagene average, the per-gene proteomics table
+(Fig. 4), sequence/conservation tables and the authors' figure files.
+
+**How to run** (from `SCR_insects_paper/`; ~9 min, ~4 GB RAM):
+
+```
+Rscript --vanilla -e 'rmarkdown::render("7_figures/7_main_figures.Rmd")'
+```
+
+The figure scripts are copies of the working project's scripts in which only file locations were changed (each path
+into the inputs became `file.path(WP, ...)`); they produce pixel-identical pages
+(`../verification/verification_main_figures_V06.tsv`; supplementary figures: 27/27 tables identical, 14/14 pages
+pixel-identical, `../verification/verification_step7_supplementary_V06.tsv`).
+
+# Code
+
+```{r code-run, eval = FALSE, code = readLines("7_figures/main/run_main_figures.sh")}
+```
+
+```{r code-1, eval = FALSE, code = readLines("7_figures/main/fig1_BCDE.R")}
+```
+
+```{r code-1F, eval = FALSE, code = readLines("7_figures/main/fig1F_metagene.R")}
+```
+
+```{r code-2, eval = FALSE, code = readLines("7_figures/main/fig2_panels.R")}
+```
+
+```{r code-4, eval = FALSE, code = readLines("7_figures/main/fig4_panels.R")}
+```
+
+```{r code-layout, eval = FALSE, code = c(readLines("7_figures/main/fig1_reference_layout.R"), readLines("7_figures/main/fig2_reference_layout.R"), readLines("7_figures/main/fig4_reference_layout.R"), readLines("7_figures/main/reference_layout_helpers.R"), readLines("7_figures/main/export_panels.R"))}
+```
+
+Supplementary figures:
+
+```{r code-suppl-run, eval = FALSE, code = readLines("7_figures/supplementary/run_supplementary_figures.sh")}
+```
+
+```{r code-s02, eval = FALSE, code = readLines("7_figures/supplementary/s17_features_by_model_support_page.R")}
+```
+
+```{r code-s03, eval = FALSE, code = readLines("7_figures/supplementary/s04_feature_importance_page.R")}
+```
+
+```{r code-s04, eval = FALSE, code = readLines("7_figures/supplementary/s08_venn_page.R")}
+```
+
+```{r code-s05, eval = FALSE, code = readLines("7_figures/supplementary/s18_scoring_metrics_page.R")}
+```
+
+```{r code-s06-s07, eval = FALSE, code = readLines("7_figures/supplementary/s19_s20_feature_distributions_page.R")}
+```
+
+```{r code-s08, eval = FALSE, code = readLines("7_figures/supplementary/s21_tier_gradient_page.R")}
+```
+
+```{r code-s10, eval = FALSE, code = readLines("7_figures/supplementary/s23_go_enrichment_page.R")}
+```
+
+```{r code-s16, eval = FALSE, code = readLines("7_figures/supplementary/s30_stop_context_extended_page.R")}
+```
+
+```{r code-s17, eval = FALSE, code = readLines("7_figures/supplementary/s31_phylocsf_page.R")}
+```
+
+```{r code-s18, eval = FALSE, code = readLines("7_figures/supplementary/s32_deeploc_page.R")}
+```
+
+```{r code-s32, eval = FALSE, code = readLines("7_figures/supplementary/s46_extension_length_page.R")}
+```
+
+# Run
+
+```{r run}
+if (file.exists(file.path(O, "Figure4.pdf"))) {
+  cat("Already done (", O, " exists): not rerun.\n", sep = "")
+} else {
+  st <- system2("bash", "7_figures/main/run_main_figures.sh", stdout = TRUE, stderr = TRUE, env = paste0("SCR_RESULTS=", RES))
+  cat(st, sep = "\n"); if (!is.null(attr(st, "status"))) stop("figures failed (see ", RES, "/logs/7_*.log)")
+}
+```
+
+```{r run-suppl}
+if (file.exists(file.path(SO, "SUMMARY.tsv"))) {
+  cat("Already done (", SO, " exists): not rerun.\n", sep = "")
+} else {
+  st <- system2("bash", "7_figures/supplementary/run_supplementary_figures.sh", stdout = TRUE, stderr = TRUE, env = paste0("SCR_RESULTS=", RES))
+  cat(st, sep = "\n"); if (!is.null(attr(st, "status"))) stop("supplementary figures failed (see ", RES, "/logs/7_supplementary_figures.log)")
+}
+read.delim(file.path(SO, "SUMMARY.tsv"))
+```
+
+# Figure 1
+
+```{r fig1, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(O, "Figure1.png")), rel_path = FALSE)
+```
+
+Numbers printed in Figure 1:
+
+```{r fig1-numbers}
+if (file.exists(file.path(IP, "Figure1", "fig1_numbers.tsv"))) rd("Figure1", "fig1_numbers.tsv")
+```
+
+# Figure 2
+
+```{r fig2, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(O, "Figure2.png")), rel_path = FALSE)
+```
+
+# Figure 4
+
+```{r fig4, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(O, "Figure4.png")), rel_path = FALSE)
+```
+
+# Supplementary figures
+
+Each figure is in `results/7_figures/supplementary/<figure>/` as PDF (the page), PNG (preview) and the plotted numbers.
+
+## Figure S2
+
+```{r s2, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S02", "S02_paper.png")), rel_path = FALSE)
+```
+
+Number of training genes per group (conserved / non-conserved) and number of models calling them.
+
+```{r s2-numbers}
+read.delim(file.path(SO, "S02", "S02_numbers.tsv"), check.names = FALSE)
+```
+
+## Figure S3A
+
+```{r s3a, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S03", "S03A_paper.png")), rel_path = FALSE)
+```
+
+Feature importance (the S6/S7 feature order is taken from this table).
+
+```{r s3a-numbers}
+read.delim(file.path(SO, "S03", "S03_importance_sorted.tsv"), check.names = FALSE)
+```
+
+## Figure S4
+
+```{r s4, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S04", "S04_paper.png")), rel_path = FALSE)
+```
+
+Set sizes and overlaps of every Venn diagram.
+
+```{r s4-numbers}
+read.delim(file.path(SO, "S04", "S04_numbers.tsv"), check.names = FALSE)
+```
+
+## Figure S5
+
+```{r s5, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S05", "S05_paper.png")), rel_path = FALSE)
+```
+
+Tier sizes and the numbers printed on the panels.
+
+```{r s5-numbers}
+read.delim(file.path(SO, "S05", "S05_numbers.tsv"), check.names = FALSE)
+```
+
+## Figure S6
+
+```{r s6, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S06_S07", "S06_paper.png")), rel_path = FALSE)
+```
+
+Genes per confidence group (S6 and S7).
+
+```{r s6-numbers}
+read.delim(file.path(SO, "S06_S07", "S06_S07_group_sizes.tsv"), check.names = FALSE)
+```
+
+## Figure S7
+
+```{r s7, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S06_S07", "S07_paper.png")), rel_path = FALSE)
+```
+
+## Figure S8
+
+```{r s8, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S08", "S08_paper.png")), rel_path = FALSE)
+```
+
+Tier boundaries, group sizes and test results printed on the panels.
+
+```{r s8-numbers}
+read.delim(file.path(SO, "S08", "S08_numbers.tsv"), check.names = FALSE)
+```
+
+## Figure S10
+
+```{r s10, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S10", "S10_paper.png")), rel_path = FALSE)
+```
+
+Genes tested and the background (universe). The enriched terms are in `S10_GO_BP_high_simplified.tsv`.
+
+```{r s10-numbers}
+read.delim(file.path(SO, "S10", "S10_numbers.tsv"), check.names = FALSE)
+```
+
+## Figure S16
+
+```{r s16, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S16", "S16_paper.png")), rel_path = FALSE)
+```
+
+Genes per tier and stop codon.
+
+```{r s16-numbers}
+read.delim(file.path(SO, "S16", "S16_numbers.tsv"), check.names = FALSE)
+```
+
+## Figure S17
+
+```{r s17, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S17", "S17_paper_min30codons.png")), rel_path = FALSE)
+```
+
+Filters applied and the numbers printed on the panels.
+
+```{r s17-numbers}
+read.delim(file.path(SO, "S17", "S17_paper_min30codons_numbers.tsv"), check.names = FALSE)
+```
+
+## Figure S18
+
+```{r s18, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S18", "S18_paper.png")), rel_path = FALSE)
+```
+
+Genes whose predicted localisation changes, per tier group (also Suppl. Table T6).
+
+```{r s18-numbers}
+read.delim(file.path(SO, "S18", "S18_numbers.tsv"), check.names = FALSE)
+```
+
+## Figure S32
+
+```{r s32, echo = FALSE, out.width = "100%"}
+knitr::include_graphics(normalizePath(file.path(SO, "S32", "S32_paper.png")), rel_path = FALSE)
+```
+
+Genes and median extension length per proteomics-evidence group.
+
+```{r s32-numbers}
+read.delim(file.path(SO, "S32", "S32_numbers.tsv"), check.names = FALSE)
+```
+
+# Where the numbers behind each panel are
+
+```{r files}
+f <- list.files(IP, pattern = "\\.tsv$", recursive = TRUE)
+fs <- list.files(SO, pattern = "\\.tsv$", recursive = TRUE); fs <- fs[dirname(fs) != "." & !grepl("^run_inputs", fs)]
+rbind(data.frame(figure = dirname(f), table = basename(f)),
+      data.frame(figure = paste0("supplementary/", dirname(fs)), table = basename(fs)))
+```
+
+```{r session}
+sessionInfo()
+```

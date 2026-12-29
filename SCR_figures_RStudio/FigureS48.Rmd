@@ -1,0 +1,150 @@
+---
+title: "Supplementary Figure S48 - How much readthrough, sample by sample"
+subtitle: "SCR rate in the two-block Figure 5 matrix (A) and per gene cluster and sample type (B)"
+date: "Notebook version 4 (2026-12-28; panel B is the final dot plot) - final analysis V06_unique_without_Chen"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    code_folding: show
+---
+
+```{r knitr-options, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "", fig.align = "center")
+```
+
+# What this figure shows
+
+Figure 5 shows only *whether* SCR is detected in each sample. S48 shows *how much*: the **SCR rate**, the footprint
+density in the extension relative to the CDS (extension FPKM / (CDS FPKM + 0.01); 0.25 means about one ribosome in four
+continues past the stop).
+
+- **A** - the Figure 5 heatmap (same genes, row order, sample tree and states), with SCR-detected cells coloured by their
+  SCR rate. White = not expressed, grey = insufficient sampling, light blue = SCR not detected. Eight gene clusters (rows)
+  and four sample groups (columns, a-d).
+- **B** - one dot per gene cluster (rows) and sample type (columns). **Dot size** = in what percentage of all gene-library
+  observations of the cluster SCR is detected (genes x libraries, whatever their state). **Colour** = median SCR rate of the
+  observations with SCR (same colours as A); grey = fewer than 5 such observations, so no median is shown. No dot = SCR
+  never detected.
+
+**Run `Figure5.Rmd` first.** **Code:** the same calculation as the release script
+`SCR_insects_paper/7_figures/supplementary/s48_scr_rate_page.R`.
+
+# Setup
+
+```{r packages}
+suppressPackageStartupMessages({ library(data.table); library(ComplexHeatmap); library(circlize); library(grid); library(ggplot2) })
+```
+
+```{r helpers, code = readLines("R/helpers.R")}
+```
+
+```{r settings}
+FIGURE <- "FigureS48"
+OUT <- make_output_dir(FIGURE)
+fig5_file <- file.path("output", "Figure5", "fig5_two_block_objects.rds")
+if (!file.exists(fig5_file)) stop("Run Figure5.Rmd first: it computes what this notebook draws (", fig5_file, ")")
+fig5 <- readRDS(fig5_file)
+```
+
+# Values: SCR rate per gene and sample
+
+```{r values}
+gene_clusters <- fig5$gene_clusters; gene_ids <- gene_clusters$gene_ID; libraries <- colnames(fig5$states); states <- fig5$states[gene_ids, ]; collapsed <- states; collapsed[states >= 4] <- 10L
+cluster_number <- as.integer(sub("C", "", gene_clusters$cluster))
+scr_rate <- fig5$extension_FPKM[gene_ids, libraries] / (fig5$canonical_FPKM[gene_ids, libraries] + 0.01); scr_rate[is.na(scr_rate)] <- 0
+sample_tree <- fig5$sample_tree
+sample_group <- cutree(sample_tree, 4); sample_group <- setNames(match(sample_group, unique(sample_group[sample_tree$order])), libraries)       # sample groups a-d, left to right
+category_of <- as.character(fig5$sample_info[libraries, "Sample_category"]); nuclease_of <- as.character(fig5$sample_info[libraries, "nuclease"])
+cells <- data.table(gene_ID = rep(gene_ids, length(libraries)), sample = rep(libraries, each = length(gene_ids)), state = as.vector(collapsed),
+                    SCR_rate = as.vector(scr_rate), gene_cluster = rep(cluster_number, length(libraries)), sample_group = rep(letters[sample_group], each = length(gene_ids)))
+save_table(cells, "S48_cells.tsv"); check_table("S48_cells.tsv")
+group_composition <- data.table(group = letters[sample_group], category = category_of)[, .N, by = .(group, category)][order(group, -N)]
+save_table(group_composition, "S48_sample_groups.tsv"); check_table("S48_sample_groups.tsv")
+group_composition
+dcast(cells[, .(pct = round(100 * mean(state == 10), 1)), by = .(gene_cluster, sample_group)], gene_cluster ~ sample_group)  # % cells with SCR
+```
+
+# Values of panel B: SCR prevalence and median rate per cluster and sample type
+
+`n_observations` = genes x libraries; `n_eligible` = expressed with enough reads to judge; `n_positive` = SCR detected;
+`prevalence` = 100 x `n_positive` / `n_observations`.
+
+```{r values-B}
+MIN_POSITIVE <- 5L
+type_labels <- c(oocyte = "Oocyte", ovaries = "Ovary", early_embryo = "Early embryo", mid_embryo = "Mid embryo", late_embryo = "Late embryo",
+                 larvae = "Larva", pupae = "Pupa", bodies = "Adult body", heads = "Adult head", S2_cells = "S2 cells")
+stopifnot(all(category_of %in% names(type_labels)))
+observations <- data.table(gene_ID = rep(gene_ids, length(libraries)), library = rep(libraries, each = length(gene_ids)), category = rep(category_of, each = length(gene_ids)),
+                           cluster = rep(cluster_number, length(libraries)), block = rep(gene_clusters$block, length(libraries)), state = as.vector(states), SCR_rate = as.vector(scr_rate))
+dots <- observations[, .(n_libraries = uniqueN(library), n_genes = uniqueN(gene_ID), n_observations = .N, n_eligible = sum(state >= 3),
+                         n_positive = sum(state >= 4), n_genes_positive = uniqueN(gene_ID[state >= 4]),
+                         median_rate = if (any(state >= 4)) median(SCR_rate[state >= 4]) else NA_real_), by = .(cluster, block, category)]
+stopifnot(all(dots$n_observations == dots$n_genes * dots$n_libraries), nrow(dots) == 80)          # 8 clusters x 10 sample types
+dots[, prevalence := 100 * n_positive / n_observations]; dots[, rate_shown := n_positive >= MIN_POSITIVE]
+dots[, category := factor(category, names(type_labels))]
+save_table(dots[order(cluster, category)], "S48B_dotplot_data.tsv"); check_table("S48B_dotplot_data.tsv")
+dcast(dots[, .(cluster, category, prevalence = round(prevalence, 1))], cluster ~ category, value.var = "prevalence")
+```
+
+# The figure
+
+```{r figure, fig.width = 14, fig.height = 12, out.width = "100%"}
+heat_values <- states; heat_values[] <- c(-3, -2, -1)[pmin(states, 3)]; heat_values[states >= 4] <- pmin(pmax(scr_rate[states >= 4], 0.001), 1)
+sample_tree <- hclust(dist(t(collapsed[gene_clusters$block == "broad", ])), "ward.D2"); sample_group <- cutree(sample_tree, 4); sample_group <- setNames(match(sample_group, unique(sample_group[sample_tree$order])), libraries)
+rate_colours <- c("#FFD700", "#FFB700", "#FF4500", "#EB1515", "#7A0019")
+heat_colours <- colorRamp2(c(-3, -2, -1, 0.001, 0.1, 0.25, 0.5, 1), c("white", "#C9C9C9", "#C6DCF5", rate_colours))
+category_colours <- c(ovaries = "#B34E9E", oocyte = "#F2A7CB", early_embryo = "#FFF0A8", mid_embryo = "#E09F3E", late_embryo = "#90A955", heads = "#2D6A4F", larvae = "#3A86FF", pupae = "#8EDCF5", bodies = "#B08968", S2_cells = "#8D8D8D")
+readable <- function(z) gsub("_", " ", z)
+is_conserved <- fig5$conserved[gene_ids]
+heatmap <- Heatmap(heat_values, col = heat_colours, cluster_rows = FALSE, row_split = factor(cluster_number, 1:8), cluster_row_slices = FALSE, cluster_columns = as.dendrogram(sample_tree), column_split = 4,
+  show_row_names = FALSE, show_column_names = FALSE, row_title = "%s", row_title_rot = 0, row_title_gp = gpar(fontsize = 12, fontface = "bold"), column_title = letters[1:4], column_title_gp = gpar(fontsize = 12, fontface = "bold"),
+  top_annotation = HeatmapAnnotation(category = category_of, col = list(category = category_colours), show_legend = FALSE, show_annotation_name = FALSE, simple_anno_size = unit(3.5, "mm")),
+  bottom_annotation = HeatmapAnnotation(Nuclease = nuclease_of, col = list(Nuclease = c(MNase = "#EDEDED", RNAseI = "black", T1 = "#9E9E9E")), show_legend = FALSE, annotation_name_side = "left", simple_anno_size = unit(3.5, "mm")),
+  left_annotation = rowAnnotation(`conserved SCR` = ifelse(is_conserved, "yes", "no"), col = list(`conserved SCR` = c(yes = "darkgreen", no = "white")), show_legend = FALSE, annotation_name_rot = 90, annotation_name_side = "top"),
+  show_heatmap_legend = FALSE, row_gap = unit(1.2, "mm"), column_gap = unit(1.2, "mm"), use_raster = TRUE, raster_quality = 4)
+legends <- packLegend(Legend(labels = readable(names(category_colours)[names(category_colours) %in% category_of]), legend_gp = gpar(fill = category_colours[names(category_colours) %in% category_of]), title = "Sample category", ncol = 1),
+  Legend(labels = c("not expressed", "insufficient sampling", "SCR not detected"), legend_gp = gpar(fill = c("white", "#C9C9C9", "#C6DCF5")), border = "grey40", title = "Gene in sample"),
+  Legend(col_fun = colorRamp2(c(0.001, 0.1, 0.25, 0.5, 1), rate_colours), at = c(0, 0.25, 0.5, 1), title = "SCR rate"), Legend(labels = c("MNase", "RNase I"), legend_gp = gpar(fill = c("#EDEDED", "black")), border = "grey40", title = "Nuclease"), direction = "vertical")
+libraries_per_type <- table(category_of)[names(type_labels)]
+type_axis <- setNames(paste0(sub(" ", "\n", type_labels), "\n(", libraries_per_type, ")"), names(type_labels))
+dots[, y := 9 - cluster]                                                       # cluster 1 at the top, as in A
+type_key <- data.table(category = factor(names(type_labels), names(type_labels)), y = .25)   # sample-type colours of A under the dots
+panel_b <- ggplot(dots[n_positive > 0], aes(category, y)) +
+  geom_point(data = type_key, shape = 22, size = 3.5, fill = category_colours[names(type_labels)], colour = "grey40", stroke = .3) +
+  geom_point(data = dots[n_positive > 0 & !rate_shown], aes(size = prevalence), shape = 21, fill = "grey80", colour = "grey45", stroke = .3) +
+  geom_point(data = dots[rate_shown == TRUE], aes(size = prevalence, fill = median_rate), shape = 21, colour = "grey25", stroke = .3) +
+  scale_size_area(name = "SCR prevalence\n(% of gene-library observations)", max_size = 12, limits = c(0, 75), breaks = c(5, 10, 25, 50, 75)) +
+  scale_fill_gradientn(colours = rate_colours, values = c(0.001, .1, .25, .5, 1), limits = c(0, 1), oob = scales::squish, guide = "none") +
+  scale_x_discrete(labels = type_axis, drop = FALSE) + scale_y_continuous(breaks = 1:8, labels = 8:1, limits = c(-.15, 8.6), expand = c(0, 0)) +
+  labs(x = NULL, y = "Gene cluster") + guides(size = guide_legend(nrow = 1, title.position = "top", override.aes = list(fill = "grey60"))) +
+  theme_classic(base_size = 11) + theme(axis.text = element_text(colour = "black"), panel.grid.major = element_line(colour = "grey92", linewidth = .2), legend.position = "bottom")
+draw_page <- function() {
+  grid.newpage(); pushViewport(viewport(x = 0, width = .42, just = "left")); draw(heatmap, newpage = FALSE); popViewport()
+  pushViewport(viewport(x = .42, width = .13, just = "left")); draw(legends); popViewport()
+  print(panel_b, vp = viewport(x = .55, y = .98, width = .45, height = .55, just = c("left", "top")))
+  grid.text("A", unit(2, "mm"), unit(1, "npc") - unit(3, "mm"), just = c("left", "top"), gp = gpar(fontsize = 16, fontface = "bold"))
+  grid.text("B", unit(.55, "npc"), unit(1, "npc") - unit(3, "mm"), just = c("left", "top"), gp = gpar(fontsize = 16, fontface = "bold"))
+}
+draw_page()
+pdf(file.path(OUT, "S48.pdf"), 14, 12); draw_page(); invisible(dev.off())
+```
+
+# Summary of the checks and the published figure
+
+```{r summary}
+check_summary()
+```
+
+```{r published, out.width = "100%"}
+knitr::include_graphics("static/FigureS48/FigureS48_published_layout_V06.png")
+```
+
+```{r session-info}
+writeLines(capture.output(sessionInfo()), file.path(OUT, "sessionInfo_FigureS48.txt"))
+```
+
+```{r stop-if-different}
+stop_if_different()
+```

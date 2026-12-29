@@ -1,0 +1,87 @@
+path	kind	steps	variable	origin	n_files	bytes	md5	note	how_found
+data/inputs/curated_repo/genome_annotation_files/main_orf_18_5utr_15_3utr_CDS_appris_selected_one_transcript_per_gene_and_selenoproteins.gtf	file	2	ANNOT_DIR (1_psite_counts_per_library.py)	author_input	1	5087009	e02e51222a76676fb5fd9422597c4fbe	BAM mode only	code
+data/inputs/curated_repo/genome_annotation_files/second_cds_ne_transcript_per_gene_6_5utr_0_3utr_with_selenoproteins.gtf	file	2	EXT_GTF; ANNOT_DIR	author_input	1	1200524	db0fc7e280dc129320c4856fd7d22590		code
+data/inputs/curated_repo/genome_annotation_files/region_downstream_second_stop_genomic_coordinate_corrected_selected_one_transcript_per_gene_with_selenoproteins.gtf	file	2	ANNOT_DIR	author_input	1	790389	ef6941eb9cae72cde47565de2d881f2a	BAM mode only	code
+data/inputs/curated_repo/genome_annotation_files/true_negatives_second_orf_6_5utr_0_3utr_one_transcript_per_gene.gtf	file	2	ANNOT_DIR	author_input	1	107398	2e53bd503aaa9180db857e6154411afc	BAM mode only	code
+data/inputs/curated_repo/genome_annotation_files/region_downstream_second_stop_genomic_coordinate_corrected_selected_one_transcript_per_gene_true_negatives.gtf	file	2	ANNOT_DIR	author_input	1	64675	9b7959741b30d5a85c3437568bb5bb95	BAM mode only	code
+data/inputs/p_offset_per_sample.tsv	file	2	SAMPLES	author_input	1	7437	f5e22d4548ca2f05c4a273b7a2d9cceb	libraries and read-length / P-site rules	code
+data/inputs/project_count.txt	file	2	PROJECTS	author_input	1	97	5b3bb851d181f27a9e0a6e1d81a476df		code
+data/inputs/p_offsets	folder	2	OFFSETS_DIR	author_input	71	5234	b216971e8f460b58e549cb82e1b53dd0	per-library P-site offsets	code
+config/excluded_duplicate_samples.tsv	file	2,8	DUPLICATES	project_config	1	700	39caa13cd577982faf90d4c8c7c272cd	4 libraries deposited twice	code
+config/p_offset_corrections.tsv	file	2	OFFSET_CORRECTIONS	project_config	1	1855	32fc5e8494d43c0315a3e9ff41fa04e1		code
+data/inputs/main_orf_stop_codon.gtf	file	2	STOP_GTF	author_input	1	1427529	af011cf961e3974deb6dc85553dcb986		code
+data/inputs/curated_repo/tables/flybase_scr_genes_converted_to_old_version.tsv	file	2,3,7	CONSERVED; conserved_scr_genes; fig4_panels.R	author_input	1	23551	0fa0fcaf05444f5257b64bf33b5ae31a	known (conserved) readthrough genes	code
+data/inputs/curated_repo/tables/CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv	file	2,3,7	TX2GENE; transcript_gene; fig2/s04/s10/s32	author_input	1	868852	579cdad2139348250c591728b1379e15	transcript -> gene -> symbol	code
+results/sensitivity/OQ63_unique_reads/unique_library_sizes.tsv	file	2	BAM_PASS	computed_shipped	1	4776	d3b017bc98d894fbb2342013b3f2ec88	output of the BAM passes 2.1-2.3 (made by the release with --from-bams; shipped because BAMs are not public here)	code
+results/sensitivity/OQ63_unique_reads/c03	folder	2	BAM_PASS/c03/{all,ultrastop}	computed_shipped	1756	840682058	af9bff84596a907038fc145385d880c1	per-library P-site counts (76 libraries); same as above	code
+results/sensitivity/OQ63_unique_reads/c08	folder	2	BAM_PASS/c08	computed_shipped	2	59299790	a7e156339a6f7712eba617eb9b3c1dc7	per-library stop-spanning reads; same as above	code
+data/inputs/second_cds_ne_transcript_per_gene_6_5utr_0_3utr_with_selenoproteins_with_true_negatives_with_lengths.gtf	file	3	extension_lengths_gtf	author_input	1	1475957	72b6fa67c5411290f402a1f88e3ea35b		code
+data/inputs/genes_with_stop_codon_in_CDS_Jungreis2016.tsv	file	3	genes_stop_in_cds	author_input	1	75608	0f9b3ef27b7dc7b3006f24c64f588504		code
+data/inputs/curated_repo/tables/info_about_positions_main.tsv	file	3	conservation_main	author_input	1	26629102	04a543dfd1e74011a311481301e238a8	score component: conservation of the main stop	code
+data/inputs/curated_repo/tables/info_about_positions_second.tsv	file	3	conservation_second	author_input	1	15825350	14d38a73697267c0398b0aebc7d16aef	score component: conservation of the second stop	code
+results/shared/c09_codon_usage/info_about_metrics_codon_usage.tsv	file	3	codon_usage	computed_shipped	1	1533720	192d036c454bcd908a829760b1dde345	score component; working-project component C09	code
+results/shared/c04_stop_variants/stop_to_sense_genes.tsv	file	3	stop_to_sense	computed_shipped	1	870	69b78c166d616a912acb7f47c65e5aa6	score component; working-project component C04	code
+results/shared/c18_screening_hits/screening_hits_medium_vs_low.tsv	file	3	screening_hits	computed_shipped	1	2854	62435392e0a7bcc1d9fb0bd3cf70eaaf	score component; reporter-screen hits (C18; cf. step 5)	code
+results/versions/V04_marco/validation/cv5x5/folds.tsv	file	3	reference_folds	computed_shipped	1	59990	08a712e7499053b1b7df89ce9c4c698d	cross-validation folds reused (= V05 cv_folds.tsv); random split, so shipped as data	code
+results/common/corrected_processing/c03/all/features.tsv	file	3	features_all (V05 only)	computed_elsewhere	1	12156299	fd609c8c31a30a68aacbe4b19e69b287	used only with SCR_ANALYSIS=V05; V06 reads release step 2	code
+results/common/corrected_processing/c03/ultrastop/features.tsv	file	3	features_ultrastop (V05 only)	computed_elsewhere	1	945269	4448715690750d7e18ef9d5eebe311dd	as above	code
+results/common/corrected_processing/c08/SCR_supported_reads_all_genes.tsv	file	3	stop_spanning_reads (V05 only)	computed_elsewhere	1	59062139	4dbb98f06ef833cf91c74095952d0bc2	as above	code
+results/common/corrected_processing/c08/peak_at_second_stop.txt	file	3	second_stop_peak (V05 only)	computed_elsewhere	1	250199	2650486ca1f93e45d36a5f9c29a00f3d	as above	code
+results/versions/V06_unique_without_Chen/compute/c03/all/features.tsv	file	3	features_all (fallback)	release_duplicate	1	11563733	e3e8d447ab7fea10af9cce25760cd304	used only if release step 2 has not been run (verified identical)	code
+results/versions/V06_unique_without_Chen/compute/c03/ultrastop/features.tsv	file	3	features_ultrastop (fallback)	release_duplicate	1	906680	bc9509cccb9465c38b7eef8e416aa34e	as above	code
+results/versions/V06_unique_without_Chen/compute/c08/SCR_supported_reads_all_genes.tsv	file	3	stop_spanning_reads (fallback)	release_duplicate	1	52793962	23a0b99664663809237fc30808a229d8	as above	code
+results/versions/V06_unique_without_Chen/compute/c08/peak_at_second_stop.txt	file	3	second_stop_peak (fallback)	release_duplicate	1	247792	efb515e3b75e0f2a5da21add6cb358f7	as above	code
+data/inputs/scr-fig4/input/codon_rt_analysis_DGM.tsv	file	5	SCREEN_ASRUN_TABLE	author_input	1	2812630	89b7b9f1fd846a7b20dcf18bed509b40	collaborator's as-run statistics (check only)	code
+config/fig3_screen_luciferase/luciferase_constructs.tsv	file	5	CONSTRUCTS	project_config	1	447	33870079298cf874f3245dd7441d69dc		code
+config/suppl_wetlab/s27_s28_confidence.tsv	file	5	CONFIDENCE	project_config	1	1470	ce7afd0c3b778b1acdb3ed4333d30057	transcribed from the paper	code
+data/inputs/figures/amino_acids.tsv	file	5,7	AMINO_ACIDS; fig4_panels.R	author_input	1	1258	d44b5b57dc6e37874d9dc901465b63ae	codon -> amino acid	code
+results/sensitivity/OQ63_unique_reads/V05/fsc/cv5x5/heldout_probs_A1w.tsv.gz	file	6,8	WITH_HELDOUT; compare_with_GSE99920	computed_shipped	1	181816	62d6b97807eddf71ea551d4cc0527f05	same pipeline WITH GSE99920 (76 libraries)	code
+results/sensitivity/OQ63_unique_reads/V05/folds.tsv	file	6,8	WITH_FOLDS; compare_with_GSE99920	computed_shipped	1	59704	169eb4ba2632b32a7bb7218d620025eb	as above	code
+results/sensitivity/OQ63_unique_reads/V05/score/tables/c06_scoring/scored_candidates_T3.tsv	file	6	WITH_T3	computed_shipped	1	8149908	dcb1f9fd163d0e5d13b727a8ac0d8b5c	as above	code
+results/versions/V04_marco/compute_NH1/c05_ml	folder	6	WITH_MODEL_INPUTS	computed_shipped	6	15246453	caace0a29d047d7b842557eaa276583d	model inputs of the with-GSE99920 run	code
+results/versions/V06_unique_without_Chen/compute/c10_agg_unique_SELML_without_Chen	folder	7	METAGENE_AGG	computed_shipped	6	14628	5333bfbc166b59c684f1be9e27304a36	Fig. 1F metagene average (one transcript per gene)	code
+results/versions/V06_unique_without_Chen/compute/c10_full_unique_SELML	folder	6,7	PROFILES/windows	computed_shipped	137	421772347	70e3ed0b74ad968f1eac9b5aedf507d4	per-library windows (only the non-.full.npz files are packed)	code
+results/versions/V06_unique_without_Chen/compute/c10_regions_unique_SELML	folder	7	PROFILES/regions	computed_shipped	69	15924934	da55d8e409a5ee6eee7f5f82f69ae638	per-library region densities	code
+results/versions/V06_unique_without_Chen/compute/c10_te_counts_SELML/stop_region	folder	7	PROFILES/stop_region	computed_shipped	102	24620821	6c95c42d6bc3f2de7c7b50ac6242e2e7	counts near the stop codon (S38)	code
+results/common/annotation/SEL_ML_5UTR_CDS_3UTR_r5.57.gtf	file	7	PROFILES (c10_regions_groups.py)	computed_shipped	1	7124371	f68ef84b9184f629bbf5bad96394cd25	annotation of the region join	code
+results/versions/V06_unique_without_Chen/compute/c21_fig5/up_inputs	folder	7	FIG5_IN/up_inputs	computed_shipped	9	408375086	ca7276fe3661785782608e1a377d6754	Figure 5 per-sample tables (links are packed as files)	code
+results/versions/V06_unique_without_Chen/compute/c21_fig5/in/all_gene_counts_CDS_feature_counts_with.selenoproteins_with_Chen.tsv	file	7	FIG5_IN/in	computed_shipped	1	7225452	2654631f58bc10ef67f8c3ab462427a5	Ribo-seq counts for the expression violins	code
+results/versions/V06_unique_without_Chen/compute/c21_fig5/in/metadata_table_percentage_mapped_reads.tsv	file	7	FIG5_IN/in	computed_shipped	1	18117	0877ee894e4aff8f4fbfdb568489ca1f	sample table of the Figure 5 run	code
+results/versions/V06_unique_without_Chen/compute/c10_te_counts_SELML/rna_counts_main_second.tsv	file	7	FIG5_IN	computed_shipped	1	3383663	a07f96932feb5ba0badad0274fe08d55	RNA-seq counts	code
+results/versions/V06_unique_without_Chen/figures/*/R03_training_class_coverage/expression_weighting/figure_data_weights.tsv	file	6	FIG5_IN/expression_weights.tsv	computed_shipped	1	80202	50191653c2f85e0a3a1421a5fbc8aabc	expression weights (Suppl. Fig. S7)	code
+results/common/corrected_processing/c10_regions	folder	7	S40_PROFILES/regions	computed_shipped	69	35254500	eeb1ea687b4a4a77fcf727e52e6b3e66	read-length profiles, APPRIS transcript set (S40)	code
+data/inputs/figures/main_orf_CDS_UTR_appris_selected_one_transcript_per_gene_corrected_suitable_for_metagene.gtf	file	7	S40_PROFILES	computed_shipped	1	3741132	81263ffd53c6fc175ac16dacdaa8560e	annotation of the S40 join (shipped in the archive)	code
+data/inputs/scr-fig4/input	folder	7	run_figure5.sh	author_input	12	53354478	04ededebf8696544f6f7bbc518c53a43	gene and sample annotations of Figure 5	code
+data/inputs/c21_counts/CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv	file	7	run_figure5.sh	author_input	1	868852	579cdad2139348250c591728b1379e15		code
+results/shared/fig4_proteomics/fig4_final_data.rds	file	7	FIG4_PEPTIDE_CACHE	computed_shipped	1	60569012	d8280dbff1184e256f36ad4ccf2de2f6	cached extract of the 1.5 GB peptide table (step 5 proteomics)	code
+data/inputs/curated_repo/tables/3utrs_length	file	7	fig1_BCDE.R, fig2_panels.R, s10	author_input	1	475314	d04f2d88ec2436f393a0c39d36e8f972		code
+data/inputs/curated_repo/tables/5utrs_length	file	7	fig1_BCDE.R, fig2_panels.R	author_input	1	466990	f54f8b83f8855a8926b523b980efd8fc		code
+data/inputs/figures/table_for_r_with_all_sequences_with_more_info.tsv	file	7,8	fig2_panels.R, s16; 1_supplementary_tables.R	author_input	1	29032055	66040f5800f4d3c6951af8dfdf507e37	stop-codon context sequences	code
+data/inputs/figures/info_about_metrics_background2.tsv	file	7	fig2_panels.R	author_input	1	2325936	c4071006e8a0e6d830d768a6a7749d7d		code
+data/inputs/figures/AiUPred_summary.tsv	file	7	fig2_panels.R	author_input	1	586142	9eb880db3c37b57020cda5c87a526081	disorder prediction	code
+data/inputs/figures/info_about_positions_main_with_gaps.tsv	file	7	fig2_panels.R	author_input	1	26629851	2bfadfcd46895b32beab6146a92592de		code
+data/inputs/figures/info_about_positions_second_with_gaps.tsv	file	7	fig2_panels.R	author_input	1	15819517	024cc06a5f50e3a4920b8c63021eca77		code
+data/inputs/figures/info_about_positions_3UTR_with_gaps.tsv	file	7	fig2_panels.R	author_input	1	27298592	d06dd3ee008af23da86a5298a450463f		code
+data/inputs/figures/RNAz_summary_maf_fasta_maf_rep1_edited_for_Marcos_script_custom.gtf	file	7	fig2_panels.R	author_input	1	7908215	62d11a95f064eab2e977c56e5bcb5d2d	RNA structure (RNAz)	code
+data/inputs/figures/CDS_local_coordinates.gtf	file	7	fig2_panels.R	author_input	1	3606369	e58d140b4daaec85cf815271e6c08a60		code
+data/inputs/figures/Dm6_all_genes_transcript_liftover.gtf	file	7	fig2_panels.R	author_input	1	5446370	f78fdbc27c699631acecfea2e7c3a9a8		code
+data/inputs/figures/all_gene_ids_used_in_rnaz_search.tsv	file	7	fig2_panels.R	author_input	1	155832	fb20f730a0230acfa457ee404c91dcfb		code
+data/inputs/figures/transcripts_stop_codons_true_negative_all.txt	file	7	fig4_panels.R	author_input	1	689277	5efff3707846a983a21dec4a8cfac660		code
+data/inputs/figures/transcript_length_main_second.txt	file	7	fig4_panels.R, s32	author_input	1	226211	43e3e5c8b8043bb4eaeace89b05f751f		code
+data/inputs/c21_counts/three_sourses_annotation_3UTR_extension.csv	file	7	s04_venn_page.R	author_input	1	102241	d5c8b386ddcde5c6b90097226e61f502	published readthrough gene sets: Jungreis 2011, Dunn 2013, Jungreis 2016	code
+data/inputs/rtqpcr/HEK_vs_S2_per_replicate.csv	file	5	15_boost_rtqpcr.R	author_input	1	14339	164286e905e1e100db44d0515fb109aa	RT-qPCR and Rluc per replicate (boosting figure, main Fig. 6)	code
+data/inputs/fig5_upstream/slenoproteins_featurecounts_gene_counts_one_transcript_per_gene_appis_ribo_FPKM_with_filtering.tsv	file	7	s10_go_enrichment_page.R	author_input	1	463439291	8b25604096b0879c49bf4cd59b65795a	GO background (APPRIS-based; open point, PROGRESS session f5)	code
+data/inputs/suppl_figs/PhyloCSF3Frames.dmel5.57.dm3.tsv	file	7	s17_phylocsf_page.R	author_input	1	16299340	6436303eb15fe01bf25c5b5d32deee2d		code
+data/inputs/suppl_figs/deeploc_main_results_20260408-200741.csv	file	7	s18_deeploc_page.R	author_input	1	3677508	9707fe307c0ea5d7e6882354ed40f89c	DeepLoc2 predictions	code
+data/inputs/suppl_figs/deeploc_main_second_selected_all_chunks_version2.csv	file	7	s18_deeploc_page.R	author_input	1	3535853	92bae4bd6108ad7500df0866ffee1eac	DeepLoc2 predictions	code
+config/figure1_layout/BC_reference_geometry.json	file	7	fig1_reference_layout.R	project_config	1	2441	44c2f53d66cba3dce145e97ab13f486b		code
+config/figure1_layout/tier_stop_icons.pdf	file	7	fig1_reference_layout.R	project_config	1	7517	40ba4fbcbd0eda4cf3215eff5928ddb9		code
+config/figure2_layout/legend_I.pdf	file	7	fig2_reference_layout.R	project_config	1	13146	207f94f1ec3c8637ead925413dc4709a		code
+config/figure2_layout/legend_L.pdf	file	7	fig2_reference_layout.R	project_config	1	12693	0ef2281a0ca184efad56616260da6806		code
+config/figure4_layout/legend_A.pdf	file	7	fig4_reference_layout.R	project_config	1	12270	dd4acef83f5a99181ad8b976e3e64a68		code
+config/figure4_layout/legend_B.pdf	file	7	fig4_reference_layout.R	project_config	1	12330	6571d5784de484e07929beee677d423e		code
+config/figure4_layout/legend_C.pdf	file	7	fig4_reference_layout.R	project_config	1	13857	f03e2760bd105c227f18fcacaef599e2		code
+config/figure4_layout/legend_D.pdf	file	7	fig4_reference_layout.R	project_config	1	21765	444bdefed906d4d8813051d67a0a8f8e		code
+config/upstream_samples.tsv	file	8	1_supplementary_tables.R	project_config	1	15903	b4e4de398b956d5bc0e152ed2c3e6fa9		code
+data/inputs/curated_repo/tables/three_models_joint_Jungreis_with_col_names_version6_with_reb.tsv	file	8	1_supplementary_tables.R	author_input	1	9114692	7fff8d1f3d0e8c4228279641375c1654		code
+data/reference_outputs/three_models_joint_Jungreis_with_col_names_version5.tsv	file	8	1_supplementary_tables.R	published	1	6091687	ab1d0a159d573ff65712fac7404afc64	reference output of the authors	code
