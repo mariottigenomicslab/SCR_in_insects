@@ -1,5 +1,5 @@
 # Command-line tools for the upstream steps (FASTQ -> BAM -> offsets / counts; variant calling). Versions from the bioRxiv v1
-# Methods and the recorded commands (Readthrough_in_insects/processing_raw_files). Not re-run in this project
+# Methods and the recorded commands (Readthrough_in_insects/processing_raw_files). Tested on two libraries
 # (see README.md). DNApi 1.1 is not on conda: https://github.com/jnktsj/DNApi
 name: scr_upstream
 channels:

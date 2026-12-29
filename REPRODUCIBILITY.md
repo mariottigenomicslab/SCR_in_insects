@@ -1,7 +1,7 @@
 # What can be reproduced, and what was tested
 
 **Short version.** From the shipped data you can recompute the gene list, the scores, the tiers and most figures.
-You cannot start from raw reads, and two results made by collaborators cannot be regenerated.
+The step from raw reads was tested for one library only, and two results made by collaborators cannot be regenerated.
 **All tests so far were done on the authors' own server. Nobody has yet reproduced the results on another computer.**
 
 ## Five levels
@@ -11,7 +11,7 @@ check for each figure, table and main number.
 
 | Level | Starts from | Results | Status |
 |---|---|---|---|
-| **A** | raw reads | none | trimming and alignment commands are documented in `SCR_insects_paper/0_upstream_processing/`. They were tested on one library only (Dunn2013 ribo_s2_150_rep1): alignment of the mapped reads, P-site offsets and gene counts were identical to the authors' files, and trimming matched on a 50,000-read subset. A complete run from raw reads and the other libraries were not tested. |
+| **A** | raw reads | none | trimming and alignment commands are documented in `SCR_insects_paper/0_upstream_processing/`. One library was rebuilt from its raw reads (Patraquim2020 early_polysome_T): the P-site counts are identical to the published ones at every nucleotide. For a second one (Dunn2013 ribo_s2_150_rep1), alignment of the mapped reads, P-site offsets and gene counts were identical to the authors' files. The other libraries were not re-run. |
 | **B** | counts per library, raw assay readings | Ribo-seq features, classifiers, scores, tiers; reporter screen; luciferase; RT-qPCR | rerun and compared on the authors' server |
 | **C** | processed tables | most figures: Figures 1B-E, 2, 4, 5 and most supplementary figures | rerun and compared on the authors' server |
 | **D** | the result itself, shipped as data | Figure 1F, profiles by read length (S2), peptide identification | drawn from the shipped data; the result itself is not recomputed |
@@ -28,6 +28,7 @@ repeated when the run of the current version is finished.
 |---|---|
 | Whole pipeline from a fresh copy of the code (23 December, an earlier version) | finished without error, 57 min, 4 cores |
 | Whole pipeline, current version (28 December, steps 5-8 rerun on the results of steps 2-4 of the same day) | finished without error, 4 cores; all 58 paper figures produced |
+| One Ribo-seq library from raw reads to P-site counts (29 December; `0_upstream_processing/`) | 27,474 + 2,247 regions identical at every nucleotide |
 | All 24 figure notebooks | 24 of 24 agree with the paper's numbers |
 | Notebook with a deliberately changed reference value | stops with an error, as it should |
 | Supplementary tables (29 December) | T1-T15, T17 and T18 agree with the authors' final tables in every cell (numbers compared with a relative tolerance of 0.0001). T16 is not in this release |

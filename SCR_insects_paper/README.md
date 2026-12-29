@@ -20,7 +20,7 @@ Every figure panel, supplementary table and number in the text that comes from a
 
 | Step | Folder | Question | Main output |
 |---|---|---|---|
-| 0 | `0_upstream_processing/` | How were the BAM files made from raw reads? (documentation; tested on one library) | trimming, alignment and counting commands |
+| 0 | `0_upstream_processing/` | How were the BAM files made from raw reads? (documentation; one library re-run from raw reads) | trimming, alignment and counting commands; P-site offsets |
 | 1 | `1_input_data/` | What data go in? (public Ribo-seq/RNA-seq, genome annotation, alignments) | download list, checksums |
 | 2 | `2_riboseq_processing/` | Where are the ribosomes on each transcript? Reads → P-sites → per-gene features (uniquely mapped reads only) | per-gene feature tables |
 | 3 | `3_readthrough_prediction/` | Which genes show readthrough? Three classifiers + the 0–15 evidence score | **Suppl. Table T3** (the atlas) |

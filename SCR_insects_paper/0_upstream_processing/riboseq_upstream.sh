@@ -4,7 +4,8 @@
 #
 # RECONSTRUCTED from the authors' recorded batch commands (one command per library). The options are copied exactly;
 # the per-library settings (adapter, cutadapt options, strand) are in upstream_samples.tsv next to this script.
-# These steps were NOT re-run for the release: the analysis starts from the authors' BAM files. See README.md.
+# The analysis starts from the authors' BAM files. trim and align were re-run from the raw reads for one library, with
+# identical P-site counts; the other libraries were not re-run. See README.md.
 #
 # Usage:  bash riboseq_upstream.sh <step> <project> <sample>
 #   steps: trim | revcomp (GSE99920 only) | align | psite | featurecounts
@@ -42,7 +43,7 @@ case "$STEP" in
       --outFileNamePrefix "$D/STAR_aligned_v2/$S.fastq.gz/" --alignSJDBoverhangMin 1 --runThreadN "$THREADS" \
       --seedSearchStartLmax 15 --outFilterScoreMinOverLread 0.66 --outFilterMatchNminOverLread 0.66 \
       --outFilterMatchNmin 0 --outFilterMismatchNmax 3 --outSAMtype BAM SortedByCoordinate ;;
-      # Not recorded: how Aligned.sortedByCoord.out.bam became BAM_files_v2[_reverse]/<sample>.bam (+ index) is not recorded
+      # Next: link Aligned.sortedByCoord.out.bam as BAM_files_v2[_reverse]/<sample>.bam and index it (README.md, point 5)
   psite)      # read-length-specific P-site offsets; then inspected and corrected by hand (p_offset_corrections.tsv)
     : "${PSITE_ROIS:?set PSITE_ROIS}"
     mkdir -p "$D/metagene"
