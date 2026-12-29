@@ -1,0 +1,6 @@
+X	FlyBase	CDS	11781430	11781448	.	+	0	gene_id "FBgn0030350"; transcript_id "FBtr0073570_main_orf";
+X	FlyBase	CDS	11781516	11781600	.	+	2	gene_id "FBgn0030350"; transcript_id "FBtr0073570_main_orf";
+X	FlyBase	CDS	11781664	11781892	.	+	1	gene_id "FBgn0030350"; transcript_id "FBtr0073570_main_orf";
+2L	FlyBase	CDS	10342777	10342815	.	+	.	gene_id "FBgn0032224"; transcript_id "FBtr0079998_main_orf";
+X	FlyBase	CDS	13506223	13506234	.	+	0	gene_id "FBgn0030501"; transcript_id "FBtr0073806_main_orf";
+X	FlyBase	CDS	13506294	13506359	.	+	0	gene_id "FBgn0030501"; transcript_id "FBtr0073806_main_orf";

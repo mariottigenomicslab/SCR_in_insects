@@ -32,7 +32,7 @@ Every input file is described in [`data_manifest.tsv`](../../data_manifest.tsv).
 hold the checksums. `make_manifest.py` and the `package_*.sh` scripts are for the authors; you do not need them.
 
 **Not included:** the aligned reads (BAM files). You need them only to repeat the counting of the reads
-([step 0](../0_upstream_processing/README.md)).
+([step 0](../0_upstream_processing/riboseq_reads/README.md)).
 
 ## How the data were checked
 

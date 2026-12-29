@@ -13,7 +13,7 @@ This folder holds the code that makes the figures, tables and numbers of the pap
 
 | Step | Folder | Question | Result |
 |---|---|---|---|
-| 0 | `0_upstream_processing/` | How do raw reads become aligned reads? How was the protein database built? (optional) | aligned reads, P-site offsets, protein database |
+| 0 | `0_upstream_processing/` | How were the inputs made? Reads, annotation, conservation, RNA structures, protein database (optional) | the input files of step 1 |
 | 1 | `1_input_data/` | Which data go in? | the downloaded files |
 | 2 | `2_riboseq_processing/` | Where are the ribosomes on each gene? | 32 features per gene |
 | 3 | `3_readthrough_prediction/` | Which genes show readthrough? | **Table T13**: candidate genes with score and tier |
@@ -30,7 +30,7 @@ This folder holds the code that makes the figures, tables and numbers of the pap
 | Zenodo download, `*.tar.gz` | `1_input_data/computed/`, unpacked in `1_input_data/computed_unpacked/` |
 | Zenodo download, other files | `1_input_data/source/` (from `author_inputs_source.tar.gz`) |
 | In this repository | `1_input_data/metadata/` |
-| P-site offsets | `0_upstream_processing/p_offsets/` |
+| P-site offsets | `0_upstream_processing/riboseq_reads/p_offsets/` |
 | Result files | `results/<step>/` |
 
 ## The analysis in one paragraph

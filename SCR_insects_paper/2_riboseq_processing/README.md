@@ -14,7 +14,7 @@ sequence, the readthrough extension and a control region after it. The counts of
     bash 2_riboseq_processing/run_step2.sh --from-bams 4    # starts from the aligned reads; several hours
 
 The second command needs the aligned reads (BAM files) of all libraries. They are not included;
-[step 0](../0_upstream_processing/README.md) shows how to make them. It also needs Plastid. Before you start, type:
+[step 0](../0_upstream_processing/riboseq_reads/README.md) shows how to make them. It also needs Plastid. Before you start, type:
 
     conda env create -f config/python_plastid.yml
     echo "PLASTID_PY=$(conda run -n scr_plastid which python)" >> config/local.env

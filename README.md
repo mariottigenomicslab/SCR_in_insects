@@ -128,8 +128,8 @@ bash run_all.sh 4
 | `STOP: ... has no Python module` or `STOP: RNAfold (ViennaRNA) not found` | Type `conda activate scr`, then start again. |
 | The text in the figures looks a little different | The font Arial is not installed. The data are the same. |
 
-**What was tested.** The analysis was run from the public files on the authors' server. The Python installation of point B was
-tested there too. The complete installation on a new computer has not been tested yet. Details: [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md).
+**What was tested.** The analysis was run from the public files on the authors' server. The R and Python installations of points B and C
+were tested there into an empty folder. The installation on a different computer has not been tested yet. Details: [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md).
 
 ## Where is what?
 

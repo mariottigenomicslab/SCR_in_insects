@@ -11,7 +11,7 @@ check for each figure, table and main number.
 
 | Level | Starts from | Results | Status |
 |---|---|---|---|
-| **A** | raw reads | none | one library was rebuilt from its raw reads, with identical counts (`SCR_insects_paper/0_upstream_processing/`). The others were not re-run. |
+| **A** | raw reads | none | one library was rebuilt from its raw reads, with identical counts (`SCR_insects_paper/0_upstream_processing/riboseq_reads/`). The others were not re-run. |
 | **B** | counts per library, raw assay readings | Ribo-seq features, classifiers, scores, tiers; reporter screen; luciferase; RT-qPCR | rerun and compared on the authors' server |
 | **C** | processed tables | most figures: Figures 1B-E, 2, 4, 5 and most supplementary figures | rerun and compared on the authors' server |
 | **D** | the result itself, shipped as data | Figure 1F, profiles by read length (S2), peptide identification | drawn from the shipped data; the result itself is not recomputed |
@@ -27,7 +27,7 @@ earlier version of the code. The current version was run twice, and the two runs
 | Whole pipeline as an outside reader: code from GitHub, data from Zenodo, `run_all.sh 4` | finished without error in 100 min; 2,377 genes; tiers 295, 704, 946 and 432; all 58 figures |
 | The same run compared with the run of the day before | same numbers. Of 57 page images, 48 are identical and 9 differ only in the font |
 | The seven step notebooks of `SCR_insects_paper/` | all 7 run |
-| One Ribo-seq library from raw reads to P-site counts (29 December; `0_upstream_processing/`) | 27,474 + 2,247 regions identical at every nucleotide |
+| One Ribo-seq library from raw reads to P-site counts (`0_upstream_processing/riboseq_reads/`) | 27,474 + 2,247 regions identical at every nucleotide |
 | All 24 figure notebooks | 24 of 24 agree with the paper's numbers |
 | Supplementary tables (29 December) | T1-T15, T17 and T18 agree with the authors' final tables in every cell (numbers compared with a relative tolerance of 0.0001). T16 is not in this release |
 | Figures 1, 2, 4 | pages identical |
@@ -35,13 +35,16 @@ earlier version of the code. The current version was run twice, and the two runs
 | Figure 6A-C | 7 of 7 tables and the page identical |
 | Figure 3E-J | data equal; largest relative difference 0.000004 |
 | Supplementary figures that are computed and complete | pages identical (0 pixels differ at 80 dots per inch); S48: tables identical, a few labels sit in another place than in the paper |
+| Installation of the R packages of route B (`renv.lock`) into an empty library | all 197 packages installed without error in 12 min; the 57 packages used by the scripts have exactly the versions of the paper |
+| Step 8 and one figure notebook run with only that new library | the 19 supplementary tables are identical to the reference; the notebook's checks pass |
+| Installation of the Python packages of route B (`config/python_route_b.yml`) | installed; numpy 1.22.3, scipy 1.8.0, pandas 1.4.1 and RNAfold work |
 | Checksums of the shipped data | all files correct |
 | `download_data.sh` | download from the public Zenodo record into an empty folder (29 December): all 13 files correct, about 4 minutes. With local files: complete, missing, damaged and changed files |
 
 ## What was not tested
 
 - any computer other than the authors' server;
-- the complete installation on a new computer (the Python list for route B was installed and works);
+- the complete installation on a new computer: the package lists of route B were installed into an empty library and work (see below), but not on another machine;
 - Windows and macOS;
 - starting from raw or aligned reads (BAM files) for all libraries: only one library was tested.
 
