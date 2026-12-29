@@ -43,14 +43,14 @@ threshold, the threshold is the one used for the paper. The script named in brac
 | **Gini (CDS Gini)** | How unevenly footprints are spread along the CDS (0 = evenly, 1 = all on one position). One of the features. |
 | **Noise removal** | Positions with extreme read pile-ups (artefacts) are removed before the features are computed. |
 | **GBM, LR, NNET** | The three machine-learning models: gradient boosting machine, logistic regression, neural network. Each learns to separate conserved SCR genes from ultrastop genes using the features. |
-| **Cross-validation / folds** | The labelled genes are split into 5 parts (folds); each model is trained on 4 and tested on the 5th, five times over, repeated 5 times. The split is fixed and shipped, so results are identical on every run. |
+| **Cross-validation / folds** | The labelled genes are split into 5 parts (folds); each model is trained on 4 and tested on the 5th, five times over, repeated 5 times. The split is saved with the data, so results are identical on every run. |
 | **Held-out accuracy** | The share of correctly classified genes among genes the model did not see during training (Suppl. Table T2). |
-| **Final (deploy) models** | The three models trained on all labelled genes; they make the predictions for the whole genome. |
+| **Final models** | The three models trained on all labelled genes; they make the predictions for the whole genome. |
 | **Candidate** | A gene called by at least one of the three models (or a hit of the reporter screen), with footprints in its extension and no stop-to-sense variant. |
 | **Evidence score (0-15)** | Number of models that call the gene (0-3) plus 12 yes/no evidence components: extension length, conservation of the stop codon and of the extension, stop-spanning reads, codon usage (GC3, CAI), peak at the second stop. A component counts 1 when the gene's value is at least the 25th percentile of the conserved SCR genes called by all three models (`3_score_candidates.R`). |
 | **GC3, CAI** | GC content at the third codon position and codon adaptation index (how similar codon usage is to that of highly expressed genes). |
 | **Tier** | Class of the evidence score: tier 1 = 12-15, tier 2 = 9-11, tier 3 = 6-8, tier 4 = below 6. Tier 1 is the strongest evidence. |
-| **Atlas / catalogue** | All candidates that pass the expression filter, with score and tier: Suppl. Table T13. |
+| **Catalogue** | All candidates that pass the expression filter, with score and tier: Suppl. Table T13. |
 | **Tier precision** | Estimated share of real readthrough genes in each tier (Suppl. Table T15). |
 | **Non-SCR genes** | Genes not called by any model; a comparison group in the figures. |
 

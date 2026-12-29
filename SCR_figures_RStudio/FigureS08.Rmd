@@ -1,7 +1,7 @@
 ---
 title: "Supplementary Figure S8 - Model agreement on the training genes, and overlap with published readthrough sets"
 subtitle: "Venn diagrams A-D with the Fisher tests behind them"
-date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+date: "Notebook version 1 (2026-12-09)"
 output:
   html_document:
     toc: true
@@ -81,7 +81,7 @@ number_rows <- list(); record_number <- function(panel, item, value) number_rows
 - `three_sources_annotation_3UTR_extension.csv`: one row per gene (`Gene.ID`) of the authors' annotation table, with
   `Transcript.ID` filled when Jungreis et al. 2016 report readthrough, `Transcript.ID.Dunn2013` when Dunn et al. 2013 do.
 - `CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv`: all annotated transcripts (column 2 = gene).
-- `ml_matrix.tsv`: the V06 machine-learning matrix (one row per gene); used only to define the background of the Fisher
+- `ml_matrix.tsv`: the machine-learning matrix (one row per gene); used only to define the background of the Fisher
   tests: the genes that could enter the catalogue, i.e. mean canonical-CDS Ribo-Seq density (`mean_coverage_main`)
   >= 1e-3, or conserved SCR (`Jungreis_detected_Ribo_detected` = YES), the catalogue rule (authors' decision 2026-12-16).
   The Venn diagrams still draw the full published lists; only the Fisher tests are restricted to this background.
@@ -220,7 +220,7 @@ check_table("S08_numbers.tsv")
 ```{r summary}
 summary_tbl <- check_summary()
 summary_tbl
-if (all(summary_tbl$result != "DIFFERENT")) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+if (all(summary_tbl$result != "DIFFERENT")) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's numbers.\n") else
   cat("✘ some tables differ: see above.\n")
 write.table(summary_tbl, file.path(OUT, "CHECKS_FigureS08.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 ```

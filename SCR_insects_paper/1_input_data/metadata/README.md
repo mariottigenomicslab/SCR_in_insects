@@ -25,14 +25,14 @@ In this file, table numbers are those of the preprint, as in the file names.
 | T9_inputs.tsv.gz | per insert: raw read counts (4 sorted fractions x 2 replicates, unsorted, plasmid) and library design columns | measurement + design |
 | T9_published_statistics.tsv.gz | published p, FDR, log2 median fold change | published result; **used only to check** the recomputation |
 
-**T8** is the published proteomics result, shipped unchanged as a standalone table (user decision 2026-12-07). It was
+**T8** is the published proteomics result, shipped unchanged as a standalone table. It was
 computed by a deTELpy search against a database of July 2024 that is not part of this release; it is not recomputed and
 does not depend on the readthrough catalogue of this release.
 
 T9 derived columns and statistics are recomputed in step 5; T2-T6 are rebuilt by step 8. Steps 5 and 8 read these
 files, not the workbook.
 
-## From FASTQ to the T9 counts (traced, not rerun here)
+## From FASTQ to the T9 counts (not rerun)
 
 1. Reads were processed with DiMSum 1.3, stages 3-5 (`dimsum_my_screen.sh`): vsearch read merging (min overlap 10,
    min quality 10), variant = full insert sequence. Adapters: 5' `GAAGAAAACCCCGGTCCGGATATC`, 3' `GCGGCCGCAGAGGGCAGAGGAAGTCT`.
@@ -46,7 +46,7 @@ The FASTQ files, the DiMSum experiment design and the RData file are not part of
 documented from the code and has not been rerun. Bowtie2 alignment scripts also exist among the authors' scripts; the
 analysis script reads the DiMSum table, not their output.
 
-## Screening provenance: what each T7/T9 value comes from (2026-12-07)
+## Screening provenance: where each T7 and T9 value comes from
 
 | Value in T9 / T7 | Source | Recomputed in this release? | Check |
 |---|---|---|---|
@@ -57,9 +57,6 @@ analysis script reads the DiMSum table, not their output.
 | `final_score_library_design_2024_v2` | authors' 2024 machine-learning table (version 2), merged by sequence; used to design the library | no: copied from that table | labelled historical in T9; **not** the T3 score |
 | T7 selected hits (27 elements with a screening assay; 21 genes) | `T7_curation.tsv` (authors' manual record) | the hits are recomputed (FDR < 0.1 and log2 FC > 0, medium fraction, both replicates) | the script stops unless the curated rows equal the recomputed hits |
 | T7 `NA` cells | written as blank cells in the TSV and the workbook | — | formatting only |
-
-**Not rerun here:** the FASTQ files, the DiMSum experiment design and the RData file (on the authors' storage). The
-counting step itself is therefore documented from code, not reproduced from FASTQ.
 
 **Symbols and names of T3 and T6** (`T3_symbols_established.tsv`, `T3_symbol_reconciliation.tsv`):
 - `symbol`: the established symbol of each FBgn (the names used in the manuscript and figures; 2,313 genes). FlyBase r5.57

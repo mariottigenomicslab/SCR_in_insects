@@ -1,7 +1,10 @@
 # Step 8 – Supplementary Tables T1–T15, T17 and T18
 
-**Read the notebook:** `8_supplementary_tables.Rmd`. Without it: `bash 8_tables/run_tables.sh` (< 1 min; needs steps
-3 to 7). The published Excel file is **not** read.
+**To run it** (from `SCR_insects_paper/`; less than 1 min; needs steps 3 to 7):
+
+    bash 8_tables/run_tables.sh
+
+The code is explained in `8_supplementary_tables.Rmd`. All tables are made from the results; the published Excel file is not read.
 
 Output in `results/8_tables/`: one `T<number>.tsv` per table, with the numbers of the paper, `captions.tsv` and
 **`Supplementary_Tables.xlsx`** (index, one sheet per table with caption and coloured header, column definitions).
@@ -23,6 +26,6 @@ Output in `results/8_tables/`: one `T<number>.tsv` per table, with the numbers o
 | T8–T12, T18 | proteomics datasets, cell numbers, primers, luciferase readings, termination sites | fixed tables (`1_input_data/metadata/`) |
 | T13, T14, T15 | candidate genes, precision, tiers with held-out control genes | steps 3–4 |
 | T16 | error rates of the peptide search (decoy and entrapment tests) | not in this release; given only in the paper |
-| T17 | RT-qPCR and Renilla values | raw measurements (`data/inputs/rtqpcr/`) |
+| T17 | RT-qPCR and Renilla values | raw measurements (`1_input_data/source/data/inputs/rtqpcr/`) |
 
-Gene symbols follow the manuscript (keyed by FBgn); gene names are FlyBase r5.57 full names.
+Gene symbols follow the manuscript (matched by FlyBase gene ID); gene names are FlyBase r5.57 full names.

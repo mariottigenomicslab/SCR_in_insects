@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1350 1956" width="1350" height="1956" role="img" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1350 2014" width="1350" height="2014" role="img" font-family="Arial, Helvetica, sans-serif">
 <title>Steps, input files and result files</title><desc>For each step of the pipeline: the input files, what is done, and the result files</desc>
 <defs><marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#555555"/></marker></defs>
-<rect width="1350" height="1956" fill="#ffffff"/>
+<rect width="1350" height="2014" fill="#ffffff"/>
 <text x="20" y="34" font-size="19" fill="#222222" text-anchor="start" font-weight="bold">Where the input files come from:</text>
 <rect x="330" y="16" width="26" height="26" rx="5" fill="#e3e3e3" stroke="#6b6b6b" stroke-width="2.5"/>
 <text x="366" y="36" font-size="19" fill="#222222" text-anchor="start">public databases</text>
@@ -244,7 +244,7 @@
 <path d="M426 1388.0H462" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
 <path d="M886 1388.0H922" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
 <path d="M20 1493.0H1330" fill="none" stroke="#dcdcdc" stroke-width="1.5" stroke-linejoin="round"/>
-<rect x="470" y="1508" width="410" height="238" rx="12" fill="#f6f3fb" stroke="#5e3c99" stroke-width="2.5"/>
+<rect x="470" y="1508" width="410" height="296" rx="12" fill="#f6f3fb" stroke="#5e3c99" stroke-width="2.5"/>
 <circle cx="502" cy="1540" r="20" fill="#5e3c99" stroke="none" stroke-width="2"/>
 <text x="502" y="1548" font-size="23" fill="#ffffff" text-anchor="middle" font-weight="bold">7</text>
 <text x="532" y="1547" font-size="19" fill="#222222" text-anchor="start" font-weight="bold">Draw the figures</text>
@@ -271,40 +271,45 @@
 <rect x="20" y="1689.0" width="400" height="50" rx="8" fill="#dbe9f6" stroke="#2f6ca3" stroke-width="2"/>
 <path d="M32 1698.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
 <path d="M37 1713.0h13M37 1720.0h13" fill="none" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
-<text x="66" y="1710.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Sequence and structure tables</text>
-<text x="66" y="1730.0" font-size="15.5" fill="#444444" text-anchor="start">author_inputs_source.tar.gz</text>
-<rect x="930" y="1602.0" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
-<path d="M942 1611.0h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M947 1626.0h13M947 1633.0h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
-<text x="976" y="1623.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">All 58 figures of the paper</text>
-<text x="976" y="1643.0" font-size="15.5" fill="#444444" text-anchor="start">results/7_figures/paper/</text>
-<path d="M426 1627.0H462" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M886 1627.0H922" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M20 1761.0H1330" fill="none" stroke="#dcdcdc" stroke-width="1.5" stroke-linejoin="round"/>
-<rect x="470" y="1776" width="410" height="130" rx="12" fill="#f6f3fb" stroke="#5e3c99" stroke-width="2.5"/>
-<circle cx="502" cy="1808" r="20" fill="#5e3c99" stroke="none" stroke-width="2"/>
-<text x="502" y="1816" font-size="23" fill="#ffffff" text-anchor="middle" font-weight="bold">8</text>
-<text x="532" y="1815" font-size="19" fill="#222222" text-anchor="start" font-weight="bold">Build the tables</text>
-<circle cx="500" cy="1844" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
-<text x="514" y="1850" font-size="18.5" fill="#222222" text-anchor="start">Collect the results</text>
-<circle cx="500" cy="1871" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
-<text x="514" y="1877" font-size="18.5" fill="#222222" text-anchor="start">Add the fixed tables (data sets, primers)</text>
-<rect x="20" y="1787.0" width="400" height="50" rx="8" fill="#e6dff2" stroke="#5e3c99" stroke-width="2"/>
-<path d="M32 1796.0h15l8 8v24h-23z" fill="#ffffff" stroke="#5e3c99" stroke-width="2" stroke-linejoin="round"/>
-<path d="M37 1811.0h13M37 1818.0h13" fill="none" stroke="#5e3c99" stroke-width="2" stroke-linejoin="round"/>
-<text x="66" y="1818.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Results of steps 3 to 7</text>
-<rect x="20" y="1845.0" width="400" height="50" rx="8" fill="#dcefe4" stroke="#2e7d5b" stroke-width="2"/>
-<path d="M32 1854.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2e7d5b" stroke-width="2" stroke-linejoin="round"/>
-<path d="M37 1869.0h13M37 1876.0h13" fill="none" stroke="#2e7d5b" stroke-width="2" stroke-linejoin="round"/>
-<text x="66" y="1866.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Fixed tables</text>
-<text x="66" y="1886.0" font-size="15.5" fill="#444444" text-anchor="start">1_input_data/metadata/</text>
-<rect x="930" y="1816.0" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
-<path d="M942 1825.0h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
-<path d="M947 1840.0h13M947 1847.0h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
-<text x="976" y="1837.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">All supplementary tables but T16</text>
-<text x="976" y="1857.0" font-size="15.5" fill="#444444" text-anchor="start">Supplementary_Tables.xlsx</text>
-<path d="M426 1841.0H462" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M886 1841.0H922" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<text x="66" y="1710.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Ribosome profiles of all genes</text>
+<text x="66" y="1730.0" font-size="15.5" fill="#444444" text-anchor="start">riboseq_gene_profiles.tar.gz</text>
+<rect x="20" y="1747.0" width="400" height="50" rx="8" fill="#dbe9f6" stroke="#2f6ca3" stroke-width="2"/>
+<path d="M32 1756.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 1771.0h13M37 1778.0h13" fill="none" stroke="#2f6ca3" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="1768.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Sequence and structure tables</text>
+<text x="66" y="1788.0" font-size="15.5" fill="#444444" text-anchor="start">author_inputs_source.tar.gz</text>
+<rect x="930" y="1631.0" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
+<path d="M942 1640.0h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M947 1655.0h13M947 1662.0h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<text x="976" y="1652.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">All 58 figures of the paper</text>
+<text x="976" y="1672.0" font-size="15.5" fill="#444444" text-anchor="start">results/7_figures/paper/</text>
+<path d="M426 1656.0H462" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M886 1656.0H922" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M20 1819.0H1330" fill="none" stroke="#dcdcdc" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="470" y="1834" width="410" height="130" rx="12" fill="#f6f3fb" stroke="#5e3c99" stroke-width="2.5"/>
+<circle cx="502" cy="1866" r="20" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="502" y="1874" font-size="23" fill="#ffffff" text-anchor="middle" font-weight="bold">8</text>
+<text x="532" y="1873" font-size="19" fill="#222222" text-anchor="start" font-weight="bold">Build the tables</text>
+<circle cx="500" cy="1902" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="1908" font-size="18.5" fill="#222222" text-anchor="start">Collect the results</text>
+<circle cx="500" cy="1929" r="4" fill="#5e3c99" stroke="none" stroke-width="2"/>
+<text x="514" y="1935" font-size="18.5" fill="#222222" text-anchor="start">Add the fixed tables (data sets, primers)</text>
+<rect x="20" y="1845.0" width="400" height="50" rx="8" fill="#e6dff2" stroke="#5e3c99" stroke-width="2"/>
+<path d="M32 1854.0h15l8 8v24h-23z" fill="#ffffff" stroke="#5e3c99" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 1869.0h13M37 1876.0h13" fill="none" stroke="#5e3c99" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="1876.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Results of steps 3 to 7</text>
+<rect x="20" y="1903.0" width="400" height="50" rx="8" fill="#dcefe4" stroke="#2e7d5b" stroke-width="2"/>
+<path d="M32 1912.0h15l8 8v24h-23z" fill="#ffffff" stroke="#2e7d5b" stroke-width="2" stroke-linejoin="round"/>
+<path d="M37 1927.0h13M37 1934.0h13" fill="none" stroke="#2e7d5b" stroke-width="2" stroke-linejoin="round"/>
+<text x="66" y="1924.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">Fixed tables</text>
+<text x="66" y="1944.0" font-size="15.5" fill="#444444" text-anchor="start">1_input_data/metadata/</text>
+<rect x="930" y="1874.0" width="400" height="50" rx="8" fill="#fde8d5" stroke="#b5540c" stroke-width="2"/>
+<path d="M942 1883.0h15l8 8v24h-23z" fill="#ffffff" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<path d="M947 1898.0h13M947 1905.0h13" fill="none" stroke="#b5540c" stroke-width="2" stroke-linejoin="round"/>
+<text x="976" y="1895.0" font-size="18" fill="#222222" text-anchor="start" font-weight="bold">All supplementary tables but T16</text>
+<text x="976" y="1915.0" font-size="15.5" fill="#444444" text-anchor="start">Supplementary_Tables.xlsx</text>
+<path d="M426 1899.0H462" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M886 1899.0H922" fill="none" stroke="#555555" stroke-width="3" stroke-linejoin="round" marker-end="url(#a)"/>
 <rect x="20" y="329.0" width="400" height="34" rx="17" fill="#333333" stroke="none" stroke-width="2"/>
 <text x="220.0" y="352.0" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="bold">Step 1: download, then run_all.sh</text>
 </svg>

@@ -4,7 +4,7 @@
 # S05/S07 from the per-library profiles).
 #
 # Usage (from the folder SCR_insects_paper/):  bash 6_robustness_analyses/run_robustness_analyses.sh
-# Needs   step 3 in results/ (catalogue, model inputs, cross-validation). Time < 1 min.
+# Needs   step 3 in results/ (catalogue, model inputs, cross-validation). Time ~30 min (S9: ~25 min).
 # Results results/6_robustness_analyses/ (nothing is overwritten: stops if the folder exists)
 #   score_component_dependence/   S10 numbers: correlation between the 15 score components, leave-one-out
 #   training_class_coverage/      S06 numbers: CDS and extension coverage of the two training classes + tests

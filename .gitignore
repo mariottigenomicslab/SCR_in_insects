@@ -1,2 +1,4 @@
 # settings of one machine (copy of local.env.example)
 SCR_insects_paper/config/local.env
+# R packages of route B
+SCR_insects_paper/R_library/

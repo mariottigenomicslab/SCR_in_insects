@@ -1,7 +1,7 @@
 ---
 title: "Supplementary Figure S4 - Which Ribo-seq features do the models rely on?"
 subtitle: "Variable importance of the three readthrough models (A) and of a sensitivity refit with imputation indicators (B)"
-date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+date: "Notebook version 1 (2026-12-09)"
 output:
   html_document:
     toc: true
@@ -365,7 +365,7 @@ save_panel(combined_page, "S04_combined", 13.4, 9.7)
 summary_tbl <- check_summary()
 summary_tbl
 n_bad <- sum(summary_tbl$result == "DIFFERENT")
-if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's numbers.\n") else
   cat("✘", n_bad, "table(s) differ: see the details above.\n")
 write.table(summary_tbl, file.path(OUT, "CHECKS_FigureS04.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 ```

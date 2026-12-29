@@ -32,7 +32,7 @@ on the final analysis (uniquely mapped reads, 67 libraries) and draws the figure
 S05/S07 (Ribo-seq metagene of the gene groups and of the training genes) is made by `2b_training_class_metagene.py`
 from the same per-library profiles as Fig. 1F.
 
-**How to run** (from `SCR_insects_paper/`; needs step 3; < 1 min):
+**How to run** (from `SCR_insects_paper/`; needs steps 2 and 3; about 30 min):
 
 ```
 bash 6_robustness_analyses/run_robustness_analyses.sh

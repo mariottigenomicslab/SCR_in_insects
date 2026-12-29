@@ -1,7 +1,7 @@
 ---
 title: "Figure 1 - A readthrough atlas from ribosome profiling"
 subtitle: "From per-gene Ribo-seq features to machine-learning calls, the 0-15 score, the tiers, and panels B-F"
-date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+date: "Notebook version 1 (2026-12-09)"
 output:
   html_document:
     toc: true
@@ -50,7 +50,7 @@ Figure 1 introduces the readthrough (SCR) atlas: genes are scored for stop codon
 | E | Conservation and codon usage of the canonical CDS vs the SCR extension, per tier | paired violins |
 | F | Average Ribo-seq profile (metagene) around the start, the first stop and the second stop | lines |
 
-Every step checks itself against the paper's V06 tables (`expected/Figure1/`).
+Every step checks itself against the paper's tables (`expected/Figure1/`).
 
 ## How to run it in RStudio
 
@@ -847,7 +847,7 @@ check_table("fig1F_data.tsv")
 summary_tbl <- check_summary()
 summary_tbl
 n_bad <- sum(summary_tbl$result == "DIFFERENT")
-if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's numbers.\n") else
   cat("✘", n_bad, "table(s) differ: see the details above and the README section 'If a check fails'.\n")
 write.table(summary_tbl, file.path(OUT, "CHECKS_Figure1.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 ```

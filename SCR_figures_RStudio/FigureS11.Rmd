@@ -1,7 +1,7 @@
 ---
 title: "Supplementary Figure S11 - Thresholds for calling readthrough in a single sample"
 subtitle: "Minimum coverage and maximum drop-off, depending on extension expression and length "
-date: "Notebook version 4 (2026-12-11) - final analysis V06_unique_without_Chen"
+date: "Notebook version 4 (2026-12-11)"
 output:
   html_document:
     toc: true

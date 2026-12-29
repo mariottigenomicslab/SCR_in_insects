@@ -1,7 +1,7 @@
 ---
 title: "Figure 2 - Signatures of stop codon readthrough (SCR) in insects"
 subtitle: "Every panel recomputed from the processed analysis inputs, step by step"
-date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+date: "Notebook version 1 (2026-12-09)"
 output:
   html_document:
     toc: true
@@ -130,7 +130,7 @@ comparisons <- list(c("tier1", "non\nSCR"), c("tier2", "non\nSCR"), c("tier3", "
 ## Where the inputs come from
 
 All inputs are in `data/processed/` (compressed with gzip; R reads `.gz` files directly). They are exact copies of the
-files used for the paper's final analysis (V06): `00_setup.Rmd` checks their checksums, and `data/README.md` lists
+files used for the paper's final analysis: `00_setup.Rmd` checks their checksums, and `data/README.md` lists
 them with their original checksums. Upstream origin of each file (this is what a **level 3** reproduction would re-make):
 
 | File | One row is ... | Made by (upstream step) | Used in |
@@ -153,7 +153,7 @@ them with their original checksums. Upstream origin of each file (this is what a
 
 The score table has one row per candidate gene. The two columns that matter here:
 
-- `tier_group`: tier1 ... tier4, decided by the final readthrough score (V06 cut-offs; see the Methods);
+- `tier_group`: tier1 ... tier4, decided by the final readthrough score (see the Methods);
 - `final_score`: the score itself (higher = stronger readthrough evidence).
 
 Genes predicted by none of the three models (`how_many_models_predicted == 0`) are not candidates and are removed.
@@ -410,7 +410,7 @@ cat(nrow(bordered), "bordered combinations;", sum(bordered$FDR_combined >= 0.001
 ```
 
 If the number after "of them" is 0, the two rules give the same figure and only the legend wording matters. This is
-the case for the V06 data (26 bordered combinations, all with FDR_combined < 0.001): the legend is **consistent** with
+the case for our data (26 bordered combinations, all with FDR_combined < 0.001): the legend is **consistent** with
 the figure, although the code does not apply the second condition explicitly.
 
 # Panel C - Amino-acid composition
@@ -536,7 +536,7 @@ page, uses FDR < 0.1. This chunk shows which amino acids depend on that choice:
 log2fc_trend %>% filter(FDR >= 0.05, FDR < 0.1) %>% dplyr::select(aa, estimate, FDR)
 ```
 
-With the V06 data: the page shows 12 triangles (FDR < 0.1). With the legend's FDR < 0.05, G and Y would lose theirs.
+The page shows 12 triangles (FDR < 0.1). With the legend's FDR < 0.05, G and Y would lose theirs.
 The text names 10 amino acids: it leaves out V and Y and includes G. So the text matches neither threshold exactly.
 Status: **Unresolved**, a wording or threshold question for the authors. Nothing is changed here.
 
@@ -1017,14 +1017,14 @@ check_table("fig2L_data.tsv")
 summary_tbl <- check_summary()
 summary_tbl
 n_bad <- sum(summary_tbl$result == "DIFFERENT")
-if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's numbers.\n") else
   cat("✘", n_bad, "table(s) differ: see the details above and the README section 'If a check fails'.\n")
 write.table(summary_tbl, file.path(OUT, "CHECKS_Figure2.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 ```
 
 # The published page (for visual comparison)
 
-This is the Figure 2 page of the paper (final analysis V06), as assembled from the computed data and the authors'
+This is the Figure 2 page of the paper , as assembled from the computed data and the authors'
 layout. Compare each panel with yours: the data should match; fonts, sizes and decorations differ.
 
 ```{r published-page, out.width = "100%"}

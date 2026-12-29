@@ -3201,9 +3201,9 @@ summary_tbl</code></pre>
 {"columns":[{"label":["table"],"name":[1],"type":["chr"],"align":["left"]},{"label":["result"],"name":[2],"type":["chr"],"align":["left"]},{"label":["detail"],"name":[3],"type":["chr"],"align":["left"]}],"data":[{"1":"S19_S20_group_sizes.tsv","2":"identical","3":"7 rows"},{"1":"S19_S20_medians.tsv","2":"identical","3":"224 rows"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
-<pre class="r"><code>if (all(summary_tbl$result != &quot;DIFFERENT&quot;)) cat(&quot;✔ All&quot;, nrow(summary_tbl), &quot;tables agree with the paper&#39;s V06 numbers.\n&quot;) else
+<pre class="r"><code>if (all(summary_tbl$result != &quot;DIFFERENT&quot;)) cat(&quot;✔ All&quot;, nrow(summary_tbl), &quot;tables agree with the paper&#39;s numbers.\n&quot;) else
   cat(&quot;✘ some tables differ: see above.\n&quot;)</code></pre>
-<pre><code>✔ All 2 tables agree with the paper&#39;s V06 numbers.</code></pre>
+<pre><code>✔ All 2 tables agree with the paper&#39;s numbers.</code></pre>
 <pre class="r"><code>write.table(summary_tbl, file.path(OUT, &quot;CHECKS_FigureS19_S20.tsv&quot;), sep = &quot;\t&quot;, quote = FALSE, row.names = FALSE)</code></pre>
 </div>
 <div id="the-published-pages" class="section level1" number="9">

@@ -1,0 +1,15 @@
+# Python packages and RNAfold for the pipeline (steps 2 to 8).
+#   conda env create -f SCR_insects_paper/config/python_route_b.yml
+#   conda activate scr
+name: scr
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.9
+  - numpy=1.22.3
+  - scipy=1.8.0
+  - pandas=1.4.1
+  - pillow=9.0.1
+  - openpyxl=3.1.5
+  - viennarna        # RNAfold

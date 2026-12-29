@@ -1,18 +1,20 @@
-# Step 6 – Robustness analyses
+# Step 6 – Do the results hold?
 
-**Read the notebook:** `6_robustness_analyses.Rmd` (what each analysis asks, full code, figures, key numbers). From
-`SCR_insects_paper/`: `bash 6_robustness_analyses/run_robustness_analyses.sh`, then
-`Rscript --vanilla -e 'rmarkdown::render("6_robustness_analyses/6_robustness_analyses.Rmd")'`.
+**In short:** we change one part of the analysis at a time and look at how much the results change.
 
-| Figure | Question | Scripts | Output (in `results/6_robustness_analyses/`) | Status |
-|---|---|---|---|---|
-| S10 | dependence among the 15 score components; leave-one-out | `1_score_component_dependence.R` | `score_component_dependence/`, `figures/S10_*` | done |
-| S06 | CDS vs extension coverage of the two training classes | `2_training_class_coverage.R` | `training_class_coverage/`, `figures/S06_*` | done |
-| S03 | with vs without GSE99920; held-out accuracy (also Table T2, second block) | `3_with_vs_without_GSE99920_inputs.R`, `4_with_vs_without_GSE99920.R` | `with_vs_without_GSE99920/`, `figures/S03_*` | done |
-| S05/S07 | Ribo-seq metagene incl. the training classes | `2b_training_class_metagene.py` + `5_robustness_figures.R` | `training_class_coverage/`, `training_class_metagene_weighted/`, `figures/S05/S07_*` | done (`../../verification/verification_step6_SXXB_V06.tsv`) |
+**To read the step:** open `6_robustness_analyses.html`.
 
-`5_robustness_figures.R` draws all these figures in publication layout from the saved numbers (no statistics recomputed).
-Runner: `run_robustness_analyses.sh` (~2 min, < 0.5 GB RAM). Needs step 3 in `results/`. The comparison run "with
-GSE99920" (same pipeline, 76 libraries, uniquely mapped reads, same folds) is shipped as data
-(`with_GSE99920`, in `1_input_data/computed/`).
+**To run it** (from `SCR_insects_paper/`; about 30 min, most of it for Figure S9; needs steps 2 and 3):
 
+    bash 6_robustness_analyses/run_robustness_analyses.sh
+
+| Figure | Question | Script |
+|---|---|---|
+| S3 | What changes if the data set GSE99920 is included? (also Table T2, second part) | `3_with_vs_without_GSE99920_inputs.R`, `4_with_vs_without_GSE99920.R` |
+| S5, S7 | How are ribosomes spread around the stop codon in each group of genes, and in the training genes? | `2b_training_class_metagene.py` |
+| S6 | Do the two groups of training genes differ in expression? | `2_training_class_coverage.R` |
+| S9 | Are readthrough genes still found with fewer reads? (also Table T3) | `s09_coverage_thinning.sh` |
+| S10 | Does the score depend on one single part of it? | `1_score_component_dependence.R` |
+
+`5_robustness_figures.R` draws S3, S5, S6, S7 and S10. The figures are in `results/6_robustness_analyses/figures/`, S9 in
+`coverage_thinning/figure/`. The analysis with GSE99920 is included as data (`1_input_data/computed/with_GSE99920.tar.gz`).

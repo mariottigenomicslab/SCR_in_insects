@@ -1,7 +1,7 @@
 ---
 title: "Supplementary Figure S13 - Expression change in samples with readthrough, per Figure 5 cluster"
 subtitle: "Ribo-seq vs RNA-seq log2 fold change (SCR+ vs SCR- samples), samples per gene, UTR lengths, basal expression"
-date: "Notebook version 3 (2026-12-10) - final analysis V06_unique_without_Chen"
+date: "Notebook version 3 (2026-12-10)"
 output:
   html_document:
     toc: true

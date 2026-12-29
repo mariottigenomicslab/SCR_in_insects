@@ -1,7 +1,7 @@
 ---
 title: "Supplementary Figure S44 - readthrough rates correlate between fly, mouse and human cells"
 subtitle: "Mean SCR rate per construct in S2 vs C2C12 and C2C12 vs HEK293, with Pearson correlations"
-date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+date: "Notebook version 1 (2026-12-09)"
 output:
   html_document:
     toc: true
@@ -163,7 +163,7 @@ figure_plot; save_fig(figure_plot, "S44", 9, 4)
 summary_tbl <- check_summary()
 summary_tbl
 n_bad <- sum(summary_tbl$result == "DIFFERENT")
-if (n_bad == 0) cat("\u2714 All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+if (n_bad == 0) cat("\u2714 All", nrow(summary_tbl), "tables agree with the paper's numbers.\n") else
   cat("\u2718", n_bad, "table(s) differ: see the details above.\n")
 write.table(summary_tbl, file.path(OUT, paste0("CHECKS_", FIGURE, ".tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
 ```

@@ -1,41 +1,31 @@
 # Step 7 – Figures
 
-**Read the notebook:** `7_main_figures.Rmd` (what each figure shows, full code, the rendered pages). From
-`SCR_insects_paper/`: `Rscript --vanilla -e 'rmarkdown::render("7_figures/7_main_figures.Rmd")'`
+**To read the step:** open `7_main_figures.html`.
 
-| Part | Runner | Output (in `results/7_figures/`) | Status |
+**After `run_all.sh`, all 58 figures are in `results/7_figures/paper/`, under their paper numbers.** The list of the figures, with the
+file behind each one, is `../config/paper_figures.tsv`.
+
+To make one group of figures (from `SCR_insects_paper/`):
+
+| Figures | Script (in `7_figures/`) | Time | Run first |
 |---|---|---|---|
-| Main Figures 1, 2, 4 | `main/run_main_figures.sh` (~7 min, ~4 GB RAM) | `main/Figure{1,2,4}.pdf/.png`, `main/individual_panels/` | done; pages pixel-identical to the paper's figures (`../../verification/verification_main_figures_V06.tsv`); Fig. 1F on one transcript per gene (2026-12-07). Re-checked 2026-12-07 after the axis-keeping bases (`static/bases/`): Figs 1, 2, 4 = accepted renders, 0 pixels differ at 100 dpi (Fig. 1 with panel F rebuilt from the shipped `fig1F_metagene_aggregate_SELML`; an older `results/` folder made from the superseded aggregate differs in panel F) |
-| Figure 5 | `figure5/run_figure5.sh` (~3 min, ~2.5 GB RAM) | `figure5/Figure5.pdf/.png`, `figure5/work/` | done; annotated page (legends, headers, genes of interest, GO terms, circled cluster numbers) added 2026-12-07: the runner reproduces the accepted render `Figure5_..._sepnorm_r4` with 0 differing pixels at 200 dpi. No interpretation inset |
-| Supplementary figures S4, S8, S17-S21, S23, S29-S32, S46 | `supplementary/run_supplementary_figures.sh` (~10 min; S46 needs the main figures first) | `supplementary/<figure>/` (PDF, PNG, plotted numbers), `supplementary/SUMMARY.tsv` | done; `../../verification/verification_step7_supplementary_V06.tsv`. The legend of S30 is pasted from the authors' page (needs pdftocairo and inkscape) |
-| Supplementary figures S2, S11-S13, S22, S24-S28, S48, S50, S52 | `supplementary/run_supplementary_profiles.sh` (needs Figure 5 first) | `supplementary_profiles/<figure>/` | done; `../../verification/verification_step7_profiles_V06_r2.tsv` |
-| All other supplementary figures | steps 5 and 6, and the static images below | see `../config/paper_figures.tsv` | done |
+| 1, 2, 4 | `main/run_main_figures.sh` | 7 min | steps 2-4 |
+| 5 | `figure5/run_figure5.sh` | 3 min | step 3 |
+| S4, S8, S17-S21, S23, S29-S32, S46 | `supplementary/run_supplementary_figures.sh` | 25 min | main figures |
+| S2, S11-S13, S22, S24-S28, S48, S50, S52 | `supplementary/run_supplementary_profiles.sh` | 3 min | Figure 5 |
+| 3, 6 and S35-S45, S47, S49 | step 5 | | |
+| S3, S5-S7, S9, S10 | step 6 | | |
+| S1, S14-S16, S33, S34, S51 | images in `static/`, not computed | | |
 
-Every panel is saved as its own PDF together with the numbers it plots (`*.tsv`) and the plot object (`*.rds`).
+For Figures 1, 2 and 4, each panel is also saved alone as a PDF, with the numbers it shows (`.tsv`), in
+`results/7_figures/main/individual_panels/`.
 
-**Paper numbers.** `collect_paper_figures.sh` copies every figure to `results/7_figures/paper/` under its paper number. The list
-of all 58 figures, with the file that holds each one, is `../config/paper_figures.tsv`. Some files in `../../verification/` were
-written before the final numbering and use older figure numbers.
-
-**Static figures** (`static/`, not computed): S1 (`static/S01_scheme/`), S14, S15, S16, S33, S34, S51. Wrap them with
-`python3 -I static/make_static_pages.py <outdir>`.
-
-**Provenance:** the scripts in `main/` and `supplementary/` are copies of the working project's `workflow/figures/` scripts. The only
-change: paths into the inputs became `file.path(WP, "...")` (`WP` = the folder with the inputs, from `config/paths.sh`),
-and the layout helper is sourced from `main/`. Settings used: `FIG_REVISION_FIXES=0`, as for the figures of the paper.
-
-**Fonts (main figures).** The page-layout scripts (`main/reference_layout_helpers.R`, `fig1/fig4_reference_layout.R`,
-`export_panels.R`) ask for the font "Arial" by name; the system font library (fontconfig) decides which file is used.
-The paper's pages were made on a machine where Arial is installed; without it, fontconfig substitutes a look-alike
-(usually Liberation Sans). The numbers are the same, but the text looks slightly different and the pages are not
-pixel-identical to the paper. Check with `fc-match Arial` (should name an Arial file) and `pdffonts
-results/7_figures/main/Figure1.pdf` (should list ArialMT). The supplementary-figure scripts do not ask for Arial (R's
-default sans-serif font).
+**How it was checked:** the figures were compared with those of the paper (`../../verification/verification_main_figures_V06.tsv` and
+`verification_step7_*.tsv`). Some of these files use older figure numbers.
 
 ## Supplementary figures: what each shows and what to check
 
-Terms are explained in `../docs/GLOSSARY.md`. Files are in `results/7_figures/supplementary/<folder>/`. The numbers
-quoted are those of the paper's final analysis (they are in the files named, so a rerun can be checked against them).
+Files are in `results/7_figures/supplementary/<folder>/`. The numbers below are those of the paper, so you can compare your run with them.
 
 | Figure (folder) | What it shows | What to check, and where |
 |---|---|---|
@@ -51,6 +41,4 @@ quoted are those of the paper's final analysis (they are in the files named, so 
 | S32 (`S32`) | Readthrough extensions predicted to change the protein's localisation (DeepLoc) | `S32_numbers.tsv`: 14 of 999 tier 1-2 genes (1.4 %) vs 9 of 1,378 tier 3-4 genes; the genes are in `S32_changed_localizations.tsv` (= Suppl. Table T4) |
 | S46 (`S46`) | Extension length of proteins with readthrough peptides, by type of proteomics evidence | `S46_numbers.tsv`: genes and median extension length per group |
 
-**Note on S23:** the background is the gene list of the original expression table, which was built on a different
-transcript choice than the atlas. It is gene-level, so the effect is probably small. Kept as in the paper (author
-decision, 2026-12-04).
+**Note on S23:** the comparison group is the gene list of the original expression table. The effect on the result is probably small.

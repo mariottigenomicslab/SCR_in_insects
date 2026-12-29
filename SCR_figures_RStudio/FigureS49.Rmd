@@ -1,7 +1,7 @@
 ---
 title: "Supplementary Figure S49 - readthrough increases the amount of the first protein"
 subtitle: "Renilla luciferase of stop and frameshift constructs relative to the sense construct, in three cell lines"
-date: "Notebook version 2 (2026-12-23; panel B as in Fig. 6A) - final analysis V06_unique_without_Chen"
+date: "Notebook version 2 (2026-12-23; panel B as in Fig. 6A)"
 output:
   html_document:
     toc: true
@@ -223,7 +223,7 @@ Note: the panels follow the production script (A-F). Layout only.
 summary_tbl <- check_summary()
 summary_tbl
 n_bad <- sum(summary_tbl$result == "DIFFERENT")
-if (n_bad == 0) cat("\u2714 All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+if (n_bad == 0) cat("\u2714 All", nrow(summary_tbl), "tables agree with the paper's numbers.\n") else
   cat("\u2718", n_bad, "table(s) differ: see the details above.\n")
 write.table(summary_tbl, file.path(OUT, paste0("CHECKS_", FIGURE, ".tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
 ```

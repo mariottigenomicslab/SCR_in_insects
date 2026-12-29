@@ -1,7 +1,7 @@
 ---
 title: "Supplementary Figure S18 - The Ribo-seq and codon metrics of the readthrough score, by tier"
 subtitle: "Stop reads, in-frame stop reads, second-stop peak, and G/C-ending codons"
-date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+date: "Notebook version 1 (2026-12-09)"
 output:
   html_document:
     toc: true
@@ -181,7 +181,7 @@ check_table("S18_data.tsv"); check_table("S18_medians.tsv"); check_table("S18_nu
 ```{r summary}
 summary_tbl <- check_summary()
 summary_tbl
-if (all(summary_tbl$result != "DIFFERENT")) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+if (all(summary_tbl$result != "DIFFERENT")) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's numbers.\n") else
   cat("✘ some tables differ: see above.\n")
 write.table(summary_tbl, file.path(OUT, "CHECKS_FigureS18.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 ```

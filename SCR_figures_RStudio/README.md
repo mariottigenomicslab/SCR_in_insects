@@ -1,13 +1,10 @@
-# SCR figures in RStudio: re-make every panel of the paper yourself
+# Route A: redraw a figure
 
-This folder lets you recompute the figures of the paper *Stop codon readthrough in insects* (final analysis
-V06_unique_without_Chen) panel by panel, in RStudio, on your own computer, without access to the authors' server. **Tested on Linux only** (R 4.5.1, on the
-authors' server); Windows and macOS have not been tested.
+Here you can make the figures of the paper *Regulatory landscape of widespread stop codon readthrough in Drosophila* again, panel by panel, in
+RStudio on your own computer. All data are included. **Tested on Linux only** (R 4.5.1).
 
-Each figure has its own notebook (`Figure2.Rmd`, ...). In a notebook every step is a separate code chunk that you can
-run, read, change and re-run: loading the data, filtering, calculations, statistics, the ggplot code, saving, and a
-**check against the paper's numbers**. The text around the code explains the biology, where the data come from, what
-the columns mean and how to read the result.
+Each figure has its own notebook. It explains the biology and the data, and shows every step: loading, filtering, statistics and
+drawing. At the end it **compares your numbers with those of the paper**.
 
 ## Which notebook makes which figure
 
@@ -38,29 +35,22 @@ use the figure numbers of the paper (`S04` and `S08` are written with two digits
 Run `Figure5.Rmd` before S11, S13, S48 and S52 (they use what it computes). The other supplementary figures have no notebook here;
 the pipeline `SCR_insects_paper/` lists where each one is made (`config/paper_figures.tsv`).
 
-## Quick start
+## How to start
 
-1. Install R 4.5 and RStudio Desktop (details in `00_setup.Rmd`).
-2. Unzip this folder anywhere.
-3. Double-click `SCR_figures_RStudio.Rproj` to open the project in RStudio.
-4. Open `00_setup.Rmd` and run it chunk by chunk (installs the packages once, checks that the data are intact).
-5. Open `Figure2.Rmd` and run its chunks from top to bottom, or press **Knit** to make the whole HTML report.
-6. Look at the section "Summary of all checks": every table should say `identical` or `equal (tolerance)`. The last chunk
-   stops with an error if a table differs from the paper.
+Follow [route A in the main README](../README.md#route-a-redraw-a-figure): install R and RStudio, run `00_setup.Rmd` once, then open
+a figure notebook and click **Knit**.
 
-To run everything at once, in order, from the RStudio Terminal (or any shell with pandoc):
+**To make all figures at once**, type this in the *Terminal* tab of RStudio (not in the Console):
 
-```
-Rscript render_all.R            # one notebook after the other
-Rscript render_all.R 3          # up to 3 at the same time (Linux; needs several GB of memory each)
-Rscript render_all.R 1 Figure6  # only the named notebooks
+```bash
+Rscript render_all.R             # all notebooks, one after the other
+Rscript render_all.R 3           # 3 notebooks at the same time (Linux; needs several GB of memory each)
+Rscript render_all.R 1 Figure6   # only Figure 6
 ```
 
-It writes the reports to `output/reports/`, a PASS/FAIL list to `output/RENDER_SUMMARY.tsv`, and ends with an error if any
-notebook fails. All notebooks together took about 6 minutes with 5 at a time on the authors' server.
+The reports go to `output/reports/`. The file `output/RENDER_SUMMARY.tsv` lists PASS or FAIL for each notebook.
 
-Already-rendered reports are in `reports/` (open `reports/Figure2.html` in a web browser): they show what you should
-get, including every plot and every check.
+**To see the result without running anything**, open a finished report in your web browser, for example `reports/Figure2.html`.
 
 ## What is in this folder
 
@@ -70,22 +60,19 @@ get, including every plot and every check.
 | `00_setup.Rmd` | Run once per computer: packages, data checksums, quick test |
 | `Figure<N>.Rmd`, `FigureS<NN>.Rmd` | One notebook per main figure (1-6) and per supplementary figure or figure group (table above), every panel step by step |
 | `render_all.R` | Runs every notebook and lists which ones agree with the paper |
-| `R/helpers.R` | Small non-scientific helpers (paths, saving, comparing with the paper); shown inside each notebook |
-| `data/processed/` | The processed input tables (gzip-compressed copies of the files used for the paper; see `data/README.md`) |
-| `expected/<Figure>/` | The numbers behind every published panel (V06), used by the checks |
+| `R/helpers.R` | Helper functions (saving files, comparing with the paper) |
+| `data/processed/` | The input tables (see `data/README.md`) |
+| `expected/<Figure>/` | The numbers behind every panel of the paper, used by the checks |
 | `static/<Figure>/` | The published page, for visual comparison |
 | `reports/` | The notebooks already rendered as HTML (`00_setup.html` and one `.html` per figure notebook) |
 | `output/` | Where **your** results go (one folder per figure; safe to delete) |
 | `renv.lock` | The exact R package versions used for the paper (for `renv::restore()`) |
 | `CHECKSUMS.md5` | Checksums of every data, expected and static file (checked by `00_setup.Rmd`) |
 
-## Three levels of reproduction
+## What you can check here
 
-| Level | What it shows | Here? |
-|---|---|---|
-| 1. Plot reproduction | The panel can be redrawn from the published numbers (`expected/`) | example at the end of each notebook |
-| 2. Scientific reproduction from processed inputs | Every plotted number, test and P value follows from the processed tables | **yes, the main content of each notebook** |
-| 3. Full reproduction from raw data | The processed tables themselves follow from raw reads, genome alignments, RNAz, AIUPred... | no: needs the authors' server and the release pipeline `SCR_insects_paper/`; each notebook names the upstream step of each input |
+- **Yes:** that every plotted number, test and P value follows from the processed tables in `data/`.
+- **No:** how these tables were made from the reads. For that, see [`SCR_insects_paper/`](../SCR_insects_paper/README.md).
 
 ## Requirements and run time (Figure 2)
 
@@ -94,7 +81,7 @@ get, including every plot and every check.
 - Memory: about 3.5 GB of RAM at peak, so a computer with 8 GB or more is recommended.
 - Time: about 3 minutes for the whole Figure 2 notebook (the longest chunks are panel B, the 20 sequence shuffles of
   panel C and panel L).
-- Disk: the folder is about 30 MB; the outputs of Figure 2 add about 5 MB.
+- Disk: the folder is about 170 MB; the outputs of all notebooks add more (0.4 GB in total).
 
 ## If a check fails
 
@@ -103,24 +90,13 @@ anyway, run `Sys.setenv(SCR_KEEP_REPORT = "1")` first: the error becomes a warni
 
 - `equal (tolerance)` is fine: the numbers agree to at least 6 significant digits (this can happen with other R or
   package versions).
-- `DIFFERENT` for **panel C** only, with other package versions: check that the shuffle chunk ran in one piece right
-  after `set.seed(1)`, and that R is 3.6 or newer (the random-number method changed in R 3.6).
+- `DIFFERENT` for **panel C of Figure 2** only: run the Figure 2 notebook again from the top.
 - `DIFFERENT` everywhere: run `00_setup.Rmd` again (are the data files intact? are you in the project folder?).
 - Otherwise note the table name and the printed difference, and send them to the authors with the file
   `output/<Figure>/sessionInfo_<Figure>.txt`.
 
-## Relation to the production pipeline
+## How the notebooks relate to the pipeline
 
-The notebooks are a readable, step-by-step version of the production figure scripts in the release
-`SCR_insects_paper/7_figures/` (for Figure 2: `7_figures/main/fig2_panels.R`). The scientific code is the same line by
-line, in figure order instead of script order. The production scripts stay the reference. The checks guarantee that
-the notebook and the production pipeline give the same numbers: every table is compared with the production output.
-Differences in presentation:
-
-- the notebooks draw each panel with the authors' original per-panel ggplot code (colours, themes, sizes), while
-  the production pipeline also redraws the data onto the authors' page layout with its hand-made labels (Ghostscript,
-  pdftk and the Arial font are needed, so that page assembly is not in the notebooks);
-- each notebook prints intermediate tables, explicit statistical tests and the statements of the paper, so that you
-  can check them;
-- panel I's y-axis title says "protein identity" (the production object says "nucleotide identity", which is not
-  visible on the page).
+The notebooks use the same calculations as the scripts in `SCR_insects_paper/`, in the order of the figure panels. The scripts there are the
+reference, and every table made here is compared with theirs. The notebooks draw single panels. Only the pipeline puts the panels
+together into the page of the paper.

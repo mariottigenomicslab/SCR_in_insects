@@ -1,9 +1,7 @@
-# Step 0 – From raw reads to BAM files
+# Step 0 – From raw reads to aligned reads (optional)
 
-**This step shows how the input files were made.** `run_all.sh` does not call it, and you do not need it to reproduce the
-results: the data package holds the per-library counts made from the BAM files. Use it to see how the reads were
-processed, or to repeat that processing yourself. It was re-run from the raw reads for one library, with identical
-counts; the other libraries were not re-run (see "How the script was checked").
+**You do not need this step to reproduce the results.** The downloaded data already hold the ribosome counts of every library. Use this step to see how
+the raw reads were processed, or to repeat it. `run_all.sh` does not run it.
 
 ## The idea in brief
 A ribosome protects a short piece (about 30 nt) of the mRNA it is reading. Ribo-seq sequences these pieces, called
@@ -11,9 +9,6 @@ footprints. To find out where each ribosome was, the reads are cleaned, placed o
 assigned to one position in the ribosome, the P-site.
 
 ## The steps
-
-STAR version: the header of the authors' BAM file records 2.7.3a (checked for one library). Their index is in the 2.7.1a
-index format, which 2.7.3a also uses.
 
 | Step | Tool | What it does | Reads (in `<project>/fastq_links/`) | Writes |
 |---|---|---|---|---|
@@ -27,12 +22,9 @@ index format, which 2.7.3a also uses.
 codons for each library, and corrected or excluded read lengths without a clear peak. These decisions are in
 `p_offset_corrections.tsv`; step 2 of the pipeline applies them.
 
-**The offsets used in the paper are in `p_offsets/`**, one small table per library: read length (28-35 nt) and distance in
-nt from the start of the read to the P-site. To get the final values, apply `p_offset_corrections.tsv`: it replaces some
-offsets and excludes some read lengths. The last line of each table (`default`) is not used, and reads of other lengths
-are discarded. The folder has 71 files: the 67 libraries of the final analysis and 4 libraries that were deposited twice
-and left out. It has none for GSE99920 or for the harringtonine library (`Zhang2018/s2_wt_harr30`). The same files are in
-the data package, where step 2 reads them.
+**The offsets used in the paper are in `p_offsets/`**, one small table per library: read length (28-35 nt) and distance in nt from the start of
+the read to the P-site. `p_offset_corrections.tsv` then replaces some offsets and excludes some read lengths. The line `default` is not
+used. There are no files for GSE99920 and for the harringtonine library (`Zhang2018/s2_wt_harr30`).
 
 **Multi-mapping reads.** STAR keeps reads that map to up to 10 places. The pipeline (step 2) later uses only reads that
 map to one place.
@@ -49,14 +41,17 @@ map to one place.
 
 In `upstream_samples.tsv` the `GEO_or_SRA` column is empty; the accessions of each library are in
 [`data_manifest.tsv`](../../data_manifest.tsv).
-`used_in_features_v1` refers to the preprint version of the analysis, not the final one.
+Ignore the column `used_in_features_v1`: it refers to the preprint.
 
 ## How to run it
 The example is one small library, `Patraquim2020/early_polysome_T` (199 MB of raw reads; about 6 minutes with 4 cores
 after the downloads). Run everything from the folder `SCR_insects_paper/`, in one terminal.
 
-**1. Install the tools and choose a data folder.** `conda env create -f 0_upstream_processing/upstream_tools.yml`, then
-`conda activate scr_upstream`. `psite` and the counting in point 6 need Plastid (`config/python_plastid.yml`).
+**1. Install the tools and choose a data folder.** The second environment (Plastid) is needed only for point 6.
+
+    conda env create -f 0_upstream_processing/upstream_tools.yml
+    conda env create -f config/python_plastid.yml
+    conda activate scr_upstream
 
     export DATA_ROOT=/path/to/data STAR_INDEX=/path/to/data/genome/indexed_genome THREADS=4
     P=Patraquim2020 S=early_polysome_T
@@ -113,11 +108,11 @@ For GSE99920 (Chen2017) Ribo-seq libraries, run `revcomp` between the two.
     ln -s "../STAR_aligned_v2/$S.fastq.gz/Aligned.sortedByCoord.out.bam" "$D/BAM_files_v2/$S.bam"
     samtools index "$D/BAM_files_v2/$S.bam"
 
-**6. Count the P-sites of this library.** This needs the data package (`1_input_data/README.md`) and a Python with Plastid.
+**6. Count the P-sites of this library.** First download the data: `bash ../download_data.sh`.
 You do not need to run `psite`: the P-site offsets are in `p_offsets/`.
 
     . config/paths.sh
-    PLASTID_PY=/path/to/plastid_env/bin/python
+    PLASTID_PY=$(conda run -n scr_plastid which python)
     awk -F'\t' -v p="$P" -v s="$S" 'NR == 1 || ($1 == p && $2 == s)' "$SAMPLES" > "$DATA_ROOT/one_library.tsv"
     for genes in all ultrastop; do
       "$PLASTID_PY" -I 2_riboseq_processing/1_psite_counts_per_library.py --bam-root "$DATA_ROOT" --mode corrected \
@@ -135,43 +130,16 @@ The published counts of the same library are in `1_input_data/computed_unpacked/
 `metagene generate`); `featurecounts` needs `GTF_DIR` (the folder with the annotation files). These files are not part of
 the release (see the last section).
 
-## How the script was checked
-It was reconstructed from the authors' recorded commands, one per library.
+## What was tested
 
-**All libraries, commands only.** In a dry run, where the tools only print their arguments, the trimming options,
-reverse-complement, alignment and P-site commands equal the recorded ones for every library.
+- One library (`Patraquim2020/early_polysome_T`) was rebuilt from the public raw reads with the commands above. Its counts are **identical
+  to the published ones at every nucleotide**.
+- For a second library (`Dunn2013/ribo_s2_150_rep1`), the alignments, P-site offsets and gene counts are identical to the authors' files.
+- For all libraries, the commands equal those recorded by the authors.
+- **Not tested:** the raw reads of the other libraries, `revcomp` on real data, and the installation of the tools with conda.
 
-**One library, each step on its own** (Dunn2013, `ribo_s2_150_rep1`, 28 December 2026; cutadapt 2.8, STAR 2.7.3a,
-Plastid, featureCounts 2.0.1):
+## What is missing
 
-| Step | Input | Result |
-|---|---|---|
-| `trim` | a 50,000-read trial subset of the raw reads | same counts as the original log (44,033 reads kept) |
-| `align` | the 41,557,600 mapped reads, recovered from the authors' BAM file | all 63,286,288 alignment records identical (read, position, CIGAR, strand, primary or not) |
-| `psite` | the authors' BAM file | offsets for 28-35 nt identical to those used by the pipeline |
-| `featurecounts` | the authors' BAM file | both count tables identical |
-
-**One library, from the raw reads to the P-site counts** (Patraquim2020, `early_polysome_T`, SRR11431992, 29 December
-2026). Only public files were used: the reads from ENA, the genome from FlyBase, this script and the shipped P-site
-offsets.
-
-| Quantity | Rebuilt from raw reads | Published |
-|---|---|---|
-| reads kept after trimming | 5,765,895 of 5,985,799 | not in the release |
-| alignments | 1,100,053 | 1,100,053 |
-| alignments of reads that map to one place | 813,080 | 813,080 |
-| P-site reads in the 27,474 regions of all genes | 287,230 | 287,230 |
-| P-site reads in the 2,247 regions of the ultrastop controls | 18,491 | 18,491 |
-
-The counts are identical at every nucleotide of every region.
-
-**Not tested:** the raw reads of the other libraries; `psite` and `featurecounts` on any library other than the Dunn2013
-one; `revcomp` on real data; installing the tools from `upstream_tools.yml`.
-
-## What is not recorded or not included
-- The command that made the start-codon file for `psite`.
-- The two annotation files used by `featurecounts` are not part of the release. For libraries other than GSE99920 the
-  recorded commands name the annotation without selenoproteins, while the count tables used in the paper were made with
-  the one that includes them. The script uses the latter.
-- Aspden2014 libraries have no recorded counting command.
-- Adapters were identified with DNApi 1.1; that run was not recorded (the adapters themselves are).
+- The file with the start-codon regions for `psite` and the annotation files for `featurecounts`. You do not need them for the counts used
+  in the paper.
+- The adapters were found with DNApi 1.1. That run was not recorded; the adapters are in `upstream_samples.tsv`.

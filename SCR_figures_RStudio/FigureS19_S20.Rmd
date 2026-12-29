@@ -1,7 +1,7 @@
 ---
 title: "Supplementary Figures S19 and S20 - The 32 Ribo-seq features across readthrough confidence groups"
 subtitle: "Features 1-16 (S19) and 17-32 (S20), in the order of their importance to the models (S4A)"
-date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+date: "Notebook version 1 (2026-12-09)"
 output:
   html_document:
     toc: true
@@ -177,7 +177,7 @@ check_table("S19_S20_group_sizes.tsv"); check_table("S19_S20_medians.tsv")
 ```{r summary}
 summary_tbl <- check_summary()
 summary_tbl
-if (all(summary_tbl$result != "DIFFERENT")) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+if (all(summary_tbl$result != "DIFFERENT")) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's numbers.\n") else
   cat("✘ some tables differ: see above.\n")
 write.table(summary_tbl, file.path(OUT, "CHECKS_FigureS19_S20.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 ```

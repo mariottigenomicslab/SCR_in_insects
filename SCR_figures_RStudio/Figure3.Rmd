@@ -1,7 +1,7 @@
 ---
 title: "Figure 3 - Finding and validating sequences that stimulate readthrough"
 subtitle: "Reporter screen (panels D-G) and dual-luciferase assays (panels H-J), recomputed from raw read counts and plate-reader values"
-date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+date: "Notebook version 1 (2026-12-09)"
 output:
   html_document:
     toc: true
@@ -382,7 +382,7 @@ The table just checked is T9 **recomputed from the raw counts**. It is compared 
 **Conclusion (Confirmed):** the recomputation reproduces the published statistics to within 3.1 x 10^-5 (relative); no
 hit, no label and no visible value changes. It is not byte-identical, so the check above uses a stated tolerance of 5e-5.
 
-The accepted V06 panels D-G (and Supplementary Figures S35, S36, S40, S41) were drawn from the **published** T9. To
+Panels D-G of the paper (and Supplementary Figures S35, S36, S40, S41) were drawn from the **published** T9. To
 reproduce them exactly, the next steps read the published T9 by default. Set `T9_FOR_PANELS <- "recomputed"` to draw
 them from your recomputed table instead (the panel G checks will then report the same tiny differences).
 
@@ -712,9 +712,9 @@ panel_h; save_panel_mm(panel_h, "Fig3H", 75, 55)
 
 ## Panel I, with the tier digits of the final catalogue
 
-The digit under each gene is its tier in the readthrough catalogue (V06); the symbol before it is the insert type
+The digit under each gene is its tier in the readthrough catalogue; the symbol before it is the insert type
 (\* around the stop, # RNA structure in CDS & 3'UTR, & RNA structure in 3'UTR). A dagger (†) marks genes that have no
-tier in V06 (Lcp65Ag2 and Reb), with the tier of the published library design.
+tier in the final catalogue (Lcp65Ag2 and Reb), with the tier of the published library design.
 
 ```{r p-I-marks}
 constructs <- read.delim(input_file("luciferase_constructs.tsv"), stringsAsFactors = FALSE)
@@ -831,7 +831,7 @@ panel_j; save_panel_mm(panel_j, "Fig3J", 80, 65)
 summary_tbl <- check_summary()
 summary_tbl
 n_bad <- sum(summary_tbl$result == "DIFFERENT")
-if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's numbers.\n") else
   cat("✘", n_bad, "table(s) differ: see the details above and the README section 'If a check fails'.\n")
 write.table(summary_tbl, file.path(OUT, "CHECKS_Figure3.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 ```
@@ -839,7 +839,7 @@ write.table(summary_tbl, file.path(OUT, "CHECKS_Figure3.tsv"), sep = "\t", quote
 # The published page (for visual comparison)
 
 Panels A-C are drawings; panels D-J were drawn by the authors from the same numbers as computed above. The tier digits
-under panel I are those of the final catalogue (V06).
+under panel I are those of the final catalogue.
 
 ```{r published-page, out.width = "100%"}
 knitr::include_graphics("static/Figure3/Figure3_published_layout_V06.png")

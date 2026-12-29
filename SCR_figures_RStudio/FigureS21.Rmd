@@ -1,7 +1,7 @@
 ---
 title: "Supplementary Figure S21 - The score tiers reflect Ribo-seq support and evolutionary signatures"
 subtitle: "Model support (A), Ribo-seq metrics vs ultrastop genes (B-D), CDS vs extension conservation and codon usage (E-H)"
-date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+date: "Notebook version 1 (2026-12-09)"
 output:
   html_document:
     toc: true
@@ -244,7 +244,7 @@ for (f in c("S21_A_data.tsv", "S21_BD_data.tsv", "S21_EH_data.tsv", "S21_EH_medi
 ```{r summary}
 summary_tbl <- check_summary()
 summary_tbl
-if (all(summary_tbl$result != "DIFFERENT")) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+if (all(summary_tbl$result != "DIFFERENT")) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's numbers.\n") else
   cat("✘ some tables differ: see above.\n")
 write.table(summary_tbl, file.path(OUT, "CHECKS_FigureS21.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 ```

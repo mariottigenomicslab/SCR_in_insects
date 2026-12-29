@@ -3083,9 +3083,9 @@ summary_tbl</code></pre>
   </script>
 </div>
 <pre class="r"><code>n_bad &lt;- sum(summary_tbl$result == &quot;DIFFERENT&quot;)
-if (n_bad == 0) cat(&quot;\u2714 All&quot;, nrow(summary_tbl), &quot;tables agree with the paper&#39;s V06 numbers.\n&quot;) else
+if (n_bad == 0) cat(&quot;\u2714 All&quot;, nrow(summary_tbl), &quot;tables agree with the paper&#39;s numbers.\n&quot;) else
   cat(&quot;\u2718&quot;, n_bad, &quot;table(s) differ: see the details above.\n&quot;)</code></pre>
-<pre><code>✔ All 2 tables agree with the paper&#39;s V06 numbers.</code></pre>
+<pre><code>✔ All 2 tables agree with the paper&#39;s numbers.</code></pre>
 <pre class="r"><code>write.table(summary_tbl, file.path(OUT, paste0(&quot;CHECKS_&quot;, FIGURE, &quot;.tsv&quot;)), sep = &quot;\t&quot;, quote = FALSE, row.names = FALSE)</code></pre>
 </div>
 <div id="the-published-page-for-visual-comparison" class="section level1" number="7">

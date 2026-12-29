@@ -1577,67 +1577,57 @@ intact, and test that everything works</h3>
 <div id="what-you-need" class="section level1" number="1">
 <h1><span class="header-section-number">1</span> What you need</h1>
 <ul>
-<li><strong>R 4.5</strong> (the figures were made with R 4.5.1).
-Download: <a href="https://cran.r-project.org" class="uri">https://cran.r-project.org</a>. Other recent R versions
-(4.3, 4.4) will probably work with option B below, but were not
-tested.</li>
-<li><strong>RStudio Desktop</strong> (free): <a href="https://posit.co/download/rstudio-desktop/" class="uri">https://posit.co/download/rstudio-desktop/</a>. It includes
-pandoc, which is needed to make the HTML reports (“Knit”).</li>
-<li><strong>Internet access</strong> the first time, to download the R
-packages (about 300 MB, 10-30 minutes).</li>
-<li><strong>Windows only, and only if a package must be
-compiled:</strong> Rtools 4.5 (<a href="https://cran.r-project.org/bin/windows/Rtools/" class="uri">https://cran.r-project.org/bin/windows/Rtools/</a>). Often
-not needed: CRAN and Bioconductor provide ready-made packages for
-Windows and macOS.</li>
-<li>About 1 GB of free disk space.</li>
+<li><strong>R 4.5</strong> (the paper used R 4.5.1): <a href="https://cran.r-project.org" class="uri">https://cran.r-project.org</a></li>
+<li><strong>RStudio Desktop</strong> (free): <a href="https://posit.co/download/rstudio-desktop/" class="uri">https://posit.co/download/rstudio-desktop/</a></li>
+<li>An <strong>internet connection</strong>, to download the R packages
+(about 300 MB, 10-30 minutes)</li>
+<li>About <strong>1 GB</strong> of free disk space</li>
 </ul>
-<p>All paths inside the notebooks are relative to the project folder.
-The notebooks were tested on Linux only; they should also run on Windows
-and macOS, but this has not been tested.</p>
+<p>The notebooks were tested on Linux only. On Windows, some packages
+may also need <a href="https://cran.r-project.org/bin/windows/Rtools/">Rtools
+4.5</a>.</p>
+<p><strong>How to use this page.</strong> Do not click
+<strong>Knit</strong> here: it does not install anything. Go from top to
+bottom and click the small green triangle at the top right of each grey
+box. The result appears under the box.</p>
 </div>
 <div id="open-the-project" class="section level1" number="2">
 <h1><span class="header-section-number">2</span> Open the project</h1>
-<p>Double-click <code>SCR_figures_RStudio.Rproj</code>. RStudio opens
-with this folder as its working folder (shown at the top of the
-Console). Always open the project this way before running a notebook;
-otherwise R will not find <code>data/</code>.</p>
+<p>Always start by double-clicking
+<code>SCR_figures_RStudio.Rproj</code>. Otherwise R does not find the
+data.</p>
 <pre class="r"><code>getwd()                                   # should end with .../SCR_figures_RStudio</code></pre>
 <pre><code>[1] &quot;SCR_figures_RStudio&quot;</code></pre>
 <pre class="r"><code>stopifnot(file.exists(&quot;SCR_figures_RStudio.Rproj&quot;))
 R.version.string</code></pre>
 <pre><code>[1] &quot;R version 4.5.1 (2025-06-13)&quot;</code></pre>
 </div>
-<div id="install-the-r-packages-choose-a-or-b-run-the-chunk-by-hand-once" class="section level1" number="3">
-<h1><span class="header-section-number">3</span> Install the R packages
-(choose A or B; run the chunk by hand, once)</h1>
-<p>The install chunks below are <strong>not</strong> run when you press
-Knit (<code>eval = FALSE</code>), so knitting never installs anything.
-Run them yourself with the green triangle.</p>
-<div id="option-a-recommended-exactly-the-package-versions-used-for-the-paper" class="section level2" number="3.1">
-<h2><span class="header-section-number">3.1</span> Option A
-(recommended): exactly the package versions used for the paper</h2>
-<p><code>renv.lock</code> lists every package and its exact version.
-<code>renv</code> reads it and installs those versions into a private
-library inside this folder (<code>renv/library/</code>), so your other R
-projects are not affected.</p>
+<div id="install-the-r-packages" class="section level1" number="3">
+<h1><span class="header-section-number">3</span> Install the R
+packages</h1>
+<p>Use option A. Only if it gives an error, use option B.</p>
+<div id="option-a-the-same-package-versions-as-in-the-paper" class="section level2" number="3.1">
+<h2><span class="header-section-number">3.1</span> Option A: the same
+package versions as in the paper</h2>
+<p>The packages go into this folder only. Your other R projects do not
+change.</p>
+<ol style="list-style-type: decimal">
+<li>Run this box.</li>
+<li>R asks how to proceed. Type <code>1</code> (“Activate the project
+and use the project library”) and press Enter. R restarts.</li>
+<li>Type <code>renv::restore()</code> in the Console and press
+Enter.</li>
+<li>If R asks whether to install the packages, type <code>y</code> and
+press Enter.</li>
+</ol>
 <pre class="r"><code>install.packages(&quot;renv&quot;)
 renv::restore()</code></pre>
-<p><code>renv::restore()</code> will ask how to proceed because this
-project is not activated yet. Answer <strong>1 (“Activate the project
-and use the project library”)</strong>. R then restarts; run
-<code>renv::restore()</code> once more if it asks, and answer
-<code>y</code> to install. From then on, opening the project
-automatically uses these package versions.</p>
-<p>If one package fails to install (this happens mainly with old
-versions on very new operating systems), use option B instead; results
-should still agree within the tolerance of the checks.</p>
 </div>
-<div id="option-b-the-current-versions-from-cran-and-bioconductor" class="section level2" number="3.2">
-<h2><span class="header-section-number">3.2</span> Option B: the current
-versions from CRAN and Bioconductor</h2>
-<p>Faster and simpler, but the versions will be newer than those of the
-paper. Plots should look the same; in rare cases the last digits of a P
-value may differ (the checks report this as “equal (tolerance)”).</p>
+<div id="option-b-the-newest-package-versions" class="section level2" number="3.2">
+<h2><span class="header-section-number">3.2</span> Option B: the newest
+package versions</h2>
+<p>The figures should look the same. The last digits of a P value may
+differ.</p>
 <pre class="r"><code>cran &lt;- c(&quot;caret&quot;, &quot;circlize&quot;, &quot;colorspace&quot;, &quot;cowplot&quot;, &quot;data.table&quot;, &quot;dendextend&quot;, &quot;DGEobj.utils&quot;, &quot;dplyr&quot;,
           &quot;gbm&quot;, &quot;ggnewscale&quot;, &quot;ggplot2&quot;, &quot;ggrepel&quot;, &quot;ggseqlogo&quot;, &quot;ggsignif&quot;, &quot;ggvenn&quot;, &quot;gridExtra&quot;, &quot;ivs&quot;,
           &quot;knitr&quot;, &quot;MASS&quot;, &quot;mgcv&quot;, &quot;nnet&quot;, &quot;patchwork&quot;, &quot;purrr&quot;, &quot;reshape2&quot;, &quot;rmarkdown&quot;, &quot;scales&quot;,
@@ -1706,10 +1696,7 @@ cat(&quot;✔ all packages are installed\n&quot;)</code></pre>
 <div id="check-that-the-data-files-are-intact" class="section level1" number="4">
 <h1><span class="header-section-number">4</span> Check that the data
 files are intact</h1>
-<p>Every file of <code>data/</code>, <code>expected/</code> and
-<code>static/</code> has a checksum (MD5) in <code>CHECKSUMS.md5</code>.
-If one byte of a file changed (incomplete download, accidental edit),
-its checksum changes. This chunk recomputes them all.</p>
+<p>This box checks that all files were downloaded correctly.</p>
 <pre class="r"><code>ck &lt;- read.table(&quot;CHECKSUMS.md5&quot;, col.names = c(&quot;md5&quot;, &quot;file&quot;), stringsAsFactors = FALSE)
 ck$file &lt;- sub(&quot;^\\*&quot;, &quot;&quot;, ck$file)
 ck$present &lt;- file.exists(ck$file)
@@ -1721,9 +1708,6 @@ cat(sum(ck$ok), &quot;of&quot;, nrow(ck), &quot;files are intact\n&quot;)</code>
 <pre class="r"><code>if (!all(ck$ok)) { print(ck[!ck$ok, c(&quot;file&quot;, &quot;present&quot;)]); stop(&quot;Some files are missing or changed: download the package again.&quot;) }
 cat(&quot;✔ all data files are intact\n&quot;)</code></pre>
 <pre><code>✔ all data files are intact</code></pre>
-<p>The original files (uncompressed) and their checksums are listed in
-<code>data/README.md</code>, so the copies can be traced back to the
-files used for the paper.</p>
 </div>
 <div id="quick-test" class="section level1" number="5">
 <h1><span class="header-section-number">5</span> Quick test</h1>
@@ -1740,7 +1724,8 @@ cat(&quot;✔ the data can be read and the tiers are those of the paper\n&quot;)
 <pre class="r"><code># needed only to make HTML reports with &quot;Knit&quot; (RStudio includes pandoc)
 rmarkdown::pandoc_available()</code></pre>
 <pre><code>[1] TRUE</code></pre>
-<p>You are ready. Open <code>Figure2.Rmd</code> next.</p>
+<p>You are ready. Open <code>Figure6.Rmd</code> (the quickest figure)
+and click <strong>Knit</strong>.</p>
 </div>
 
 

@@ -1,7 +1,7 @@
 ---
 title: "Figure 5 - Readthrough sample by sample: a landscape of SCR across tissues and stages"
 subtitle: "Per-sample SCR calls with a background model, two gene blocks, 8 gene clusters, expression change, full figure"
-date: "Notebook version 2 (2026-12-10) - final analysis V06_unique_without_Chen, updated Figure 5"
+date: "Notebook version 2 (2026-12-10), updated Figure 5"
 output:
   html_document:
     toc: true
@@ -101,7 +101,7 @@ RUN_GO_ENRICHMENT <- FALSE             # TRUE: recompute the GO terms of each cl
 
 | File | One row is ... | Made by |
 |---|---|---|
-| `scored_candidates_T3.tsv` | one candidate gene with its readthrough score (V06 catalogue) | release step 3 (`Figure1.Rmd`) |
+| `scored_candidates_T3.tsv` | one candidate gene with its readthrough score  | release step 3 (`Figure1.Rmd`) |
 | `fig5_ribo_FPKM_per_sample.tsv` | one gene region (`orf`: `main_orf` = CDS, `second_orf` = extension) in one Ribo-seq library: read count, FPKM (`expression`) and library metadata | featureCounts on the Ribo-seq BAM files, one transcript per gene (server) |
 | `fig5_ribo_per_sample_extension_metrics_plastid.tsv` | one extension in one Ribo-seq library: FPKM (`expression`), **SCR rate** (`RT_rate` = footprint density in the extension / in the CDS), **drop-off** (`drop_off`, density decrease along the extension), % of extension nucleotides with reads (`percentage_of_non_zero_bp`), and where the first / last reads lie (`index_of_first_nonzero`, `first_quartile_of_the_length`, ...) | plastid P-site counting on the BAM files (server) |
 | `metadata_table_percentage_mapped_reads.tsv` | one library: name, project, sample type, sample category, library type (ribo / rna), pairing of Ribo-seq and RNA-seq libraries (`group_TE`) | curated by the authors |
@@ -797,7 +797,7 @@ png(file.path(OUT, "Figure5.png"), page_width, page_height, "in", res = 150); se
 summary_tbl <- check_summary()
 summary_tbl
 n_bad <- sum(summary_tbl$result == "DIFFERENT")
-if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's numbers.\n") else
   cat("✘", n_bad, "table(s) differ: see the details above.\n")
 write.table(summary_tbl, file.path(OUT, "CHECKS_Figure5.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 ```

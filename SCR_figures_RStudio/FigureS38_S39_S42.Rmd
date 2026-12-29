@@ -1,7 +1,7 @@
 ---
 title: "Supplementary Figures S38, S39 and S42 - raw luciferase signals of the validated constructs"
 subtitle: "Firefly (after the stop) and Renilla (before the stop) luciferase per construct, with one-sided t-tests"
-date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+date: "Notebook version 1 (2026-12-09)"
 output:
   html_document:
     toc: true
@@ -285,7 +285,7 @@ published key shows UAA in red, which is the frameshift colour. Layout only.
 summary_tbl <- check_summary()
 summary_tbl
 n_bad <- sum(summary_tbl$result == "DIFFERENT")
-if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's numbers.\n") else
   cat("✘", n_bad, "table(s) differ: see the details above.\n")
 write.table(summary_tbl, file.path(OUT, paste0("CHECKS_", FIGURE, ".tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
 ```

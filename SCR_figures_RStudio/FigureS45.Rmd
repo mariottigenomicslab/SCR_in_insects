@@ -1,7 +1,7 @@
 ---
 title: "Supplementary Figure S45 - raw luciferase signals of the empty reporter in five cell lines"
 subtitle: "Fluc and Rluc of the no-insert plasmid (UGA, UAG, UAA), the readings behind Figure 3H"
-date: "Notebook version 1 (2026-12-09) - final analysis V06_unique_without_Chen"
+date: "Notebook version 1 (2026-12-09)"
 output:
   html_document:
     toc: true
@@ -120,7 +120,7 @@ figure_plot; save_fig(figure_plot, "S45", 9, 5)
 summary_tbl <- check_summary()
 summary_tbl
 n_bad <- sum(summary_tbl$result == "DIFFERENT")
-if (n_bad == 0) cat("\u2714 All", nrow(summary_tbl), "tables agree with the paper's V06 numbers.\n") else
+if (n_bad == 0) cat("\u2714 All", nrow(summary_tbl), "tables agree with the paper's numbers.\n") else
   cat("\u2718", n_bad, "table(s) differ: see the details above.\n")
 write.table(summary_tbl, file.path(OUT, paste0("CHECKS_", FIGURE, ".tsv")), sep = "\t", quote = FALSE, row.names = FALSE)
 ```

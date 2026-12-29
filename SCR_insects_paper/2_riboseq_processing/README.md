@@ -1,36 +1,39 @@
 # Step 2 – Ribo-seq processing
 
-**Question answered:** where are the ribosomes on each transcript, and how many footprints lie after the stop codon?
+**Question:** where are the ribosomes on each gene, and how many footprints lie after the stop codon?
 
-**In one sentence:** reads are turned into ribosome positions (P-sites), counted per nucleotide in the coding sequence,
-the readthrough extension and a control region, averaged over 67 libraries, and summarised into 32 features per gene.
+**In short:** each read is turned into a ribosome position (P-site). The positions are counted in three regions of each gene: the coding
+sequence, the readthrough extension and a control region after it. The counts of 67 libraries are averaged and described with
+32 numbers (features) per gene.
 
-**Read the notebook:** `2_riboseq_processing.Rmd` (explanation, full code, key results). Render it from
-`SCR_insects_paper/`:
-```
-Rscript --vanilla -e 'rmarkdown::render("2_riboseq_processing/2_riboseq_processing.Rmd")'
-```
+**To read the step:** open `2_riboseq_processing.html`.
 
-| Part | Script | Reads BAMs? | Time | Output (in `results/2_riboseq_processing/`) |
-|---|---|---|---|---|
-| 2.1 | `1_psite_counts_per_library.py` | yes | ~70 min (all genes, 3 workers) + ~4 min (ultrastop) | `bam_pass/c03/{all,ultrastop}/counts/` |
-| 2.2 | `2_unique_library_sizes.py` | yes | ~10 min | `bam_pass/unique_library_sizes.tsv` |
-| 2.3 | `3_stop_codon_reads.py` | yes | ~9 min | `bam_pass/c08/` |
-| 2.4 | `4_aggregate_features.py` | no | ~12 min | `all/features.tsv`, `ultrastop/features.tsv` |
-| 2.5 | `3_stop_codon_reads.py --peak-only` | no | ~3 min | `c08/` |
-| – | `psite_offsets.py` | – | – | shared P-site code (not run on its own) |
+**To run it** (from `SCR_insects_paper/`):
 
-Times are from the working-project runs (2026-12-02/04, shared 16-core server).
+    bash 2_riboseq_processing/run_step2.sh                  # starts from the counts per library; about 16 min
+    bash 2_riboseq_processing/run_step2.sh --from-bams 4    # starts from the aligned reads; several hours
 
-**Run without the notebook:** `bash 2_riboseq_processing/run_step2.sh` (parts 2.4–2.5 from the provided per-library
-counts) or `bash 2_riboseq_processing/run_step2.sh --from-bams 4` (everything; needs `BAM_ROOT`).
+The second command needs the aligned reads (BAM files) of all libraries. They are not included;
+[step 0](../0_upstream_processing/README.md) shows how to make them. It also needs Plastid. Before you start, type:
 
-**Needs** Python 3 with plastid, pysam, numpy, pandas, scipy (`PLASTID_PY` in `config/paths.sh`).
+    conda env create -f config/python_plastid.yml
+    echo "PLASTID_PY=$(conda run -n scr_plastid which python)" >> config/local.env
+    echo "BAM_ROOT=/path/to/bam/files" >> config/local.env
 
-**Final-analysis choices:** uniquely mapped reads only (NH = 1), with library sizes from uniquely mapped reads; 4
-duplicated libraries removed; GSE99920 (RNase T1, 9 libraries) left out → 67 libraries in 8 datasets.
+| Part | Script | What it does | Needs BAM files |
+|---|---|---|---|
+| 2.1 | `1_psite_counts_per_library.py` | counts ribosome positions in each library | yes |
+| 2.2 | `2_unique_library_sizes.py` | counts the reads of each library | yes |
+| 2.3 | `3_stop_codon_reads.py` | counts reads that cross the stop codon | yes |
+| 2.4 | `4_aggregate_features.py` | averages the libraries, removes artefact peaks, computes the 32 features | no |
+| 2.5 | `3_stop_codon_reads.py --peak-only` | looks for a peak of ribosomes at the second stop | no |
 
-**Provenance:** the five Python files are byte-identical copies of the working project's `c03a_quantify_regions.py`,
-`c03_unique_library_sizes.py`, `c08_stop_metrics.py`, `c03b_noise_features.py` and `psite_offsets.py` (md5 in
-`../../verification/verification_step2_V06.tsv`). Their docstrings still mention the working-project paths; the
-runner passes every path explicitly from `config/paths.sh`.
+`psite_offsets.py` holds code shared by these scripts. Results are in `results/2_riboseq_processing/`; the main file is `all/features.tsv`.
+
+**Choices we made**
+
+- Only reads that map to one place in the genome are used.
+- Four libraries that had been deposited twice are left out.
+- The nine libraries of GSE99920 (RNase T1) are left out. This leaves 67 libraries from 8 datasets.
+
+**How it was checked:** the results equal those of the paper (`../../verification/verification_step2_V06.tsv`).

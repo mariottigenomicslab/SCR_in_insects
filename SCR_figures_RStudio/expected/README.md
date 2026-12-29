@@ -1,9 +1,8 @@
-# expected/ - the paper's numbers (final analysis V06)
+# The numbers of the paper
 
-One folder per figure. Each `.tsv.gz` file holds the numbers plotted in one panel of the paper (and the statistics
-behind it), exactly as written by the production pipeline for the accepted figure
-(`results/versions/V06_unique_without_Chen/figures/individual_panels/<Figure>/` in the working project).
-The notebooks compare what you compute with these files (`check_table()`); you never need to open them by hand,
-but you can (`read.delim("expected/Figure2/fig2A_data.tsv.gz")`).
+One folder per figure. Each `.tsv.gz` file holds the numbers shown in one panel of the paper, with the statistics. The notebooks compare
+your results with these files. You do not need to open them, but you can, for example in R:
 
-They are also the starting point of a "level 1" reproduction (redrawing a panel without recomputing it).
+```r
+read.delim("expected/Figure2/fig2A_data.tsv.gz")
+```

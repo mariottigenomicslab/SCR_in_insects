@@ -26,70 +26,110 @@ Technical words are explained in the [glossary](SCR_insects_paper/docs/GLOSSARY.
 
 | | Route A: redraw a figure | Route B: rerun the analysis |
 |---|---|---|
-| Folder | `SCR_figures_RStudio/` | `SCR_insects_paper/` |
-| You learn | how each panel is made, step by step | how genes are found, scored and put in tiers |
-| Starts from | processed tables (included) | ribosome footprint counts per library (download) |
-| You need | R 4.5 and RStudio | Linux, R 4.5, Python 3.9 |
-| Time on the authors' server | 6 minutes for all 24 notebooks, 5 at a time | about 1 hour, 4 cores |
-| Disk space | 0.4 GB | 4 GB |
+| **Choose it to** | see how a figure is made | see how genes are found and scored |
+| **Folder** | `SCR_figures_RStudio/` | `SCR_insects_paper/` |
+| **Computer** | R 4.5 and RStudio; tested on Linux only | Linux |
+| **Data** | included | downloaded with one command (0.7 GB) |
+| **Time** | minutes per figure | 1 to 2 hours, plus the installation |
 
 Not sure? Take route A.
 
 ## Route A: redraw a figure
 
-1. Install R 4.5 and RStudio Desktop.
-2. Open `SCR_figures_RStudio/SCR_figures_RStudio.Rproj`.
-3. Run `00_setup.Rmd` once. It installs the packages and checks the data files.
-4. Open a notebook, for example `Figure2.Rmd`, and run it from top to bottom.
+1. **Get the files.** On the GitHub page, click the green button **Code**, then **Download ZIP**. Unzip the file.
+2. **Install** [R 4.5](https://cran.r-project.org) and [RStudio Desktop](https://posit.co/download/rstudio-desktop/).
+3. **Open the project.** In the folder `SCR_figures_RStudio`, double-click `SCR_figures_RStudio.Rproj`.
+4. **Install the R packages, only once.** In RStudio, open `00_setup.Rmd`. Do not click Knit. Click the green triangle of each grey box, from top
+   to bottom, and follow the text. This takes 10 to 30 minutes.
+5. **Make a figure.** Open `Figure6.Rmd` (the quickest one) and click **Knit**.
 
-Each notebook compares your numbers with those of the paper and stops if they differ.
-Which notebook makes which figure: [`SCR_figures_RStudio/README.md`](SCR_figures_RStudio/README.md).
+**Did it work?** A report opens. Its summary of the checks, near the end, compares your numbers with those of the paper: every line should say
+`identical` or `equal (tolerance)`. If there is an error instead, see
+["If a check fails"](SCR_figures_RStudio/README.md#if-a-check-fails).
+
+The other figures work in the same way: see the [list of notebooks](SCR_figures_RStudio/README.md). To only look at the finished
+reports, open a file in `SCR_figures_RStudio/reports/` in your web browser.
 
 ## Route B: rerun the analysis
 
-1. Install the software (next section).
-2. Get the input data and check them:
+Copy the commands into a Linux terminal, one block at a time. You need [R 4.5](https://cran.r-project.org) and
+[conda](https://conda-forge.org/download/). Do points A to D only once.
 
-   ```bash
-   bash download_data.sh                    # from Zenodo (0.7 GB)
-   bash download_data.sh --from <folder>    # or from files you already have
-   ```
-3. Run all steps:
+**A. Get the code.**
 
-   ```bash
-   cd SCR_insects_paper
-   bash run_all.sh 4                        # 4 = number of CPU cores
-   ```
+```bash
+git clone https://github.com/mariottigenomicslab/SCR_in_insects.git
+cd SCR_in_insects
+```
 
-The figures are then in `SCR_insects_paper/results/7_figures/paper/`, the tables in `results/8_tables/`.
-If the run is interrupted, start the same command again: finished steps are skipped.
+**B. Install the programs.** The first command is for Ubuntu and needs administrator rights. The next two install Python and RNAfold.
 
-`run_all.sh` ends with an error as long as a figure of the paper is missing from the release. The message names the
-missing figures; the other results are complete.
+```bash
+sudo apt install git curl ghostscript pdftk poppler-utils inkscape pandoc \
+  build-essential gfortran cmake libcurl4-openssl-dev libssl-dev libxml2-dev \
+  libicu-dev libfontconfig1-dev libfreetype6-dev libharfbuzz-dev libfribidi-dev \
+  libpng-dev libtiff-dev libjpeg-dev zlib1g-dev libblas-dev liblapack-dev
+conda env create -f SCR_insects_paper/config/python_route_b.yml
+conda activate scr
+```
 
-| Step | Time on the authors' server |
+**C. Install the R packages.** They go into their own folder and do not change your other R packages. This can take an hour.
+
+```bash
+mkdir -p SCR_insects_paper/R_library
+export R_LIBS_USER="$PWD/SCR_insects_paper/R_library"
+cd SCR_insects_paper
+Rscript --vanilla -e 'install.packages("renv", repos = "https://cloud.r-project.org")'
+Rscript --vanilla -e 'renv::restore(library = Sys.getenv("R_LIBS_USER"), prompt = FALSE)'
+cd ..
+```
+
+**D. Download the data.** The script also checks the files and puts them in place.
+
+```bash
+bash download_data.sh
+```
+
+**E. Run the analysis.** The number is how many processor cores to use.
+
+```bash
+cd SCR_insects_paper
+bash run_all.sh 4
+```
+
+**Did it work?** The last line says `done; results in ...`. Then check two numbers:
+
+```bash
+ls results/7_figures/paper/*.pdf | wc -l        # 58 figures
+tail -n +2 results/8_tables/T13.tsv | wc -l     # 2377 genes
+```
+
+The figures are in `results/7_figures/paper/`, the tables in `results/8_tables/`.
+
+**In a new terminal**, type this to start or continue the analysis (change the first line to your folder):
+
+```bash
+cd /path/to/SCR_in_insects
+conda activate scr
+export R_LIBS_USER="$PWD/SCR_insects_paper/R_library"
+cd SCR_insects_paper
+bash run_all.sh 4
+```
+
+### If something goes wrong
+
+| What you see | What to do |
 |---|---|
-| 2. Ribo-seq features | 16 min |
-| 3. classifiers and score | 10 min on 8 cores |
-| 5. reporter screen, luciferase, Figures 3 and 6 | 3 min |
-| 6. robustness analyses | 2 min |
-| 7. figures | 15 min |
-| 4 and 8. tier precision and tables | less than 2 min |
+| The run was interrupted | Start it again, as shown above for a new terminal. Finished steps are skipped. |
+| `STOP: step ... is not complete` | The step was cut short. Rename the folder named in the message, then start again. |
+| `STOP: ... computed_unpacked exists but was not checked completely` | Delete the folder `SCR_insects_paper/1_input_data/computed_unpacked`, then start again. |
+| `FAILED: see ... .log` | Open that file. The last lines tell what is missing. |
+| `there is no package called ...` (in a `.log` file) | Start again as shown above for a new terminal. If it does not help, repeat point C. |
+| `STOP: ... has no Python module` or `STOP: RNAfold (ViennaRNA) not found` | Type `conda activate scr`, then start again. |
+| The text in the figures looks a little different | The font Arial is not installed. The data are the same. |
 
-The server has an 8-core Intel i7-10700K processor and 125 GB of memory. The memory that is really needed was not measured.
-
-## Software
-
-| What | Version used | List |
-|---|---|---|
-| R | 4.5.1 | `renv.lock` in each of the two folders |
-| Python (route B) | 3.9.18, NumPy 1.22.3, SciPy 1.8.0 | `SCR_insects_paper/config/python_plastid.yml` |
-| Other programs (route B) | ghostscript, pdftk, poppler, inkscape, RNAfold (ViennaRNA), md5sum; pandoc for the notebooks (included in RStudio) | |
-| Font | Arial | without it only the look of the text changes |
-
-To install the R packages of route B: open R in `SCR_insects_paper/` and run `renv::restore()`. To tell the pipeline
-which Python to use, copy `SCR_insects_paper/config/local.env.example` to `config/local.env` and edit it.
-**These installation steps have not been tested on a new computer yet.** Windows and macOS have not been tested.
+**What was tested.** The analysis was run from the public files on the authors' server. The Python installation of point B was
+tested there too. The complete installation on a new computer has not been tested yet. Details: [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md).
 
 ## Where is what?
 

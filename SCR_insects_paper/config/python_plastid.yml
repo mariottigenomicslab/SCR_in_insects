@@ -1,25 +1,15 @@
-# Python environment for the BAM-level and Python stages (c03a, c03b, c08, c10, c21_plastid_stats, s15_region_counts,
-# qc_bam_fingerprints, figure comparison helpers).
-# Versions = the environment the analyses were run with (bio_env, read 2026-12-02 via importlib.metadata).
-# This file has NOT yet been used to build a fresh environment; if conda cannot resolve an exact pin, keep plastid 0.5.1
-# and numpy 1.22 if possible (newer NumPy versions were not tested with Plastid 0.5.1) and record what was installed.
-# Create:  conda env create -f config/python_plastid.yml   then set PLASTID_PY in config/local.env
+# Python with Plastid. Needed only to start from aligned reads (BAM files): step 0 and `run_step2.sh --from-bams`.
+# For the normal run use python_route_b.yml.
+#   conda env create -f SCR_insects_paper/config/python_plastid.yml
+# The published counts were made with Python 3.9.18, Plastid 0.5.1, NumPy 1.22.3 and pysam 0.18.0. conda no longer offers
+# Plastid 0.5.1 for Python 3.9, so this list uses Python 3.8.
 name: scr_plastid
 channels:
   - conda-forge
   - bioconda
 dependencies:
-  - python=3.9.18
-  - numpy=1.22.3
-  - pandas=1.4.1
-  - scipy=1.8.0
-  - cython=0.29.27
-  - pysam=0.18.0
-  - twobitreader=3.1.7
-  - termcolor=1.1.0
-  - biopython=1.77
-  - matplotlib=3.5.1      # figure pages
-  - pillow=9.0.1          # figure pages
-  - reportlab=3.6.9       # build_s15_report.py only
+  - python=3.8
   - plastid=0.5.1
-  - openpyxl              # Excel file of the supplementary tables (version not pinned: not in the original environment)
+  - numpy=1.22
+  - pandas=1.4
+  - scipy=1.8

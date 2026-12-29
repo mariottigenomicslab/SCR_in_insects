@@ -4,7 +4,7 @@
 #
 # Usage (from the folder SCR_insects_paper/):  bash 7_figures/supplementary/run_supplementary_figures.sh
 # Needs   steps 2-4 in results/ and, for S46, the Figure 4 panels of step 7 (main/run_main_figures.sh).
-# Time    ~10 min (S23 GO enrichment is the slowest).
+# Time    ~25 min (S23 GO enrichment is the slowest).
 # Results results/7_figures/supplementary/<figure>/  (PDF + PNG preview + the plotted numbers as TSV);
 #         SUMMARY.tsv = figure / status / seconds. Nothing is overwritten: stops if the folder exists.
 #

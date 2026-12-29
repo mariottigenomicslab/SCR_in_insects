@@ -11,29 +11,24 @@ check for each figure, table and main number.
 
 | Level | Starts from | Results | Status |
 |---|---|---|---|
-| **A** | raw reads | none | trimming and alignment commands are documented in `SCR_insects_paper/0_upstream_processing/`. One library was rebuilt from its raw reads (Patraquim2020 early_polysome_T): the P-site counts are identical to the published ones at every nucleotide. For a second one (Dunn2013 ribo_s2_150_rep1), alignment of the mapped reads, P-site offsets and gene counts were identical to the authors' files. The other libraries were not re-run. |
+| **A** | raw reads | none | one library was rebuilt from its raw reads, with identical counts (`SCR_insects_paper/0_upstream_processing/`). The others were not re-run. |
 | **B** | counts per library, raw assay readings | Ribo-seq features, classifiers, scores, tiers; reporter screen; luciferase; RT-qPCR | rerun and compared on the authors' server |
 | **C** | processed tables | most figures: Figures 1B-E, 2, 4, 5 and most supplementary figures | rerun and compared on the authors' server |
 | **D** | the result itself, shipped as data | Figure 1F, profiles by read length (S2), peptide identification | drawn from the shipped data; the result itself is not recomputed |
-| **E** | an image or a typed-in table | drawings (Figures 1A, 3A, 3D), Figure 3 page, western blot (Figure 6D), S1, S14-S16, S33, S34, S51, Tables T1, T6, T8-T11 | copied, not computed. The data of Figure 3E-J are recomputed as a check |
+| **E** | an image or a typed-in table | drawings (Figures 1A, 3A, 3B, 3D), Figure 3 page, western blot (Figure 6D), S1, S14-S16, S33, S34, S51, Tables T1, T6, T8-T11 | copied, not computed. The data of Figure 3E-J are recomputed as a check |
 
 ## What was tested
 
-All tests: December 2026, authors' server, Linux, R 4.5.1, the R library of the project. "Identical" means that the
-output was compared with the authors' final result. The tables and the pages of Figures 1, 2, 4, 5 and of the
-supplementary figures were compared using output of the previous version of the pipeline. The current version was then run
-twice, and the two runs were compared with each other (29 December, first rows of the table).
+All tests were done in December 2026 on the authors' server (Linux, R 4.5.1). The tables and figure pages were compared with the paper using an
+earlier version of the code. The current version was run twice, and the two runs were compared with each other.
 
 | Test | Result |
 |---|---|
-| Whole pipeline, as an outside reader (29 December): code from GitHub, data from Zenodo, no personal settings, `run_all.sh 4` | finished without error, 100 min on a busy server; 2,377 genes; tiers 295, 704, 946 and 432; all 58 paper figures produced |
-| The same run compared with the run of 28 December | the numbers behind the figures are identical. Of the 57 page images, 48 are identical; the other 9 differ because Arial was not available, and contain the same text |
-| The seven step notebooks of `SCR_insects_paper/`, on the finished results (29 December) | all 7 run. Notebooks 5 and 7 had stopped with an error because of old figure numbers; corrected |
-| Whole pipeline from a fresh copy of the code (23 December, an earlier version) | finished without error, 57 min, 4 cores |
-| Whole pipeline, current version (28 December, steps 5-8 rerun on the results of steps 2-4 of the same day) | finished without error, 4 cores; all 58 paper figures produced |
+| Whole pipeline as an outside reader: code from GitHub, data from Zenodo, `run_all.sh 4` | finished without error in 100 min; 2,377 genes; tiers 295, 704, 946 and 432; all 58 figures |
+| The same run compared with the run of the day before | same numbers. Of 57 page images, 48 are identical and 9 differ only in the font |
+| The seven step notebooks of `SCR_insects_paper/` | all 7 run |
 | One Ribo-seq library from raw reads to P-site counts (29 December; `0_upstream_processing/`) | 27,474 + 2,247 regions identical at every nucleotide |
 | All 24 figure notebooks | 24 of 24 agree with the paper's numbers |
-| Notebook with a deliberately changed reference value | stops with an error, as it should |
 | Supplementary tables (29 December) | T1-T15, T17 and T18 agree with the authors' final tables in every cell (numbers compared with a relative tolerance of 0.0001). T16 is not in this release |
 | Figures 1, 2, 4 | pages identical |
 | Figure 5 | 10 of 10 tables and the page identical |
@@ -46,7 +41,7 @@ twice, and the two runs were compared with each other (29 December, first rows o
 ## What was not tested
 
 - any computer other than the authors' server;
-- installing the R and Python packages from the lists in this release;
+- the complete installation on a new computer (the Python list for route B was installed and works);
 - Windows and macOS;
 - starting from raw or aligned reads (BAM files) for all libraries: only one library was tested.
 

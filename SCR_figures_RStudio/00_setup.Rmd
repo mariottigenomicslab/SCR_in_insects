@@ -16,22 +16,20 @@ knitr::opts_chunk$set(echo = TRUE, comment = "")
 
 # What you need
 
-- **R 4.5** (the figures were made with R 4.5.1). Download: <https://cran.r-project.org>.
-  Other recent R versions (4.3, 4.4) will probably work with option B below, but were not tested.
-- **RStudio Desktop** (free): <https://posit.co/download/rstudio-desktop/>. It includes pandoc, which is needed to make
-  the HTML reports ("Knit").
-- **Internet access** the first time, to download the R packages (about 300 MB, 10-30 minutes).
-- **Windows only, and only if a package must be compiled:** Rtools 4.5 (<https://cran.r-project.org/bin/windows/Rtools/>).
-  Often not needed: CRAN and Bioconductor provide ready-made packages for Windows and macOS.
-- About 1 GB of free disk space.
+- **R 4.5** (the paper used R 4.5.1): <https://cran.r-project.org>
+- **RStudio Desktop** (free): <https://posit.co/download/rstudio-desktop/>
+- An **internet connection**, to download the R packages (about 300 MB, 10-30 minutes)
+- About **1 GB** of free disk space
 
-All paths inside the notebooks are relative to the project folder. The notebooks were tested on Linux only; they should also
-run on Windows and macOS, but this has not been tested.
+The notebooks were tested on Linux only. On Windows, some packages may also need
+[Rtools 4.5](https://cran.r-project.org/bin/windows/Rtools/).
+
+**How to use this page.** Do not click **Knit** here: it does not install anything. Go from top to bottom and click the small
+green triangle at the top right of each grey box. The result appears under the box.
 
 # Open the project
 
-Double-click `SCR_figures_RStudio.Rproj`. RStudio opens with this folder as its working folder (shown at the top of
-the Console). Always open the project this way before running a notebook; otherwise R will not find `data/`.
+Always start by double-clicking `SCR_figures_RStudio.Rproj`. Otherwise R does not find the data.
 
 ```{r where-am-i}
 getwd()                                   # should end with .../SCR_figures_RStudio
@@ -39,32 +37,27 @@ stopifnot(file.exists("SCR_figures_RStudio.Rproj"))
 R.version.string
 ```
 
-# Install the R packages (choose A or B; run the chunk by hand, once)
+# Install the R packages
 
-The install chunks below are **not** run when you press Knit (`eval = FALSE`), so knitting never installs anything.
-Run them yourself with the green triangle.
+Use option A. Only if it gives an error, use option B.
 
-## Option A (recommended): exactly the package versions used for the paper
+## Option A: the same package versions as in the paper
 
-`renv.lock` lists every package and its exact version. `renv` reads it and installs those versions into a private
-library inside this folder (`renv/library/`), so your other R projects are not affected.
+The packages go into this folder only. Your other R projects do not change.
+
+1. Run this box.
+2. R asks how to proceed. Type `1` ("Activate the project and use the project library") and press Enter. R restarts.
+3. Type `renv::restore()` in the Console and press Enter.
+4. If R asks whether to install the packages, type `y` and press Enter.
 
 ```{r install-renv, eval = FALSE}
 install.packages("renv")
 renv::restore()
 ```
 
-`renv::restore()` will ask how to proceed because this project is not activated yet. Answer **1 ("Activate the project
-and use the project library")**. R then restarts; run `renv::restore()` once more if it asks, and answer `y` to install.
-From then on, opening the project automatically uses these package versions.
+## Option B: the newest package versions
 
-If one package fails to install (this happens mainly with old versions on very new operating systems), use option B
-instead; results should still agree within the tolerance of the checks.
-
-## Option B: the current versions from CRAN and Bioconductor
-
-Faster and simpler, but the versions will be newer than those of the paper. Plots should look the same; in rare cases
-the last digits of a P value may differ (the checks report this as "equal (tolerance)").
+The figures should look the same. The last digits of a P value may differ.
 
 ```{r install-latest, eval = FALSE}
 cran <- c("caret", "circlize", "colorspace", "cowplot", "data.table", "dendextend", "DGEobj.utils", "dplyr",
@@ -99,8 +92,7 @@ cat("✔ all packages are installed\n")
 
 # Check that the data files are intact
 
-Every file of `data/`, `expected/` and `static/` has a checksum (MD5) in `CHECKSUMS.md5`. If one byte of a file
-changed (incomplete download, accidental edit), its checksum changes. This chunk recomputes them all.
+This box checks that all files were downloaded correctly.
 
 ```{r checksums}
 ck <- read.table("CHECKSUMS.md5", col.names = c("md5", "file"), stringsAsFactors = FALSE)
@@ -113,9 +105,6 @@ cat(sum(ck$ok), "of", nrow(ck), "files are intact\n")
 if (!all(ck$ok)) { print(ck[!ck$ok, c("file", "present")]); stop("Some files are missing or changed: download the package again.") }
 cat("✔ all data files are intact\n")
 ```
-
-The original files (uncompressed) and their checksums are listed in `data/README.md`, so the copies can be traced back
-to the files used for the paper.
 
 # Quick test
 
@@ -133,4 +122,4 @@ cat("✔ the data can be read and the tiers are those of the paper\n")
 rmarkdown::pandoc_available()
 ```
 
-You are ready. Open `Figure2.Rmd` next.
+You are ready. Open `Figure6.Rmd` (the quickest figure) and click **Knit**.

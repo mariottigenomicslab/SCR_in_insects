@@ -1,7 +1,7 @@
 ---
 title: "Figure 6 - Readthrough is associated with more of the first reporter protein"
 subtitle: "Rluc of stop vs frameshift constructs (A), Rluc protein and reporter mRNA (B, C), western blot (D)"
-date: "Notebook version 1 (2026-12-28) - final analysis V06_unique_without_Chen"
+date: "Notebook version 1 (2026-12-28)"
 output:
   html_document:
     toc: true
@@ -36,7 +36,7 @@ on readthrough. Is there nevertheless more Rluc when the stop codon can be read 
 from only three construct pairs, so B describes these constructs and says less about constructs in general.
 
 **Code:** `SCR_insects_paper/5_experiments/14_boost_panelA_wells.R`, `15_boost_rtqpcr.R` and `16_figure_boosting.R`.
-Level: luminescence readings and qPCR cycles given; ratios, means, tests and plots **recomputed**; the blot is an image.
+We start from the luminescence readings and the qPCR cycles. Ratios, means, tests and plots are calculated here. The blot is an image.
 
 # Setup
 
