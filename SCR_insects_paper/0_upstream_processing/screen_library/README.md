@@ -32,7 +32,7 @@ which are not part of this release, so they are here as a record of what was don
 ## Counting the reads
 
 ```bash
-FASTQ_DIR=<reads> DESIGN=<design table> BARCODES=<insert sequences> bash run_dimsum.sh
+FASTQ_DIR=<folder with the unpacked reads> bash run_dimsum.sh
 ```
 
 [DiMSum](https://github.com/lehner-lab/DiMSum) 1.3 joins the two reads of each pair, finds which insert they come from and
@@ -43,20 +43,33 @@ The counting and the analysis of the screen follow the approach of
 [Toledano et al. 2024](https://doi.org/10.1038/s41588-024-01878-5).
 
 **The sequencing reads** are in the European Nucleotide Archive, study
-[PRJEB132931](https://www.ebi.ac.uk/ena/browser/view/PRJEB132931) (19 GB). Unpack them before you run the script (`gunzip`).
+[PRJEB132931](https://www.ebi.ac.uk/ena/browser/view/PRJEB132931) (19 GB). To download and unpack them into the folder `reads/`:
 
-| Fraction | Replicate 1 | Replicate 2 |
-|---|---|---|
-| ultralow | ERR18399508 | ERR18399512 |
-| low | ERR18399509 | ERR18399513 |
-| medium | ERR18399510 | ERR18399514 |
-| high | ERR18399511 | ERR18399515 |
-| unsorted | ERR18399516 | ERR18399517 |
+```bash
+mkdir -p reads
+for run in $(seq 18399508 18399517); do
+  for pair in 1 2; do
+    file=ERR${run}_$pair.fastq.gz
+    curl -f --retry 10 -o reads/$file https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR183/0${run: -2}/ERR$run/$file && gunzip reads/$file
+  done
+done
+```
+
+| Fraction | Replicate 1 | Replicate 2 | Name in DiMSum |
+|---|---|---|---|
+| ultralow | ERR18399508 | ERR18399512 | `TAAA` |
+| low | ERR18399509 | ERR18399513 | `Low` |
+| medium | ERR18399510 | ERR18399514 | `Medium` |
+| high | ERR18399511 | ERR18399515 | `TTC` |
+| unsorted | ERR18399516 | ERR18399517 | `Untreated` |
 
 These reads still contain the adapters, so the script starts at stage 1 of DiMSum; stage 2 removes the adapters. If your reads
 are already trimmed by DiMSum, write `START_STAGE=3` before the command.
 
-**Not in this release:** the design table and the list of insert sequences. Without them the script cannot run.
+**The two other input files are in this folder:**
+
+- `design_table.tsv`: which read files belong to which sample;
+- `insert_sequences.tsv.gz`: the 10,027 different insert sequences that DiMSum looks for.
 
 ## What happens next
 

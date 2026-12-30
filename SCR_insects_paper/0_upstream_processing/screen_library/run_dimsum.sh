@@ -4,15 +4,19 @@
 # finding each insert, counting). The authors' settings, with the folders as variables.
 # Approach: Toledano et al. 2024, https://doi.org/10.1038/s41588-024-01878-5
 #
-#   FASTQ_DIR=<reads> DESIGN=<design table> BARCODES=<insert sequences> bash run_dimsum.sh
+#   FASTQ_DIR=<folder with the unpacked reads> bash run_dimsum.sh
+#
+# design_table.tsv tells which files belong to which sample; insert_sequences.tsv.gz lists the inserts (each one written
+# twice, as DiMSum needs it). Other files can be given with DESIGN= and BARCODES=.
 #
 # The result is the table of counts per insert and sample, which step 5 of the pipeline reads
 # (1_input_data/metadata/T9_inputs.tsv.gz). DiMSum: https://github.com/lehner-lab/DiMSum
 # =============================================================================
 set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
 
 fastqFileDir="${FASTQ_DIR:?set FASTQ_DIR to the folder with the unpacked FASTQ files}"
-experimentDesignPath="${DESIGN:?set DESIGN to the experiment design table}"
+experimentDesignPath="${DESIGN:-$here/design_table.tsv}"
 gzipped=F
 cutadapt5First="GAAGAAAACCCCGGTCCGGATATC;required...GCGGCCGCAGAGGGCAGAGGAAGTCT;optional"
 cutadapt5Second="AGACTTCCTCTGCCCTCTGCGGCCGC;required...GATATCCGGACCGGGGTTTTCTTC;optional"
@@ -20,9 +24,11 @@ cutadaptErrorRate="0.2"
 cutadaptMinLength="90"
 cutadaptOverlap="3"
 outputPath="${OUT:-dimsum_output}"
+mkdir -p "$outputPath"
 projectName="dimsum_diseasePTC"
 wildtypeSequence="AGCATGCACGAGGAGGCCAAGCGGTTCGAGAAAGACTCAGATCATCCGGACTACTTCATGCCATAACAACATCACCAGCAACAGCAGCAGCAGCATCAGCAGCATCTCAACACGGTGGCAGCCGCTGTG"
-barcodeIdentityPath="${BARCODES:?set BARCODES to the table of insert sequences}"
+barcodeIdentityPath="${BARCODES:-$outputPath/insert_sequences.tsv}"
+[ -n "${BARCODES:-}" ] || gzip -dc "$here/insert_sequences.tsv.gz" > "$barcodeIdentityPath"
 sequenceType="noncoding"
 startStage="${START_STAGE:-1}"   # 1 = reads with adapters (as in ENA); 3 = reads already trimmed by DiMSum
 stopStage=5

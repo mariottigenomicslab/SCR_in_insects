@@ -71,7 +71,6 @@ script in `SCR_insects_paper/0_upstream_processing/stop_codon_mutations/` downlo
 | Data | Consequence |
 |---|---|
 | Aligned reads (BAM files) | step 2 starts from the counts per library. To start from reads you must download and align them yourself; that part has not been tested outside the authors' server |
-| Design table and list of insert sequences for DiMSum | the counts of the reporter screen cannot be remade from the reads; the screen analysis starts from the counts per insert, which are included |
 | Full table of the peptide search | Figure 4 starts from an extract of it. The script and the proteins for building the search database are in `SCR_insects_paper/0_upstream_processing/proteomics_database/` |
 | Tables of accepted peptides of the entrapment test | the script is in `SCR_insects_paper/0_upstream_processing/proteomics_database/`, but without these tables the false discovery proportions **cannot be regenerated**; the values are given only in the paper |
 

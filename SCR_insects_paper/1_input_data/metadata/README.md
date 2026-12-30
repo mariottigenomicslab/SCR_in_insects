@@ -42,8 +42,8 @@ files, not the workbook.
 3. `plasmid` counts come from the sequencing provider's table `U103WRZZG0-2NGS_result.csv`, matched by sequence.
 4. `final_score` was merged from the 2024 machine-learning table `three_models_joint_Jungreis_with_col_names_version2.tsv`.
 
-The FASTQ files, the DiMSum experiment design and the RData file are not part of this release, so this chain is
-documented from the code and has not been rerun. Bowtie2 alignment scripts also exist among the authors' scripts; the
+The reads are public (ENA, PRJEB132931), and the DiMSum script, design table and insert list are in
+`0_upstream_processing/screen_library/`. The RData file is not part of this release. The complete counting has not been rerun. Bowtie2 alignment scripts also exist among the authors' scripts; the
 analysis script reads the DiMSum table, not their output.
 
 ## Screening provenance: where each T7 and T9 value comes from

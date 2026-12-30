@@ -1,0 +1,11 @@
+sample_name	experiment_replicate	selection_id	selection_replicate	technical_replicate	pair1	pair2
+TAAA01	1	1	11	1	ERR18399508_1.fastq	ERR18399508_2.fastq
+Low01	1	1	12	1	ERR18399509_1.fastq	ERR18399509_2.fastq
+Medium01	1	1	13	1	ERR18399510_1.fastq	ERR18399510_2.fastq
+TTC01	1	1	14	1	ERR18399511_1.fastq	ERR18399511_2.fastq
+TAAA02	1	1	15	1	ERR18399512_1.fastq	ERR18399512_2.fastq
+Low02	1	1	16	1	ERR18399513_1.fastq	ERR18399513_2.fastq
+Medium02	1	1	17	1	ERR18399514_1.fastq	ERR18399514_2.fastq
+TTC02	1	1	18	1	ERR18399515_1.fastq	ERR18399515_2.fastq
+Untreated01	1	1	20	1	ERR18399516_1.fastq	ERR18399516_2.fastq
+Untreated02	1	0		1	ERR18399517_1.fastq	ERR18399517_2.fastq

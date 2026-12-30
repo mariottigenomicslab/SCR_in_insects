@@ -17,6 +17,6 @@ compares the results with the published values. It needs about 1 minute and no d
 | [`rna_structures/`](rna_structures/README.md) | Which RNA structures near the stop codon are conserved? | the files of `alignments/` |
 | [`proteomics_database/`](proteomics_database/README.md) | How was the protein database of the peptide search built (Figure 4), and how is the error rate of the search measured (entrapment)? | files in this repository |
 | [`stop_codon_mutations/`](stop_codon_mutations/README.md) | Is the stop codon of a gene mutated in the flies? | public data: 48 RNA-seq samples and DEST (downloaded by the script) |
-| [`screen_library/`](screen_library/README.md) | How was the reporter library designed, and how were its reads counted? | a record of what was done: its input files are not in this release |
+| [`screen_library/`](screen_library/README.md) | How was the reporter library designed, and how were its reads counted? | counting: the public reads and two files in the folder. Design: a record of what was done, its input files are not in this release |
 
 Not included here: the peptide search itself and its tables of accepted peptides. See [`DATA_AVAILABILITY.md`](../../DATA_AVAILABILITY.md).
