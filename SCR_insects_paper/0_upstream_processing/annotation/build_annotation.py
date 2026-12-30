@@ -210,8 +210,13 @@ def write_gtf(path, reg, tx_gene, tx_loc, suffix=""):
 
 
 def read_ref(path):
+    """Read a published annotation file. The two files used only by featureCounts are not in the downloaded data:
+    they are in ../riboseq_reads/featurecounts_annotation/ (compressed)."""
+    if not os.path.exists(path):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "riboseq_reads",
+                            "featurecounts_annotation", os.path.basename(path) + ".gz")
     ref = defaultdict(list)
-    with open(path) as fh:
+    with (gzip.open(path, "rt") if path.endswith(".gz") else open(path)) as fh:
         for line in fh:
             f = line.rstrip("\n").split("\t")
             if len(f) < 9 or f[2] != "CDS":

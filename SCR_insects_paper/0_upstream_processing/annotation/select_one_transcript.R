@@ -24,7 +24,7 @@ log_step <- function(label, df) {
 }
 
 ## parse featureCounts table (all transcripts)
-all_gene_counts_CDS_feature_counts <- read.delim(file.path(IN, "all_gene_counts_CDS_feature_counts_all_transcripts.tsv"))
+all_gene_counts_CDS_feature_counts <- read.delim(file.path(IN, "all_gene_counts_CDS_feature_counts_all_transcripts.tsv.gz"))
 gene_counts_CDS <- all_gene_counts_CDS_feature_counts
 gene_counts_CDS <- gene_counts_CDS[, -c(2,3,4,5)]
 gene_counts_CDS <- gene_counts_CDS %>% separate(cds_id, c("transcript", "orf", "orf_word"), sep = "_")
@@ -62,7 +62,7 @@ log_step("2 no stop codon in CDS", gc2)
 coordinates_stops <- read.delim(file.path(DER, "last_three_nt.gtf"), header = FALSE)
 colnames(coordinates_stops)[9] <- "gene_id"
 colnames(coordinates_stops)[10] <- "transcript_id"
-mg <- read.delim(file.path(IN, "main_orf_CDS_5.57_corrected_changed_gene_id_with_merged.gtf"), header = FALSE)
+mg <- read.delim(file.path(IN, "main_orf_CDS_5.57_corrected_changed_gene_id_with_merged.gtf.gz"), header = FALSE)
 a <- separate(mg, "V9", into = c("gene", "transcript"), sep = ";")
 b <- separate(a, "transcript", into = c("trash1", "trash2", "cds_id"), sep = " ")
 b <- separate(b, "cds_id", into = c("transcript_id", "trash3", "trash4"), sep = "_")

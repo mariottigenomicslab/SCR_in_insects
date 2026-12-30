@@ -7,8 +7,8 @@
 # so each fold has a similar mix of strongly and weakly expressed genes. The release reuses these folds for every
 # analysis (restricted to the labelled genes present), so that analyses can be compared gene by gene.
 #
-# Input   the model-input folder the folds were made from (ml_matrix.rds, gene_sets.tsv, feature_table.tsv):
-#         original analysis folder results/versions/V04_marco/compute/c05_ml (all alignments, corrected processing).
+# Input   the model-input folder the folds were made from (columns needed here only):
+#         1_input_data/generators/inputs (all alignments, corrected processing).
 # Usage   Rscript --vanilla make_reference_folds.R <model_input_dir> <out_folds.tsv>
 # =============================================================================
 args <- commandArgs(TRUE); stopifnot(length(args) == 2); IN <- args[1]; OUT <- args[2]
@@ -16,8 +16,8 @@ stopifnot(!file.exists(OUT))
 w <- function(x, f) write.table(x, f, sep = "\t", quote = FALSE, row.names = FALSE)
 
 # ---- v04_marco_ml.R lines 31-41 -----------------------------------------------------------------------------------
-mm <- readRDS(file.path(IN, "ml_matrix.rds"))   # full precision (see c05_ml_classify.R, corrected_marco)
-gs <- read.delim(file.path(IN, "gene_sets.tsv")); ft <- read.delim(file.path(IN, "feature_table.tsv"))
+mm <- read.delim(file.path(IN, "folds_gene_labels.tsv.gz")); rownames(mm) <- mm$gene_ID   # genes and labels, in the order of the model matrix
+gs <- read.delim(file.path(IN, "folds_gene_sets.tsv.gz")); ft <- read.delim(file.path(IN, "folds_feature_table.tsv.gz"))
 ft <- ft[!duplicated(ft$gene_ID), ]
 cds <- setNames(ft$mean_coverage_main, ft$gene_ID); zero <- setNames(ft$zero_ext, ft$gene_ID)
 X <- mm; X$Jungreis_detected_Ribo_detected <- factor(X$Jungreis_detected_Ribo_detected, levels = c("YES", "NO"))

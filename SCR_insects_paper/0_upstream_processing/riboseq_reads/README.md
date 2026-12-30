@@ -37,6 +37,7 @@ map to one place.
 | `upstream_samples.tsv` | one line per library (151: 85 Ribo-seq, 63 RNA-seq, 3 TRAP): adapter, cutadapt options, strand |
 | `p_offsets/` | P-site offsets per library: `<project>__<sample>_p_offsets.txt_28_35` |
 | `p_offset_corrections.tsv` | P-site offsets corrected or excluded by hand |
+| `featurecounts_annotation/` | the two annotation files for `featurecounts`: main ORF and readthrough extension; 114 nt after the second stop codon |
 | `upstream_tools.yml` | conda environment with the tool versions |
 
 In `upstream_samples.tsv` the `GEO_or_SRA` column is empty; the accessions of each library are in
@@ -150,8 +151,12 @@ The published counts of the same library are in `1_input_data/computed_unpacked/
 `bash 2_riboseq_processing/run_step2.sh --from-bams 4`. It reads the BAM files of all 76 libraries, GSE99920 included.
 
 **Optional steps.** `psite` needs `PSITE_ROIS` (a file of regions around start codons, made with Plastid
-`metagene generate`); `featurecounts` needs `GTF_DIR` (the folder with the annotation files). These files are not part of
-the release (see the last section).
+`metagene generate`), which is not part of the release (see the last section). `featurecounts` finds its annotation files
+in `featurecounts_annotation/`:
+
+    bash 0_upstream_processing/riboseq_reads/riboseq_upstream.sh featurecounts "$P" "$S"
+
+For GSE99920 (Chen2017), the authors counted the reads aligned **without** the `revcomp` step (strand option `-s 2`).
 
 ## What was tested
 
@@ -160,11 +165,12 @@ the release (see the last section).
 - For a second library (`Dunn2013/ribo_s2_150_rep1`), the alignments, P-site offsets and gene counts are identical to the authors' files.
 - For `Pamudurti2017/ribo_lowdet_2`, the counts are identical to the published ones when only the "read 1" reads are used.
   These were taken from the ENA file; `fastq-dump --split-files` was tested on a small part of the reads.
+- `featurecounts`: for `Jang2021/WT1_RP_S1` and `Patraquim2020/S2_polysome`, the counts are identical to the authors' files.
+  It was not repeated for GSE99920.
 - For all libraries, the commands equal those recorded by the authors.
 - **Not tested:** the raw reads of the other libraries, `revcomp` on real data, and the installation of the tools with conda.
 
 ## What is missing
 
-- The file with the start-codon regions for `psite` and the annotation files for `featurecounts`. You do not need them for the counts used
-  in the paper.
+- The file with the start-codon regions for `psite`. You do not need it for the counts used in the paper.
 - The adapters were found with DNApi 1.1. That run was not recorded; the adapters are in `upstream_samples.tsv`.

@@ -20,7 +20,7 @@ downstream stop codon, APPRIS principal isoform, highest average Ribo-seq covera
 
 **You need** Python 3 (standard library only), R 4.5 with dplyr, tidyr and DGEobj.utils, and about 1 GB of memory. It takes about 2 minutes.
 
-**1. Download the annotation** (FlyBase r5.57) and the APPRIS table:
+**1. Download the annotation** (FlyBase r5.57):
 
 ```bash
 curl -O https://s3ftp.flybase.org/releases/FB2014_03/dmel_r5.57/gff/dmel-all-r5.57.gff.gz
@@ -38,10 +38,10 @@ python3 -I build_annotation.py --gff dmel-all-r5.57.gff.gz \
 
 `--ref-dir` is only used to compare the result with the published files.
 
-**3. Choose one transcript per gene.** `<inputs>` is a folder with the three tables named under "What you also need".
+**3. Choose one transcript per gene.** First put the APPRIS table in the folder `inputs/` (see "What you also need").
 
 ```bash
-Rscript --vanilla select_one_transcript.R <inputs> my_annotation/derived \
+Rscript --vanilla select_one_transcript.R inputs my_annotation/derived \
   ../../1_input_data/source/data/inputs/curated_repo/tables/CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv \
   ../../1_input_data/source/data/inputs/genes_with_stop_codon_in_CDS_Jungreis2016.tsv \
   my_annotation/one_transcript_per_gene.tsv
@@ -61,13 +61,14 @@ of entries of the rebuild and of the reference should be equal, and the two "onl
 
 ## What you also need
 
-Three tables are **not** included, because they are too large or come from an earlier step. Ask the authors for them:
+Step 3 reads three tables from the folder `inputs/`. Two are there. The third comes from another project and is **not**
+included: ask the authors for it.
 
-| File | What it is |
-|---|---|
-| `all_gene_counts_CDS_feature_counts_all_transcripts.tsv` | Ribo-seq reads per transcript, used to pick the transcript with the best coverage |
-| `main_orf_CDS_5.57_corrected_changed_gene_id_with_merged.gtf` | CDS annotation with corrected gene IDs |
-| `appris_transcripts_data_Dmel.txt` | APPRIS principal isoforms ([appris.bioinfo.cnio.es](https://appris.bioinfo.cnio.es)) |
+| File | What it is | Included? |
+|---|---|---|
+| `all_gene_counts_CDS_feature_counts_all_transcripts.tsv.gz` | reads per transcript in each library, used to pick the transcript with the best coverage | yes |
+| `main_orf_CDS_5.57_corrected_changed_gene_id_with_merged.gtf.gz` | CDS annotation with corrected gene IDs | yes |
+| `appris_transcripts_data_Dmel.txt` | APPRIS principal isoforms ([appris.bioinfo.cnio.es](https://appris.bioinfo.cnio.es)) | no |
 
 ## Files
 
@@ -75,6 +76,7 @@ Three tables are **not** included, because they are too large or come from an ea
 |---|---|
 | `build_annotation.py` | makes the three regions; `--help` shows all options |
 | `select_one_transcript.R` | chooses one transcript per gene |
+| `inputs/` | two tables for the choice of transcripts |
 | `selenoproteins/` | three selenoprotein genes, whose lines were corrected by hand |
 
 ## What was tested

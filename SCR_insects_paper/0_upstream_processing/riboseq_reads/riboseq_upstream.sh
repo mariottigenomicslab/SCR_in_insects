@@ -12,7 +12,8 @@
 # Tools: upstream_tools.yml (cutadapt 2.8, FASTX-Toolkit, STAR 2.7.3a, Subread 2.0.1); psite needs Plastid 0.5.1.
 # Directory layout: $DATA_ROOT/<project>/fastq_links/{fastq.part,fastq_trimmed,fastq_trimmed_reverse,
 #   STAR_aligned_v2,BAM_files_v2,metagene,gene_counts}
-# Variables you set: DATA_ROOT; STAR_INDEX (align); PSITE_ROIS (psite); GTF_DIR (featurecounts); THREADS (default 12)
+# Variables you set: DATA_ROOT; STAR_INDEX (align); PSITE_ROIS (psite); THREADS (default 12)
+#   GTF_DIR (featurecounts; default: the folder featurecounts_annotation/ next to this script)
 # =============================================================================
 set -euo pipefail
 STEP=${1:?step}; P=${2:?project}; S=${3:?sample}
@@ -51,10 +52,10 @@ case "$STEP" in
         --count_files "./$S.bam" --aggregate) ;;
   featurecounts)  # Fig. 5 per-sample counts; -s 2 for GSE99920, -s 1 otherwise; no -M, so multi-mapping reads are NOT counted
     [ "$STRAND" != NA ] || { echo "no counting command was recorded for $P (not counted)" >&2; exit 1; }
-    G="${GTF_DIR:?set GTF_DIR}"; O="$D/gene_counts"; mkdir -p "$O"
+    G="$(cd "${GTF_DIR:-$HERE/featurecounts_annotation}" && pwd)"; O="$D/gene_counts"; mkdir -p "$O"
     for gtf in main_second_orf_CDS_appris_selected_one_transcript_per_gene_and_selenoproteins.gtf \
                114nt_downstream_second_stop_genomic_coordinate_corrected_selected_one_transcript_per_gene_selenoproteins.gtf; do
-      (cd "$D/BAM_files_v2" && featureCounts -t CDS "$S.bam" -a "$G/$gtf" -g transcript_id -s "$STRAND" -o "$O/$S.${gtf%.gtf}.counts")
+      (cd "$D/BAM_files_v2" && a="$G/$gtf"; [ -e "$a" ] || a="$a.gz"; featureCounts -t CDS "$S.bam" -a "$a" -g transcript_id -s "$STRAND" -o "$O/$S.${gtf%.gtf}.counts")
     done ;;
   *) echo "unknown step: $STEP" >&2; exit 1 ;;
 esac

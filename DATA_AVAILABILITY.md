@@ -74,8 +74,8 @@ script in `SCR_insects_paper/0_upstream_processing/stop_codon_mutations/` downlo
 | Full table of the peptide search | Figure 4 starts from an extract of it. The script and the proteins for building the search database are in `SCR_insects_paper/0_upstream_processing/proteomics_database/` |
 | Tables of accepted peptides of the entrapment test | the script is in `SCR_insects_paper/0_upstream_processing/proteomics_database/`, but without these tables the false discovery proportions **cannot be regenerated**; the values are given only in the paper |
 
-`score_components.tar.gz` contains another, separate list of stop codon variants, found in the Ribo-seq reads. The list
-and its script are in the release; the variant calls it starts from are not.
+`score_components.tar.gz` contains another, separate list of stop codon variants, found in the Ribo-seq reads. The list,
+its script and the variant calls it starts from (`SCR_insects_paper/1_input_data/generators/inputs/`) are in the release.
 
 ## 5. Terms of use
 

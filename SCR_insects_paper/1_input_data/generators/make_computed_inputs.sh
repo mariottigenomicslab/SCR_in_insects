@@ -17,7 +17,7 @@ OUT=$(mkdir -p "$(dirname "$2")" && cd "$(dirname "$2")" && pwd)/$(basename "$2"
 [ -e "$OUT" ] && { echo "STOP: $OUT exists (nothing is overwritten)"; exit 1; }
 mkdir -p "$OUT"; REL=$(pwd); GEN=$REL/1_input_data/generators; SHIP=$REL/$CI/$GROUP
 WPA=$(cd "$WP" && pwd)
-export R_LIBS_USER=${R_LIBS_USER:-$WPA/environments/R-lib/4.5}
+[ ! -d "$WPA/environments/R-lib/4.5" ] || export R_LIBS_USER=${R_LIBS_USER:-$WPA/environments/R-lib/4.5}
 RS="Rscript --vanilla"
 step() { echo "[$(date +%T)] $*"; }
 
@@ -32,18 +32,18 @@ compare() { local r
 case $GROUP in
 score_components)
   # C04 stop -> sense variants (from the authors' VCF of the stop codons), C09 codon usage (GC3, CAI), C18 screen hits.
-  # The scripts read their inputs through the original analysis folder's config/paths.R (author data), so they run from there.
+  # The scripts read their inputs through config/paths.R of the folder inputs/, so they run from there.
   step "C04, C09, C18 (seconds)"
-  ( cd "$WPA" && SCR_ROOT="$WPA" GEN_OUT="$OUT/c04" $RS "$GEN/score_components/c04_stop_variants.R" ) > "$OUT/c04.log" 2>&1
-  ( cd "$WPA" && SCR_ROOT="$WPA" SCR_C09_OUT="$OUT/c09" $RS "$GEN/score_components/c09_codon_usage.R" ) > "$OUT/c09.log" 2>&1
-  ( cd "$WPA" && SCR_ROOT="$WPA" SCREEN_T9="${SCREEN_T9:-$GEN/../../results/5_experiments/data/T9_screen.tsv.gz}" GEN_OUT="$OUT/c18" $RS "$GEN/score_components/c18_screening_hits.R" ) > "$OUT/c18.log" 2>&1
+  ( cd "$GEN/inputs" && SCR_ROOT="$WPA" GEN_OUT="$OUT/c04" $RS "$GEN/score_components/c04_stop_variants.R" ) > "$OUT/c04.log" 2>&1
+  ( cd "$GEN/inputs" && SCR_ROOT="$WPA" SCR_C09_OUT="$OUT/c09" $RS "$GEN/score_components/c09_codon_usage.R" ) > "$OUT/c09.log" 2>&1
+  ( cd "$GEN/inputs" && SCR_ROOT="$WPA" SCREEN_T9="${SCREEN_T9:-$GEN/../../results/5_experiments/data/T9_screen.tsv.gz}" GEN_OUT="$OUT/c18" $RS "$GEN/score_components/c18_screening_hits.R" ) > "$OUT/c18.log" 2>&1
   compare "$OUT/c04/stop_to_sense_genes.tsv"            stop_to_sense_genes.tsv
   compare "$OUT/c09/info_about_metrics_codon_usage.tsv" info_about_metrics_codon_usage.tsv
   compare "$OUT/c18/screening_hits_medium_vs_low.tsv"   screening_hits_medium_vs_low.tsv ;;
 cv_folds_reference)
-  # Folds from the model inputs they were made from (original analysis folder; corrected processing, all alignments).
+  # Folds from the model inputs they were made from (folder inputs/; corrected processing, all alignments).
   step "reference folds (seconds)"
-  $RS "$GEN/cv_folds_reference/make_reference_folds.R" "$WPA/results/versions/V04_marco/compute/c05_ml" "$OUT/folds.tsv" > "$OUT/folds.log" 2>&1
+  $RS "$GEN/cv_folds_reference/make_reference_folds.R" "$GEN/inputs" "$OUT/folds.tsv" > "$OUT/folds.log" 2>&1
   compare "$OUT/folds.tsv" folds.tsv ;;
 with_GSE99920)
   # The release's own steps 2 and 3 with GSE99920 kept (76 libraries instead of 67). ~25 min on 4 cores.
