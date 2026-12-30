@@ -48,8 +48,7 @@ Results go to `output/FigureS18/`.
 
 ## Source of the code
 
-`SCR_insects_paper/7_figures/supplementary/s18_scoring_metrics_page.R` (copy of the working project's
-`workflow/figures/suppl/s18_scoring_metrics_page.R`; port of the authors' `final_paper_figures.Rmd` l.866-896 and
+`SCR_insects_paper/7_figures/supplementary/s18_scoring_metrics_page.R` (port of the authors' `final_paper_figures.Rmd` l.866-896 and
 l.1117-1275). Only file paths and chunk boundaries differ. The "Canonical CDS / SCR extension" key was added on the
 published page; the production script draws it in R, and so does this notebook.
 

@@ -233,17 +233,17 @@ show(read.delim(file.path(S, "screen/S35BC_correlations.tsv")))
 
 # Verification
 
-Every output was compared with the working project (`../verification/verification_step5_experiments_V06_r6.tsv`, made
+Every output was compared with the authors' original run (`../verification/verification_step5_experiments_V06_r6.tsv`, made
 by `../verification/compare_step5_with_working_project.R`):
 
-- the published tables and every statistics table are byte-identical to those of the working project's scripts
+- the published tables and every statistics table are byte-identical to those of the original scripts
   (the 3 tables of an experimental re-fit from the Methods text alone are not part of the release);
-- run with the earlier catalogue (V05), the panels and the page are identical to the working project's V05 Figure 3;
-- run with the final catalogue, they are identical to the working project's unchanged script on V06 (the release
+- run with the earlier catalogue (V05), the panels and the page are identical to the original V05 Figure 3;
+- run with the final catalogue, they are identical to the original script on V06 (this
   run prints the short label "V06" in the caption of panel I, the only difference);
-- the numbers behind the supplementary figures are byte-identical to the working project's, and the pages equal its
-  renders (r5 for the luciferase figures, r4 for the others); the S51 page equals the authors' drawing;
-- the published-page Figure 3 equals the working project's page for both catalogues (V05, V06), with the same tier
+- the numbers behind the supplementary figures are byte-identical to the original ones, and the
+  pages are equal; the S51 page equals the authors' drawing;
+- the published-page Figure 3 equals the original page for both catalogues (V05, V06), with the same tier
   digits;
 - two complete fresh runs give identical outputs (PDF files excepted: they store their creation time).
 

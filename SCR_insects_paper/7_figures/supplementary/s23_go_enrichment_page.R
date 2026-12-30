@@ -12,7 +12,7 @@
 #            8,338 genes) - the ORIGINAL universe is reused for every version (user instruction 2026-12-03)
 #   test     clusterProfiler::enrichGO(keyType "ENSEMBL" = FlyBase IDs, ont BP, pvalueCutoff 0.05, qvalueCutoff 0.05,
 #            readable TRUE); simplify(cutoff 0.65, by p.adjust, select_fun min); pairwise_termsim; emapplot(showCategory 30)
-#   keep     (user request 2026-12-16, presentation change, DECISIONS S39) terms in KEEP_TERMS that are significant in the
+#   keep     (presentation change) terms in KEEP_TERMS that are significant in the
 #            full enrichment but were merged away by simplify() are put back and drawn in addition to the 30 top terms:
 #            GO:0045893 "positive regulation of DNA-templated transcription" (shown in v1 S23; in V06 its genes are a
 #            subset of two broader retained terms, so simplify dropped it). Enrichment statistics are unchanged.
@@ -61,7 +61,7 @@ note("terms re-added after simplify (KEEP_TERMS)", if (length(readd)) paste(read
 write.table(as.data.frame(es), file.path(out, "S23_GO_BP_high_simplified.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 note("terms after simplify(0.65) incl. re-added", nrow(as.data.frame(es))); note("terms drawn", length(show_terms))
 if (nrow(as.data.frame(es)) >= 2) {
-  # KEEP_TERMS placement (layout only, user request 2026-12-16, DECISIONS S39): emapplot's Kamada-Kawai layout reads the
+  # KEEP_TERMS placement (layout only): emapplot's Kamada-Kawai layout reads the
   # Jaccard weight as edge LENGTH, so a re-added term that nearly equals its parents is pushed far away. The layout is
   # computed as before (igraph::layout_with_kk, emapplot default) and only the re-added node(s) are then moved just below
   # the mean position of their linked terms (graph neighbours, Jaccard >= 0.2 = emapplot min_edge); no other node moves.

@@ -3,8 +3,8 @@ Shared P-site offset handling for the BAM-level scripts (c03a, c08, c10).
 
 faithful  : the original offset file as used in the published analysis, INCLUDING its `default` row
             (Plastid then maps every read length; lengths 28-35 use their curated offsets).
-corrected : decisions S4 + OQ54 - only the curated per-length offsets for 28-35 nt, after applying
-            config/p_offset_corrections.tsv (user-approved corrections from the offset plots; a length can be
+corrected : only the curated per-length offsets for 28-35 nt, after applying
+            config/p_offset_corrections.tsv (corrections from the offset plots; a length can be
             re-assigned or excluded). Reads of any other length - including excluded ones - are discarded.
 
 Plastid 0.5.1 VariableFivePrimeMapFactory can crash without a `default` key, so a placeholder default is

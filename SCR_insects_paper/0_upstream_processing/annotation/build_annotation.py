@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""C02 - rebuild the three-region annotation (bioRxiv v1, FAITHFUL mode).
+"""C02 - rebuild the three-region annotation (as published).
 
-Re-implements the chain documented in docs/analyses/C02_annotation.md
+Re-implements the original chain
 (steps A1-A4, B5-B11, D15-D19) in one standard-library script.
 
 Two original steps depended on M. Mariotti's MMlib (no longer importable here),
@@ -305,7 +305,7 @@ def write_derived(args, tx_gene, tx_loc, cds):
     with open(os.path.join(d, "3utrs_length"), "w") as fh:
         for tx, n in lens.items():
             fh.write(f"{n} {tx}\n")
-    # mrna_length / 5utr_length: the user made them from the FlyBase FASTA headers (length=);
+    # mrna_length / 5utr_length: originally made from the FlyBase FASTA headers (length=);
     # rebuilt here as summed exon / five_prime_UTR lengths per mRNA from the same release's GFF
     exon_len, utr5_len = read_gff.lengths
     with open(os.path.join(d, "mrna_length"), "w") as fh:

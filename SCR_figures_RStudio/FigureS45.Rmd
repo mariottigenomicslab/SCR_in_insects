@@ -26,7 +26,7 @@ codon and cell line. It lets you check that differences in rate are not caused b
 mean and standard error per luciferase, cell line and stop codon. Fluc is plotted in thousands, Rluc in millions.
 
 **Code:** release `5_experiments/7_suppl_luciferase_data.R` (section S45) and `8_suppl_luciferase_figures.R` (section
-S45) = working project `workflow/figures/suppl_wetlab/l10_*`, `l20_*` (ports of the authors' script, l.4368-4510).
+S45) (ports of the authors' script, l.4368-4510).
 Level: readings given (T12); selection, summary and plot **recomputed**. The points are jittered with a fixed seed.
 
 # Setup

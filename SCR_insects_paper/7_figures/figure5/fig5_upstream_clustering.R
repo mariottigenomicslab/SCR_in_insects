@@ -1,4 +1,4 @@
-# bioRxiv v1 Figure 5 upstream: per-sample SCR calls, gene/sample matrix, Ward clustering, cluster table and annotations
+# Figure 5: per-sample SCR calls, gene/sample matrix, Ward clustering, cluster table and annotations
 # (+ Supp. Fig. S35 SCR-rate heatmap). Writes matirx_for_heatmap_8_and_more_version2.tsv, row_/col_annotation_8_and_more_version2.tsv,
 # cluster_table_new_version.csv (+ PDFs) to the working directory.
 # FAITHFUL EXTRACT of R/Readthrough_project/hetmap_and_bootstrap.Rmd (2026-06-04; md5 3771b7a8c7213335c2017bba1ffe23f3),
@@ -7,7 +7,7 @@
 # session); (2) input paths -> UP_DIR / REF_DIR; (3) unused library(vegan) commented out; (4) dead non_rt line commented out;
 # (5) session objects re-created: flybase_scr_genes_converted_to_old_version (file), universe (GO background);
 # (6) clusters_rev (plot order only); (7) conserved annotation = updated SCR set (see below); (8) chunk-3 re-read of the
-# plastid table disabled. Changes 7-8 reconstruct the published state; evidence in docs/OPEN_QUESTIONS.md (OQ60). Run via workflow/figures/run_fig5_v1.sh.
+# plastid table disabled. Changes 7-8 reproduce the published state. Run via workflow/figures/run_fig5_v1.sh.
 FIG5_TB <- as.numeric(strsplit(Sys.getenv("FIG5_TIER_BOUNDARIES", "12,8,4"), ",")[[1]]); stopifnot(length(FIG5_TB) == 3)   # tier boundaries (default = published 12/8/4; V05: 12,9,6)
 # number of gene clusters (heatmap rows) and sample groups (columns); defaults = published 8 and 5 (user 2026-12-04: option 7 / 4)
 FIG5_K_GENES <- as.integer(Sys.getenv("FIG5_K_GENES", "8")); FIG5_K_SAMPLES <- as.integer(Sys.getenv("FIG5_K_SAMPLES", "5"))

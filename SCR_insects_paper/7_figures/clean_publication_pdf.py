@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make a figure PDF publication-clean, in place (user request 2026-12-22; layout only, no data change):
+"""Make a figure PDF publication-clean, in place (layout only, no data change):
   1. remove the orange-red page frame inherited from the old Illustrator "A4 frame" base pages;
   2. drop the Illustrator private data (/PieceInfo), so Illustrator reads the PDF that is shown, not an older copy;
   3. crop the page (MediaBox = CropBox) to the drawn content plus MARGIN pt.

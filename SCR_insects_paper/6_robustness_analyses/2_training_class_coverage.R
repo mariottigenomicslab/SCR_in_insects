@@ -17,8 +17,6 @@
 # Env R03_METAGENE_ONLY=1: only S05/S07, from a --training-only metagene table (r03_training_class_metagene.py --match gene
 #   --training-only) -> S07_metagene_training_only.{pdf,png}; ultrastop dropped from the 2nd-stop window (no extension
 #   by definition; the few genes there have one only in another isoform), as in Fig. 1F.
-# Provenance (release): copy of the working project's workflow/figures/r03_training_class_coverage.R; the only change:
-#   a first argument "-" skips S05/S07 (S06 and its tests need only the feature table and the training genes).
 # Usage: Rscript --vanilla 6_robustness_analyses/2_training_class_coverage.R <figure_data_S05_metagene.tsv | ->
 #          <feature_table.tsv> <training_genes.tsv> <out_dir> <version label> [gene_sets.tsv]
 # Outputs (out_dir): S05_metagene_training_classes.{pdf,png}, S06_training_class_coverage.{pdf,png},

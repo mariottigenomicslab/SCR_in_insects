@@ -1649,7 +1649,7 @@ Rscript --vanilla -e &#39;rmarkdown::render(&quot;6_robustness_analyses/6_robust
 #   S06  is the negative training class (ultrastop genes) confounded with expression?
 #   S03   how much do the predictions change when GSE99920 is included? The comparison run
 #         (&quot;with GSE99920&quot;) is the same pipeline (uniquely mapped reads, same folds) on all 76 libraries; it is read from
-#         the working project (WITH_* below), as for the second block of Supplementary Table T2 (step 8).
+#         the original analysis folder (WITH_* below), as for the second block of Supplementary Table T2 (step 8).
 # =============================================================================
 set -euo pipefail
 cd &quot;$(dirname &quot;$0&quot;)/..&quot;
@@ -1713,15 +1713,13 @@ step &quot;done: $O/figures&quot;</code></pre>
 #   permuted separately, preserving its marginal frequency; 1,000 permutations, seed 20261126).
 #   Observed above null means the removed information is largely redundant with other components.
 #
-# Provenance (release): copy of the working project&#39;s workflow/scripts/r02_score_component_sensitivity.R; the only
-#   change: both arguments are required (the working-project defaults and config/paths.R are gone).
 # Input  : the catalogue (step 3: results/3_readthrough_prediction/catalogue/scored_candidates_T3.tsv)
 # Outputs: &lt;out_dir&gt;/{component_correlation_spearman.tsv, lofo_individual.tsv, lofo_group.tsv, figure_data_S10.tsv,
 #          S10_component_dependence.pdf/.png (draft drawing; the paper figure is drawn by 5_robustness_figures.R)}
 # Usage  : Rscript --vanilla 6_robustness_analyses/1_score_component_dependence.R &lt;scored_candidates_T3.tsv&gt; &lt;out_dir&gt;
 # =============================================================================
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2) })
-args &lt;- commandArgs(TRUE); stopifnot(length(args) == 2)   # release: both arguments required (no working-project defaults)
+args &lt;- commandArgs(TRUE); stopifnot(length(args) == 2)   # both arguments are required
 out &lt;- if (length(args)) args[2] else file.path(SCR_ROOT, &quot;results/sensitivity/R02_score_LOFO&quot;)
 if (length(args) &amp;&amp; dir.exists(out)) stop(&quot;exists, refusing to overwrite: &quot;, out)
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
@@ -1808,8 +1806,6 @@ message(&quot;R02 done&quot;)</code></pre>
 # Env R03_METAGENE_ONLY=1: only S05/S07, from a --training-only metagene table (r03_training_class_metagene.py --match gene
 #   --training-only) -&gt; S07_metagene_training_only.{pdf,png}; ultrastop dropped from the 2nd-stop window (no extension
 #   by definition; the few genes there have one only in another isoform), as in Fig. 1F.
-# Provenance (release): copy of the working project&#39;s workflow/figures/r03_training_class_coverage.R; the only change:
-#   a first argument &quot;-&quot; skips S05/S07 (S06 and its tests need only the feature table and the training genes).
 # Usage: Rscript --vanilla 6_robustness_analyses/2_training_class_coverage.R &lt;figure_data_S05_metagene.tsv | -&gt;
 #          &lt;feature_table.tsv&gt; &lt;training_genes.tsv&gt; &lt;out_dir&gt; &lt;version label&gt; [gene_sets.tsv]
 # Outputs (out_dir): S05_metagene_training_classes.{pdf,png}, S06_training_class_coverage.{pdf,png},
@@ -1915,11 +1911,6 @@ message(&quot;R03 done: &quot;, out)</code></pre>
 #     accuracy, sensitivity, specificity per model and repeat over each run&#39;s training population (labelled genes
 #     with extension reads in that run), then mean (SD) over the 5 repeats; also on the genes common to both runs.
 #
-# Provenance (release): generalisation of the working project&#39;s workflow/scripts/r01_v05_compare.R (whose run paths
-#   were fixed to the V05 runs) to any pair of runs given as arguments; the feature matrix comes from
-#   3_readthrough_prediction/lib_prediction.R load_inputs (copy of the same fsc_lib.R load_fsc code). Output files
-#   renamed: A1w_features_&lt;run&gt; -&gt; classifier_features_&lt;run&gt;, T2_additional2_classifier_heldout -&gt; classifier_heldout_with_without.
-#   Held-out tables with a &#39;strategy&#39; column (working-project format) are restricted to strategy A1w.
 # Usage (from SCR_insects_paper/):
 #   Rscript --vanilla 6_robustness_analyses/3_with_vs_without_GSE99920_inputs.R &lt;out_dir&gt;
 #     &lt;with: model_inputs dir&gt; &lt;with: heldout_probs.tsv.gz&gt; &lt;with: folds.tsv&gt;
@@ -1971,7 +1962,7 @@ writeLines(capture.output(sessionInfo()), file.path(out, &quot;sessionInfo.txt&q
 suppressPackageStartupMessages({ library(ggplot2); library(dplyr); library(tidyr); library(ggvenn); library(gridExtra); library(grid) })
 a &lt;- commandArgs(TRUE); stopifnot(length(a) == 5); out &lt;- a[5]; dir.create(out, recursive = TRUE, showWarnings = FALSE)
 w &lt;- function(x, f) write.table(x, file.path(out, f), sep = &quot;\t&quot;, quote = FALSE, row.names = FALSE)
-TEAL &lt;- &quot;#287D8E&quot;; ORANGE &lt;- &quot;#D95F02&quot;; FS &lt;- 7.5   # colours of the user&#39;s chen2017 comparison script
+TEAL &lt;- &quot;#287D8E&quot;; ORANGE &lt;- &quot;#D95F02&quot;; FS &lt;- 7.5   # colours of the authors&#39; chen2017 comparison script
 TIERS &lt;- c(&quot;Not predicted&quot;, &quot;Tier 4&quot;, &quot;Tier 3&quot;, &quot;Tier 2&quot;, &quot;Tier 1&quot;)
 rd &lt;- function(f) { d &lt;- read.delim(f, stringsAsFactors = FALSE)
   d$tier &lt;- if (&quot;tier_group&quot; %in% names(d)) sub(&quot;tier&quot;, &quot;Tier &quot;, d$tier_group) else
@@ -2005,7 +1996,7 @@ w(dC, &quot;compare_C_score_pairs.tsv&quot;)
 sh &lt;- u[u$final_score.with &gt; 0 &amp; u$final_score.without &gt; 0, ]; fit &lt;- lm(final_score.without ~ final_score.with, sh)
 xl &lt;- c(&quot;Not\npredicted&quot;, 1:SMAX)
 pC &lt;- ggplot(dC, aes(final_score.with, final_score.without)) + geom_abline(linetype = &quot;dashed&quot;, colour = &quot;grey50&quot;, linewidth = 0.3) +
-  geom_count(data = u, aes(size = after_stat(n)), colour = TEAL, alpha = 0.8) +              # as in the user&#39;s script
+  geom_count(data = u, aes(size = after_stat(n)), colour = TEAL, alpha = 0.8) +              # as in the authors&#39; script
   geom_smooth(data = sh, method = &quot;lm&quot;, formula = y ~ x, se = FALSE, colour = ORANGE, linewidth = 0.6) +   # fit on genes predicted in both
   scale_size_area(max_size = 3.2, breaks = c(40, 80, 120), name = &quot;N of transcripts&quot;) +
   scale_x_continuous(breaks = 0:SMAX, labels = xl) + scale_y_continuous(breaks = 0:SMAX, labels = xl) + coord_fixed() +

@@ -28,8 +28,7 @@ the known SCR motif CA(A/G)N(U/C/G)A (14) (Supplementary Figure S36)".
 (`current_stop_codon_index`); the stop is nucleotides index+1..index+3. The script checks that this equals the stop
 codon column of T9.
 
-**Code:** release `5_experiments/9_suppl_screen_data.R` (section S36) and `10_suppl_screen_figures.R` (section S36),
-copies of the working project's `workflow/figures/suppl_wetlab/l30_screen_suppl_data.R` and `l40_screen_suppl_plots.R`.
+**Code:** release `5_experiments/9_suppl_screen_data.R` (section S36) and `10_suppl_screen_figures.R` (section S36).
 The original plotting code of the screen supplementary figures was not found; the production scripts **reconstruct**
 them from the legends and Suppl. Table T9 (choices listed in the script headers).
 Level: insert sequences given (T9); windows, sets and logos **recomputed**.

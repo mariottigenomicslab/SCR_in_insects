@@ -7,7 +7,7 @@ The original hand-made files are not available:
 - `selenoproteins_region_downstream_second_orf.gtf`;
 - the in-place edits.
 
-The lines here were therefore **extracted verbatim**, with `grep`, from the published GTFs in `Readthrough_in_insects/genome_annotation_files/` (2026-12-02, with the user's approval). Each file and its source:
+The lines here were therefore **extracted verbatim**, with `grep`, from the published GTFs in `Readthrough_in_insects/genome_annotation_files/`. Each file and its source:
 
 | File | Extracted from |
 |---|---|

@@ -9,7 +9,7 @@
 suppressPackageStartupMessages({ library(ggplot2); library(dplyr); library(tidyr); library(ggvenn); library(gridExtra); library(grid) })
 a <- commandArgs(TRUE); stopifnot(length(a) == 5); out <- a[5]; dir.create(out, recursive = TRUE, showWarnings = FALSE)
 w <- function(x, f) write.table(x, file.path(out, f), sep = "\t", quote = FALSE, row.names = FALSE)
-TEAL <- "#287D8E"; ORANGE <- "#D95F02"; FS <- 7.5   # colours of the user's chen2017 comparison script
+TEAL <- "#287D8E"; ORANGE <- "#D95F02"; FS <- 7.5   # colours of the authors' chen2017 comparison script
 TIERS <- c("Not predicted", "Tier 4", "Tier 3", "Tier 2", "Tier 1")
 rd <- function(f) { d <- read.delim(f, stringsAsFactors = FALSE)
   d$tier <- if ("tier_group" %in% names(d)) sub("tier", "Tier ", d$tier_group) else
@@ -43,7 +43,7 @@ w(dC, "compare_C_score_pairs.tsv")
 sh <- u[u$final_score.with > 0 & u$final_score.without > 0, ]; fit <- lm(final_score.without ~ final_score.with, sh)
 xl <- c("Not\npredicted", 1:SMAX)
 pC <- ggplot(dC, aes(final_score.with, final_score.without)) + geom_abline(linetype = "dashed", colour = "grey50", linewidth = 0.3) +
-  geom_count(data = u, aes(size = after_stat(n)), colour = TEAL, alpha = 0.8) +              # as in the user's script
+  geom_count(data = u, aes(size = after_stat(n)), colour = TEAL, alpha = 0.8) +              # as in the authors' script
   geom_smooth(data = sh, method = "lm", formula = y ~ x, se = FALSE, colour = ORANGE, linewidth = 0.6) +   # fit on genes predicted in both
   scale_size_area(max_size = 3.2, breaks = c(40, 80, 120), name = "N of transcripts") +
   scale_x_continuous(breaks = 0:SMAX, labels = xl) + scale_y_continuous(breaks = 0:SMAX, labels = xl) + coord_fixed() +

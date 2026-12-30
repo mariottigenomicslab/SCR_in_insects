@@ -1,9 +1,7 @@
 #!/usr/bin/env Rscript
-# RELEASE COPY of workflow/figures/suppl_wetlab/l60_s33_mismatch_plot.R (working project). Change: paths are arguments
-#   (data folder of script 11, figure folder); the analysis code is unchanged (behaviour-preserving refactor).
 # =============================================================================
 # Supplementary Figure S47 - step 60: plot (faithful port of the ggplot code of final_paper_figures.Rmd l.13600-13700).
-# Category: bioRxiv v1 original analysis. Change class: plotting only (font sizes scaled to page size).
+# Plotting only (font sizes scaled to page size).
 # Usage: Rscript l60_s33_mismatch_plot.R <repo_root> <RUN>  -> results/suppl_wetlab/figures/<RUN>/S47.{pdf,png}
 # =============================================================================
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(patchwork) })

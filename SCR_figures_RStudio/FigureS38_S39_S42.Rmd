@@ -56,9 +56,7 @@ A, as run, used unpaired tests for all comparisons (its paired branch is comment
 ## Code source and levels
 
 Code: release `SCR_insects_paper/5_experiments/1_build_screen_inputs.R` (T12 part), `7_suppl_luciferase_data.R`
-(sections S38/S39/S42) and `8_suppl_luciferase_figures.R` (bar panels). These are copies of the working project's
-`workflow/fig3_screen_luciferase/00_extract_tables.R`, `workflow/figures/suppl_wetlab/l10_luciferase_suppl_data.R` and
-`l20_luciferase_suppl_plots.R`, themselves ports of the authors' `all_luciferase_table_with_raw_values.R`. The same
+(sections S38/S39/S42) and `8_suppl_luciferase_figures.R` (bar panels). These are ports of the authors' `all_luciferase_table_with_raw_values.R`. The same
 table-reading code is used by the S44, S45 and S49 notebooks (duplicated on purpose, so that each notebook runs alone).
 
 | Data | Level |

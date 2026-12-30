@@ -3,7 +3,7 @@
 # with SCR detected in >= 2 samples (assigned to the nearest cluster). Colours as Figure 1B/D. Classifier-rejected genes are not shown:
 # the background read model was fitted on all of them, so their detections are not an independent control (authors' decision 2026-12-18).
 # Copy of workflow/figures/suppl/s_fig5_background_page.R. The reference-gene counts are shipped data (1_input_data/computed/figure5_calls.tar.gz,
-# background_per_cluster.tsv); their calculation is in the working project (workflow/analysis/fig5_scr_calls), not in this release.
+# background_per_cluster.tsv); their calculation is in the original analysis folder (workflow/analysis/fig5_scr_calls), not in this release.
 # Usage: Rscript --vanilla extra_figure5_background_page.R <out_dir> <tag> <calls> <figure5_two_block_tables>
 suppressPackageStartupMessages({ library(data.table); library(ggplot2) })
 a <- commandArgs(TRUE); stopifnot(length(a) == 4); OUT <- a[1]; dir.create(OUT, showWarnings = FALSE, recursive = TRUE)

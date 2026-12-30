@@ -1,11 +1,9 @@
 #!/usr/bin/env Rscript
-# RELEASE COPY of workflow/figures/suppl_wetlab/l20_luciferase_suppl_plots.R (working project). Change: paths are arguments
-#   (data folder of script 7, figure folder); the analysis code is unchanged (behaviour-preserving refactor).
 # =============================================================================
 # Supplementary Figures S38, S39, S42, S44, S45, S49 - step 20: plots from the tables of l10_luciferase_suppl_data.R.
-# Category: bioRxiv v1 original analysis (wet lab). Change class: plotting only (faithful port of the ggplot code in
+# Plotting only (same ggplot code as in the authors'
 #   all_luciferase_table_with_raw_values.R; brackets drawn with geom_segment instead of ggpubr::stat_pvalue_manual,
-#   which is not in the project library; published hand edits such as panel letters are approximated).
+#   which is not needed; published hand edits such as panel letters are approximated).
 # Usage: Rscript l20_luciferase_suppl_plots.R <repo_root> <RUN>   -> results/suppl_wetlab/figures/<RUN>/ (never overwrites)
 # =============================================================================
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(patchwork); library(ggrepel) })

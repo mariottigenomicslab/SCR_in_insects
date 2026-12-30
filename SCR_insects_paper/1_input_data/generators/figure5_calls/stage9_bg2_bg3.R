@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Copy of the working project's workflow/analysis/fig5_scr_calls/fig5_stage9_background_adjusted_calls/stage9_bg2_bg3.R; changed: file paths, and left out: the draft plot and printed summaries. Run by run.sh (from <out>/work).
+# Run by run.sh (from <out>/work).
 # Stage 9 BG2/BG3 (EXPLORATORY): negative-binomial background for extension footprint counts (mgcv::bam, nb(), discrete = TRUE), fitted on negative-population rows
 # INCLUDING zeros: n_ext ~ library + s(log CDS FPKM) + s(log extension length) + offset(log length + log effective depth). Score = 1 - P(N >= n_obs).
 # BG2 = REF call + NB score > q;  BG3 = NB score > q + coverage, drop-off, footprint-position and FPKM>=0.1 criteria, WITHOUT the learned SCR-rate bounds.

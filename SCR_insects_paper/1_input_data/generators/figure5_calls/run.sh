@@ -9,7 +9,7 @@
 # Output  <out>/figure5_calls/  the 11 rebuilt files;  <out>/COMPARISON.tsv  comparison with the shipped files;
 #         <out>/work/  intermediate tables (chain/) and links to the inputs (inputs/);  <out>/logs/
 # Cores   CORES=n limits the run to n cores (default 2). The model fit always asks for 4 threads, as in the original run.
-# The steps keep the stage numbers of the working project (workflow/analysis/fig5_scr_calls); see README.md in this folder.
+# The steps keep the stage numbers of the original analysis folder (workflow/analysis/fig5_scr_calls); see README.md in this folder.
 # =============================================================================
 set -euo pipefail
 [ $# -eq 1 ] || { sed -n 6,13p "$0"; exit 1; }
@@ -30,7 +30,7 @@ RS="Rscript --vanilla"; LOG=$OUT/logs; mkdir -p "$LOG" "$OUT/work"; cd "$OUT/wor
 step() { echo "[$(date +%T)] $*"; }
 run() { local l=$1; shift; "$@" > "$LOG/$l.log" 2>&1 || { echo "FAILED: $l (see $LOG/$l.log)"; tail -5 "$LOG/$l.log"; exit 1; }; }
 
-# ---- inputs (links; folder names as in the working project) ----
+# ---- inputs (links; folder names as in the original analysis folder) ----
 FW=inputs/figures/fig5_work_k7s4_SELML_sepnorm_annot; C21=inputs/compute/c21_fig5; S6=chain/fig5_stage6_tier_filter; S7=chain/fig5_stage7_call_confidence/ultrastop
 mkdir -p $C21/in inputs/tables/{c05_ml,c06_scoring} $FW/{ref,upstream} chain/{first_pass,s9tmp} $S6/{tables,work/upstream_full} $S7/{work,tables} two_block/{tables,figures}
 for s in 9_background_adjusted_calls 10_BG3_heatmaps 13_final_states 15_length_GAM_uniform_filter 19_background_reliability; do mkdir -p chain/fig5_stage$s/{tables,figures}; done

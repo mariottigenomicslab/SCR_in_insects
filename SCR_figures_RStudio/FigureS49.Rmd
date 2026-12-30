@@ -33,7 +33,7 @@ sense controls, while SCR constructs showed similar (C2C12) or slightly elevated
 for panels C and D (legend; this exclusion was done outside the saved script and is applied by the port).
 
 **Code:** release `5_experiments/7_suppl_luciferase_data.R` (section S49) and `8_suppl_luciferase_figures.R` (section
-S49) = working project `workflow/figures/suppl_wetlab/l10_*`, `l20_*` (ports of the authors' script, l.2725-3400).
+S49) (ports of the authors' script, l.2725-3400).
 Level: readings given (T12); ratios, tests and plot **recomputed**.
 
 # Setup

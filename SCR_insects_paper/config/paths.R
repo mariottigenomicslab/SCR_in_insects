@@ -3,11 +3,11 @@
 # All paths are relative to the folder SCR_insects_paper/ (the scripts are always run from there).
 #
 # Author inputs (annotation, conservation tables, DeepLoc, ...) are read from 1_input_data/source/, which has the
-# same folder layout as the original working project (data/inputs/..., config/...). It comes with the release archive
+# same folder layout as the original analysis folder (data/inputs/..., config/...). It comes with the release archive
 # (made by 1_input_data/package_author_inputs.sh). The 463 MB fig5_upstream gene-count table is not
 # needed: the S10 gene universe taken from it is shipped in 1_input_data/annotation/.
 # =============================================================================
-WP <- "1_input_data/source"   # mirror of the inputs, layout of the original working project
+WP <- "1_input_data/source"   # mirror of the inputs, layout of the original analysis folder
 # computed inputs shipped as data (1_input_data/computed/*.tar.gz), unpacked and checked on first use; to use inputs
 # you rebuilt yourself (1_input_data/generators/), point the entries below to them
 CI <- "1_input_data/computed_unpacked"
@@ -34,14 +34,14 @@ INPUTS <- list(
 )
 # ---- which analysis -------------------------------------------------------------------------------------------
 # V06 (default) = the final analysis of the revised paper: uniquely mapped reads (NH = 1) of the 67 libraries
-#   without GSE99920 (DECISIONS S24). Its Ribo-seq inputs differ from V05 only in the per-gene features and the
+#   without GSE99920. Its Ribo-seq inputs differ from V05 only in the per-gene features and the
 #   stop-codon read tables; the cross-validation reuses the reference fold assignment (the V05 folds) restricted to
 #   the labelled genes present (as workflow/scripts/v05_without_Chen.R).
-# V05 = the earlier final analysis (all reads, 76 libraries); kept to verify the chain against the working project.
+# V05 = the earlier final analysis (all reads, 76 libraries); kept to verify the chain against the original analysis folder.
 ANALYSIS <- Sys.getenv("SCR_ANALYSIS", "V06")
 stopifnot(ANALYSIS %in% c("V05", "V06"))
 if (ANALYSIS == "V05") {   # the V05 step-2 tables are not part of the release; give the folder of a project that has them
-  V5 <- Sys.getenv("SCR_V05_ROOT", ""); if (!nzchar(V5)) stop("SCR_ANALYSIS=V05 needs SCR_V05_ROOT (a working project with results/common/corrected_processing)")
+  V5 <- Sys.getenv("SCR_V05_ROOT", ""); if (!nzchar(V5)) stop("SCR_ANALYSIS=V05 needs SCR_V05_ROOT (an original analysis folder with results/common/corrected_processing)")
   for (n in c("features_all", "features_ultrastop", "stop_spanning_reads", "second_stop_peak"))
     INPUTS[[n]] <- sub(paste0("^", WP), V5, INPUTS[[n]])
 }

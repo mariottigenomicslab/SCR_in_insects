@@ -37,9 +37,9 @@ dunn <- unique(as.character(ann$Gene.ID[!is.na(ann$Transcript.ID.Dunn2013) & ann
 bg <- unique(read.delim(file.path(WP, "data/inputs/curated_repo/tables/CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv"),
                         header = FALSE, stringsAsFactors = FALSE)$V2)
 # Gene universe for the Fisher tests of panels C-D (env S08_UNIVERSE; default "all" = published behaviour).
-# "catalogue" (user decisions 2026-12-16): the Venn diagrams keep the FULL published lists (exact Jungreis-Dunn overlap, as in
+# "catalogue": the Venn diagrams keep the FULL published lists (exact Jungreis-Dunn overlap, as in
 # Dunn et al.); only the Fisher tests are done within the genes that could enter the catalogue, i.e. genes of the ML matrix that pass the
-# catalogue rule of DECISIONS S21 (mean canonical-CDS Ribo-Seq density >= 1e-3; conserved SCR genes exempt, conserved =
+# catalogue rule of the paper (mean canonical-CDS Ribo-Seq density >= 1e-3; conserved SCR genes exempt, conserved =
 # the pipeline label Jungreis_detected_Ribo_detected == YES of the ML matrix). C-D deliberately draw the PUBLISHED lists
 # (Jungreis 2016: 327 genes; Dunn), since they compare papers; the pipeline conserved set was updated later (user 2026-12-16). The Jungreis and
 # Dunn lists are intersected with it inside fisher_ov() only, and the Fisher background is the universe; the current-study sets lie inside it.

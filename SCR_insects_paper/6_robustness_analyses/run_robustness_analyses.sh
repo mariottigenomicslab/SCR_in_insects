@@ -16,7 +16,7 @@
 #   S06  is the negative training class (ultrastop genes) confounded with expression?
 #   S03   how much do the predictions change when GSE99920 is included? The comparison run
 #         ("with GSE99920") is the same pipeline (uniquely mapped reads, same folds) on all 76 libraries; it is read from
-#         the working project (WITH_* below), as for the second block of Supplementary Table T2 (step 8).
+#         the original analysis folder (WITH_* below), as for the second block of Supplementary Table T2 (step 8).
 # =============================================================================
 set -euo pipefail
 cd "$(dirname "$0")/.."

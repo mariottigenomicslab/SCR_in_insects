@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Raw P-site counts of the region behind each extension (at most 114 nt; drop-off control), per gene and library, from the shipped
 per-library P-site profiles (riboseq_unique_counts/c03/all): sum of the region (RPM) x mapped alignments / 1e6.
-Same calculation as the 114nt table (variant V2) of the working project's workflow/scripts/c21_counts_from_c03.py. That script also
+Same calculation as the 114nt table (variant V2) of the original analysis folder's workflow/scripts/c21_counts_from_c03.py. That script also
 drops genes that are absent from an older table; here all genes are written and u2_ultrastop_metrics_calls.R keeps those of the FPKM table.
 The columns Chr, Start, End and Strand, which u2 discards, are written empty.
 Usage: python -I downstream_counts.py <c03/all> <out.tsv>"""

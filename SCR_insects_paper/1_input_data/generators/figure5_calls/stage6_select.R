@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Copy of the working project's workflow/analysis/fig5_scr_calls/fig5_stage6_tier_filter/stage6_select.R; changed: file paths. Run by run.sh (from <out>/work).
+# Run by run.sh (from <out>/work).
 # Stage 6 step 1: tier-dependent inclusion on the FULL per-sample matrix (c_full_prefilter.rds, V06 calls unchanged).
 # T1 (score>=12): >=1 SCR library; T2 (9<=score<12): >=3 SCR libraries; + all screening hits (1rep/2reps) and validated genes.
 suppressPackageStartupMessages({ library(dplyr); library(org.Dm.eg.db) })

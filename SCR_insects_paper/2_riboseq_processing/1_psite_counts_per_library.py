@@ -14,7 +14,7 @@ Differences in IMPLEMENTATION only (not in results): each BAM is opened once and
 quantified in one pass; region annotations are loaded once; no temporary GTFs are written; outputs are
 compact per-sample chunk files instead of one 10-GB pickled object array.
 
-Modes (docs/DECISIONS.md S3-S5)
+Modes
     faithful   original behaviour, used to VALIDATE the reimplementation against the published features:
                - non-Chen: VariableFivePrimeMapFactory from the offset file INCLUDING its `default` row
                  (Plastid then maps all read lengths; lengths 28-35 use their curated offsets)
@@ -59,7 +59,7 @@ ap.add_argument("--duplicates", default="config/excluded_duplicate_samples.tsv")
 ap.add_argument("--offset-corrections", default="config/p_offset_corrections.tsv")
 ap.add_argument("--annot-dir", default="data/inputs/curated_repo/genome_annotation_files")
 ap.add_argument("--unique-only", action="store_true",
-                help="keep only uniquely mapped reads (NH tag == 1), as featureCounts does by default (OQ63; user-approved option 2026-12-02). Off by default: published and existing corrected runs are unchanged. Normalisation total is not affected (Plastid index total)")
+                help="keep only uniquely mapped reads (NH tag == 1), as featureCounts does by default (used for the paper). Off by default: published and existing corrected runs are unchanged. Normalisation total is not affected (Plastid index total)")
 a = ap.parse_args()
 CORR = load_corrections(a.offset_corrections)
 log = lambda *m: print(time.strftime("%H:%M:%S"), *m, file=sys.stderr, flush=True)
@@ -102,9 +102,9 @@ def make_array(project, sample):
         else:
             rule = "center12_all_lengths"
     else:
-        off = read_offsets(a.offsets_dir, project, sample, a.mode, CORR)   # corrected: S4 + OQ54 corrections
+        off = read_offsets(a.offsets_dir, project, sample, a.mode, CORR)
         rule = apply_psite_mapping(ga, off, a.mode)
-    if a.unique_only:                              # OQ63: drop multi-mapped reads and their secondary copies
+    if a.unique_only:                              # drop multi-mapped reads and their secondary copies
         ga.add_filter("unique", lambda read: read.has_tag("NH") and read.get_tag("NH") == 1)
         rule += "+NH1"
     ga.set_normalize(True)

@@ -50,8 +50,7 @@ Results go to `output/FigureS17/`.
 
 ## Source of the code
 
-`SCR_insects_paper/7_figures/supplementary/s17_features_by_model_support_page.R` (copy of the working project's
-`workflow/figures/suppl/s17_features_by_model_support_page.R`; port of the authors' `ML_final_version_very_final.R`
+`SCR_insects_paper/7_figures/supplementary/s17_features_by_model_support_page.R` (port of the authors' `ML_final_version_very_final.R`
 l.821-969). Run in the release with the setting `cds_gini = raw` (authors' decision S25: show the raw CDS Gini, the one the
 models use). Calculations unchanged; only the file paths and chunk boundaries differ.
 

@@ -1,4 +1,4 @@
-# C02 - one transcript per gene (bioRxiv v1, FAITHFUL extraction).
+# C02 - one transcript per gene (as published).
 #
 # Source: selection_one_transcript_per_gene.Rmd, chunks at lines 174-622
 #   (extracted from the authors' notebook;

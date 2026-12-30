@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Copy of the working project's workflow/analysis/fig5_scr_calls/fig5_stage9_background_adjusted_calls/stage9_bg1_percentile.R; changed: file paths, and left out: the evaluation after the scores. Run by run.sh (from <out>/work).
+# Run by run.sh (from <out>/work).
 # Stage 9 (EXPLORATORY), BG1 only: REF call AND extension signal above an empirical background percentile (90/95/99 %).
 # Background = negative-population rows INCLUDING zero counts, stratified by library x CDS-density bin x extension-length bin (fallbacks:
 # sample category, then pooled when a cell has < MINC rows). Signal = RT_rate (extension density relative to CDS; depth-normalised by construction).

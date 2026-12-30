@@ -1,16 +1,16 @@
-"""Figure 5 (bioRxiv v1; revision Fig. 4) in the published layout.
+"""Figure 5 in the published layout.
 
-Reference = the final Illustrator composite docs/manuscript/figures_original/fig4_MM.3.pdf (vector, user-supplied 2026-12-03;
-same artboard as the bioRxiv v1 p. 22 image, 482.25 x 458.37 pt, which remains available with FIG5_BASE=raster). The published figure = the script panels scaled in
+Reference = the final Illustrator composite docs/manuscript/figures_original/fig4_MM.3.pdf (vector, from the authors;
+same artboard as the image on p. 22 of the preprint, 482.25 x 458.37 pt, which remains available with FIG5_BASE=raster). The published figure = the script panels scaled in
 Illustrator (heatmap and violins 67.0 %, tracks 50.2 %; measured by fig5_register.py, NCC 0.90-0.98 for the main pieces)
 plus hand-made elements: legends, track headers, grey cluster bars with circled numbers, the red interpretation inset,
-the curated GO terms, gene names coloured by screening outcome, hand-placed track summary labels (OQ60).
+the curated GO terms, gene names coloured by screening outcome, hand-placed track summary labels.
 
 Method: the reference image is the base layer; every piece in the placements file is masked out of it (white) and redrawn
 as VECTOR from this version's panel PDF at the measured position/scale, clipped to its box. Composition is one PostScript
 program run through Ghostscript (pdfwrite): each panel is converted to EPS (eps2write) and placed inside save/restore with
 an explicit clip (a clip set before a PDF page is reset by the PDF interpreter; EPS embedding is not).
-Hand-made elements stay from the reference image; for versions other than bioRxiv v1 the data-dependent ones (cluster
+Hand-made elements stay from the reference image; for other versions the data-dependent ones (cluster
 bars/numbers, interpretation inset, GO terms, gene-name colours, track summary labels) must be reviewed by the authors.
 
 Placements entries may carry "erase" (source-space rects blanked after the piece; stray script output absent from the
@@ -22,7 +22,7 @@ Usage: python -I fig5_reference_layout.py <placements.json> <panel_map.json|-> <
 import json, os, subprocess, sys, tempfile
 
 BIORXIV = os.path.join(os.environ.get("SCR_WP", "."), "docs/manuscript/2026.06.10.731275v1.full.pdf"); PAGE = 22
-MM3 = os.path.join(os.environ.get("SCR_WP", "."), "docs/manuscript/figures_original/fig4_MM.3.pdf")   # final Illustrator composite (vector; user-supplied 2026-12-03)
+MM3 = os.path.join(os.environ.get("SCR_WP", "."), "docs/manuscript/figures_original/fig4_MM.3.pdf")   # final Illustrator composite (vector; from the authors)
 IMG = (58.19291, 312.2015, 482.25, 458.3747)      # image placement on p. 22: x, y (bottom-left, pt), w, h
 W, H = IMG[2], IMG[3]
 ENV = {**os.environ, "TMPDIR": os.environ.get("TMPDIR", "tmp")}

@@ -32,7 +32,7 @@ compare() { local r
 case $GROUP in
 score_components)
   # C04 stop -> sense variants (from the authors' VCF of the stop codons), C09 codon usage (GC3, CAI), C18 screen hits.
-  # The scripts read their inputs through the working project's config/paths.R (author data), so they run from there.
+  # The scripts read their inputs through the original analysis folder's config/paths.R (author data), so they run from there.
   step "C04, C09, C18 (seconds)"
   ( cd "$WPA" && SCR_ROOT="$WPA" GEN_OUT="$OUT/c04" $RS "$GEN/score_components/c04_stop_variants.R" ) > "$OUT/c04.log" 2>&1
   ( cd "$WPA" && SCR_ROOT="$WPA" SCR_C09_OUT="$OUT/c09" $RS "$GEN/score_components/c09_codon_usage.R" ) > "$OUT/c09.log" 2>&1
@@ -41,7 +41,7 @@ score_components)
   compare "$OUT/c09/info_about_metrics_codon_usage.tsv" info_about_metrics_codon_usage.tsv
   compare "$OUT/c18/screening_hits_medium_vs_low.tsv"   screening_hits_medium_vs_low.tsv ;;
 cv_folds_reference)
-  # Folds from the model inputs they were made from (working project; corrected processing, all alignments).
+  # Folds from the model inputs they were made from (original analysis folder; corrected processing, all alignments).
   step "reference folds (seconds)"
   $RS "$GEN/cv_folds_reference/make_reference_folds.R" "$WPA/results/versions/V04_marco/compute/c05_ml" "$OUT/folds.tsv" > "$OUT/folds.log" 2>&1
   compare "$OUT/folds.tsv" folds.tsv ;;

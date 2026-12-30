@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # =============================================================================
 # Builds 1_input_data/source/: a copy of every non-computed input listed in MANIFEST.tsv, in the same folder layout
-# as the original working project (data/inputs/..., config/..., docs/manuscript/..., results/versions/...), so that
+# as the original analysis folder (data/inputs/..., config/..., docs/manuscript/..., results/versions/...), so that
 # WP=1_input_data/source in config/paths.* finds them.
-# Used only by the maintainers to assemble the release (needs the working project at ../..). Readers of the release
+# Used only by the maintainers to assemble the release (needs the original analysis folder at ../..). Readers of the release
 # get 1_input_data/source/ from the Zenodo archive instead. Never overwrites an existing file.
-# Reads   : MANIFEST.tsv and the listed files of the working project (read-only)
+# Reads   : MANIFEST.tsv and the listed files of the original analysis folder (read-only)
 # Writes  : 1_input_data/source/ (about 330 MB), 1_input_data/source/CHECKSUMS.md5
 # Excluded: computed_shipped (come from computed/*.tar.gz), computed_elsewhere (V05-only tables) and the 463 MB
 #           fig5_upstream gene-count table (Fig. 5 reads its copy in computed/figure5_inputs.tar.gz).

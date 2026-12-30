@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # Clusters (k = 7) of the stage 6 gene set, which stage 13 only uses to name its own draft clusters.
-# The tree code of the working project's workflow/analysis/fig5_scr_calls/fig5_stage6_tier_filter/stage6_prepare.R; GO terms and the tables of the
+# The tree code of the original analysis folder's workflow/analysis/fig5_scr_calls/fig5_stage6_tier_filter/stage6_prepare.R; GO terms and the tables of the
 # draft figure are left out. The matrix is read from c_full_prefilter.rds with the stage 6 gene list (= upstream_tier_filter.R l.578),
 # and only the two columns that are read later (gene_ID, cluster) are written.
 S6 <- "chain/fig5_stage6_tier_filter"; K <- 7

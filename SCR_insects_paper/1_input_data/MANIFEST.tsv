@@ -19,8 +19,8 @@ data/inputs/second_cds_ne_transcript_per_gene_6_5utr_0_3utr_with_selenoproteins_
 data/inputs/genes_with_stop_codon_in_CDS_Jungreis2016.tsv	file	3	genes_stop_in_cds	author_input	1	75608	0f9b3ef27b7dc7b3006f24c64f588504		code
 data/inputs/curated_repo/tables/info_about_positions_main.tsv	file	3	conservation_main	author_input	1	26629102	04a543dfd1e74011a311481301e238a8	score component: conservation of the main stop	code
 data/inputs/curated_repo/tables/info_about_positions_second.tsv	file	3	conservation_second	author_input	1	15825350	14d38a73697267c0398b0aebc7d16aef	score component: conservation of the second stop	code
-results/shared/c09_codon_usage/info_about_metrics_codon_usage.tsv	file	3	codon_usage	computed_shipped	1	1533720	192d036c454bcd908a829760b1dde345	score component; working-project component C09	code
-results/shared/c04_stop_variants/stop_to_sense_genes.tsv	file	3	stop_to_sense	computed_shipped	1	870	69b78c166d616a912acb7f47c65e5aa6	score component; working-project component C04	code
+results/shared/c09_codon_usage/info_about_metrics_codon_usage.tsv	file	3	codon_usage	computed_shipped	1	1533720	192d036c454bcd908a829760b1dde345	score component	code
+results/shared/c04_stop_variants/stop_to_sense_genes.tsv	file	3	stop_to_sense	computed_shipped	1	870	69b78c166d616a912acb7f47c65e5aa6	score component	code
 results/shared/c18_screening_hits/screening_hits_medium_vs_low.tsv	file	3	screening_hits	computed_shipped	1	2854	62435392e0a7bcc1d9fb0bd3cf70eaaf	score component; reporter-screen hits (C18; cf. step 5)	code
 results/versions/V04_marco/validation/cv5x5/folds.tsv	file	3	reference_folds	computed_shipped	1	59990	08a712e7499053b1b7df89ce9c4c698d	cross-validation folds reused (= V05 cv_folds.tsv); random split, so shipped as data	code
 results/common/corrected_processing/c03/all/features.tsv	file	3	features_all (V05 only)	computed_elsewhere	1	12156299	fd609c8c31a30a68aacbe4b19e69b287	used only with SCR_ANALYSIS=V05; V06 reads release step 2	code

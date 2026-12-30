@@ -12,9 +12,7 @@
 #   footprint density) distribution matches that of the YES genes (stops the model from learning expression).
 #   The CDS Gini index is used as measured (not depth-adjusted).
 #
-# Provenance: behaviour-preserving copy of the working project's final strategy comparison, strategy A1w
-#   (workflow/scripts/fsc_lib.R load_fsc + fsc_fit; v04_marco_lib.R fit_three + prob_yes = copy of c05 fit_three).
-#   Only the code paths used by A1w are kept. Internal name of this analysis: V05_simplified_essential (DECISIONS S21).
+# This is strategy A1w, the one used in the paper.
 # =============================================================================
 suppressPackageStartupMessages({ library(caret); library(gbm); library(nnet) })
 MODELS <- c("GBM", "LR", "NNET")

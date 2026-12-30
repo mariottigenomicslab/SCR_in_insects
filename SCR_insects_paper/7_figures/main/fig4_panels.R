@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # =============================================================================
-# Figure 4 panels (paper Figure 4 = user file figure5_v5.pdf) - "Proteomics reveals amino acids incorporated at stop
+# Figure 4 panels (paper Figure 4 = file figure5_v5.pdf) - "Proteomics reveals amino acids incorporated at stop
 # codons during SCR". Ported from final_paper_figures.Rmd l.12150-13487 ("march / no filtering / last cleavage / short
 # removed" versions). Panel F (SCR proteins per tissue; stat_on_metadata_proteomics.R) does not use tiers and is kept
 # as published.

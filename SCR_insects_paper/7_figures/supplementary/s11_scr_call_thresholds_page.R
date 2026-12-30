@@ -2,7 +2,7 @@
 # group (curve of its representative length). Same figure as
 # workflow/figures/fig5/fig5_two_block/4_S11_thresholds.R (file names keep "S11"). The threshold curves are recomputed here from
 # the shipped reference observations (gam_reference.rds: weighted quantile regressions on natural splines of log extension FPKM
-# and log extension length). They are the thresholds as applied (hybrid rule, DECISIONS S35 of the working project): fitted model
+# and log extension length). They are the thresholds as applied (hybrid rule): fitted model
 # inside the fitted FPKM range, FPKM held at the boundary below it, the fitted spline continued above it and never less strict than
 # at the boundary; length held within the fitted range. The points (every candidate gene x sample with extension FPKM >= 0.1,
 # whether it passed all single-sample criteria, and whether it was a reference observation) are shipped data

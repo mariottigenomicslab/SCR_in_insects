@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Copy of the working project's workflow/analysis/fig5_scr_calls/fig5_stage9_background_adjusted_calls/stage9_background_calls.R; changed: file paths, and left out: the comparison after the reference table is saved. Run by run.sh (from <out>/work).
+# Run by run.sh (from <out>/work).
 # =============================================================================
 # Stage 9 (EXPLORATORY, category 3): single-sample SCR calls calibrated on negative references.
 #   REF  existing calls (learned SCR-rate band + coverage + drop-off + footprint position + FPKM >= 0.1)

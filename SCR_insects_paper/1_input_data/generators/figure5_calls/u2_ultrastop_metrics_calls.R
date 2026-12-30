@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Copy of the working project's workflow/analysis/fig5_scr_calls/fig5_stage7_call_confidence/u2_ultrastop_metrics_calls.R; changed: file paths. Run by run.sh (from <out>/work).
+# Run by run.sh (from <out>/work).
 # =============================================================================
 # Ultrastop single-sample SCR metrics and calls (EXPLORATORY; category 3, experimental). Step 2 of 3.
 # Reuses: V06 C21 tables (FPKM_not_log_ribo_plastid.tsv, with_filtering.tsv, in/ count matrices), the stored GAM band

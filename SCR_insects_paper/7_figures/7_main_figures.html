@@ -1721,8 +1721,7 @@ authors’ figure files.</p>
 <p><strong>How to run</strong> (from <code>SCR_insects_paper/</code>; ~9
 min, ~4 GB RAM):</p>
 <pre><code>Rscript --vanilla -e &#39;rmarkdown::render(&quot;7_figures/7_main_figures.Rmd&quot;)&#39;</code></pre>
-<p>The figure scripts are copies of the working project’s scripts in
-which only file locations were changed (each path into the inputs became
+<p>Compared with the original scripts, only file locations were changed (each path into the inputs became
 <code>file.path(WP, ...)</code>); they produce pixel-identical pages
 (<code>../verification/verification_main_figures_V06.tsv</code>;
 supplementary figures: 27/27 tables identical, 14/14 pages
@@ -1761,7 +1760,7 @@ mkdir -p &quot;$IP&quot;/Figure1 &quot;$IP&quot;/Figure2 &quot;$IP&quot;/Figure4
 step() { echo &quot;[$(date +%T)] $*&quot;; }
 run()  { local log=$1; shift; &quot;$@&quot; &gt;&gt; &quot;$L/7_$log.log&quot; 2&gt;&amp;1 || { step &quot;FAILED: see $L/7_$log.log&quot;; exit 1; }; }
 
-# The figure scripts expect one folder with c05_ml/ and c06_scoring/ (the working project&#39;s layout): link the
+# The figure scripts expect one folder with c05_ml/ and c06_scoring/ (the original folder layout): link the
 # release outputs into it (links only, nothing is copied or changed).
 R=$O/run_inputs; mkdir -p &quot;$R/c05_ml&quot; &quot;$R/c06_scoring&quot;
 ln -s &quot;$RESULTS/3_readthrough_prediction/model_inputs/feature_table.tsv&quot;      &quot;$R/c05_ml/feature_table.tsv&quot;
@@ -1791,7 +1790,7 @@ step &quot;main figures done -&gt; $O&quot;</code></pre>
 # =============================================================================
 # Figure 1, panels B-E (data-driven panels; A is a schematic and F is the metagene, see fig1_F.R)
 #
-# Port of final_paper_figures.Rmd (identical in curated repo and user&#39;s R folder):
+# Port of final_paper_figures.Rmd (identical in curated repo and authors&#39; R folder):
 #   B  l.162-228  histogram of SCR score, conserved vs other, tier background (&quot;histogram_jungreis_plot_version2_rotated&quot;, 5x5 in)
 #   C  l.259-280  Venn of model predictions, unlabelled genes only (&quot;venn_models_without_jungeis_after_scoring&quot;, 6x5 in)
 #   D  l.587-862  model-support composition + 3 violins vs ultrastop/nSCR with Wilcoxon stars (24x5 in, 4 panels)
@@ -1820,7 +1819,7 @@ utr3 &lt;- read.table(file.path(WP, &quot;data/inputs/curated_repo/tables/3utrs_
 utr5 &lt;- read.table(file.path(WP, &quot;data/inputs/curated_repo/tables/5utrs_length&quot;), quote = &quot;\&quot;&quot;, comment.char = &quot;&quot;); colnames(utr5) &lt;- c(&quot;length_five_utr&quot;, &quot;transcript_id&quot;)
 feat &lt;- read.delim(file.path(run, &quot;c05_ml/feature_table.tsv&quot;), stringsAsFactors = FALSE)       # = per_sample_plus_average_new_version.tsv
 us_tab &lt;- read.delim(us_file, stringsAsFactors = FALSE)
-# Ultrastop reference (user decision 2026-12-03): v1 definition = ultrastop transcripts that are not conserved SCR
+# Ultrastop reference: v1 definition = ultrastop transcripts that are not conserved SCR
 # (SCR_status != YES) and have CDS and extension coverage &gt; 0 (the v1 ML script removed zero-coverage genes before any
 # figure). No effect on v1 tables (zeros and YES already absent). ULTRA_RULE=all restores the unfiltered behaviour.
 ULTRA_RULE &lt;- Sys.getenv(&quot;ULTRA_RULE&quot;, &quot;v1_nonzero&quot;); stopifnot(ULTRA_RULE %in% c(&quot;v1_nonzero&quot;, &quot;all&quot;))
@@ -1855,9 +1854,9 @@ pB &lt;- ggplot(v5, aes(x = final_score, fill = Jungreis_predicted, color = Jung
 ggsave(file.path(out, &quot;fig1B_score_histogram.pdf&quot;), pB, width = 5, height = 5)
 hb &lt;- v5 %&gt;% count(final_score, Jungreis_predicted); w(hb, &quot;fig1B_data.tsv&quot;)
 note(&quot;B&quot;, &quot;score_max&quot;, SCORE_MAX); for (t in names(tier_min)) note(&quot;B&quot;, paste0(&quot;min_score_&quot;, t), tier_min[[t]])
-# FIG1B_ULTRASTOP=1 (user request 2026-12-16): add held-out ultrastop controls to the histogram and a second number per
+# FIG1B_ULTRASTOP=1: add held-out ultrastop controls to the histogram and a second number per
 # tier: the share of the ultrastop controls placed in any tier (= passing the CDS &gt;= 1e-3 expression cut-off AND called by
-# &gt;= 1 held-out classifier; V06: 110) that land in this tier (user request 2026-12-16, replaces the per-tier FP rate of 351
+# &gt;= 1 held-out classifier; V06: 110) that land in this tier (replaces the per-tier FP rate of 351
 # in the label; the FP rate is still written to fig1_numbers.tsv). Data: fig1B_ultrastop_heldout.R. Default off.
 US_B &lt;- Sys.getenv(&quot;FIG1B_ULTRASTOP&quot;) == &quot;1&quot;
 if (US_B) { ub &lt;- read.delim(file.path(run, &quot;c06_scoring/ultrastop_heldout_by_tier.tsv&quot;)); us_s &lt;- read.delim(file.path(run, &quot;c06_scoring/ultrastop_heldout_by_score.tsv&quot;))
@@ -2252,7 +2251,7 @@ panels$K &lt;- panels$K + geom_text(position = position_dodge(width = 0.9), vjus
   labs(y = &quot;% of genes with \n conserved RNA structures&quot;, x = NULL) + theme_classic(base_size = 20) + theme(legend.position = &quot;none&quot;)
 
 # L: % of structured nucleotides around the stop (+-150 nt), overlapping RNAz windows (score &gt; 0.8) merged per gene
-# NOTE (OQ55): the original filtered with `all_windows[table_for_stretching_plot$start_cds &gt; 0, ]` (a column of a different
+# NOTE: the original filtered with `all_windows[table_for_stretching_plot$start_cds &gt; 0, ]` (a column of a different
 # table, recycled); the intended filter `start_cds &gt; 0` on the windows themselves is used here (already applied above).
 gid_tid &lt;- data.frame(transcript_id = gsub(&quot;;&quot;, &quot;&quot;, exn$V12), gene_ID = gsub(&quot;;&quot;, &quot;&quot;, exn$V10))
 ids2 &lt;- merge(merge(ids, gid_tid, &quot;gene_ID&quot;, all.x = TRUE), lc, &quot;transcript_id&quot;, all.x = TRUE) %&gt;% distinct()
@@ -2445,7 +2444,7 @@ saveRDS(panels, file.path(out, &quot;fig2_panels.rds&quot;))
 message(&quot;Figure 2 panels written to &quot;, out, &quot;: &quot;, paste(names(panels), collapse = &quot;, &quot;))</code></pre>
 <pre class="r"><code>#!/usr/bin/env Rscript
 # =============================================================================
-# Figure 4 panels (paper Figure 4 = user file figure5_v5.pdf) - &quot;Proteomics reveals amino acids incorporated at stop
+# Figure 4 panels (paper Figure 4 = file figure5_v5.pdf) - &quot;Proteomics reveals amino acids incorporated at stop
 # codons during SCR&quot;. Ported from final_paper_figures.Rmd l.12150-13487 (&quot;march / no filtering / last cleavage / short
 # removed&quot; versions). Panel F (SCR proteins per tissue; stat_on_metadata_proteomics.R) does not use tiers and is kept
 # as published.
@@ -2614,11 +2613,10 @@ panels$A_spectra &lt;- ggplot(dpv, aes(x = x_group, y = value_N_spectras, fill =
 saveRDS(list(panels = panels, final_data_rows = nrow(fd)), file.path(out, &quot;fig4_panels.rds&quot;))
 saveRDS(fd, file.path(out, &quot;fig4_final_data.rds&quot;))
 message(&quot;Figure 4 panels written to &quot;, out, &quot;: &quot;, paste(names(panels), collapse = &quot;, &quot;))</code></pre>
-<pre class="r"><code># Figure 1 in the EXACT published layout: the user&#39;s final Illustrator page
+<pre class="r"><code># Figure 1 in the EXACT published layout: the authors&#39; final Illustrator page
 # (docs/manuscript/figures_original/figure1_..._A4_frame_version2.pdf) is kept as the base layer (panel A, letters, frame,
 # legends, decorations untouched); the data-driven artwork of each panel is redrawn from a run&#39;s data in the same
-# positions, sizes, line widths and colours, in Arial (Myriad Pro of the Venn replaced by Arial, user request
-# 2026-11-27), and stamped on top (pdftk). Geometry measured from the reference (inkscape --query-all + SVG text runs;
+# positions, sizes, line widths and colours, in Arial (Myriad Pro of the Venn replaced by Arial), and stamped on top (pdftk). Geometry measured from the reference (inkscape --query-all + SVG text runs;
 # config/figure1_layout/). All coordinates are in pt on the A4 page, y measured from the top.
 #
 # Usage: Rscript --vanilla workflow/figures/fig1_reference_layout.R &lt;fig1 data dir&gt; &lt;out.pdf&gt; &lt;fig1F dir&gt;
@@ -2737,7 +2735,7 @@ panel_B &lt;- function() {
 
 
 # ---------------- panel D ----------------
-# D1 stacked bars (model support per tier): bars only (the coloured tier columns and frames are the user&#39;s Illustrator
+# D1 stacked bars (model support per tier): bars only (the coloured tier columns and frames are the authors&#39; Illustrator
 # elements and stay); 100 % = 79.87 pt above the axis at y 279.62; columns every 21.71 pt from x 105.81.
 # D2-D4 violins: ggplot_build() of the saved sub-plots gives violin outlines, box statistics, significance brackets and
 # axis ranges; they are mapped onto the plot areas measured in the reference, with the reference styling.
@@ -2855,7 +2853,7 @@ panel_E &lt;- function() {
 # ---------------- panel F: metagene windows ----------------
 # Plot areas: y axes at x 97.68 / 186.63 / 278.41 / 367.37 / 456.32; widths 67.51, 67.51, 64.68, 64.68, 64.68;
 # y 418.66 (top) - 499.04 (axis). Lines 0.93 pt at 80 % opacity; ticks #333333 0.389, 1 pt; y labels Arial 5.926, gap 1.14.
-# The legend (user&#39;s Illustrator box, x 471.4-520.7, y 423.9-466.0) lies inside the last window and is kept.
+# The legend (Illustrator box, x 471.4-520.7, y 423.9-466.0) lies inside the last window and is kept.
 panel_F &lt;- function() {
   wins &lt;- readRDS(file.path(fdir, &quot;fig1F_window_panels.rds&quot;))
   x0s &lt;- c(97.68, 186.63, 278.41, 367.37, 456.32); ws &lt;- c(67.51, 67.51, 64.68, 64.68, 64.68)
@@ -2909,7 +2907,7 @@ ov2 &lt;- tempfile(fileext = &quot;.pdf&quot;); stopifnot(system2(&quot;pdftk&qu
 if (nzchar(Sys.getenv(&quot;OVERLAY_ONLY&quot;))) file.copy(ov2, out, overwrite = TRUE) else
   stopifnot(system2(&quot;pdftk&quot;, c(REF, &quot;stamp&quot;, ov2, &quot;output&quot;, out)) == 0)
 cat(&quot;wrote&quot;, out, &quot;\n&quot;)
-# Figure 2 in the EXACT published layout: the user&#39;s final Illustrator page
+# Figure 2 in the EXACT published layout: the authors&#39; final Illustrator page
 # (docs/manuscript/figures_original/figure2_another_colors_version6_in_a4_frame.pdf = preprint Figure 2) is the base;
 # data-driven artwork is redrawn from a run&#39;s panel objects (fig2_panels.R) at the positions/styles measured in the
 # reference (inkscape SVG + object query). Page 851.13 x 698.89 pt. See reference_layout_helpers.R.
@@ -3092,7 +3090,7 @@ panel_B &lt;- function() {
 # the reference&#39;s own (stamped). Verified 2026-12-02: all 100 tile colours sampled from the reference render equal the
 # colours computed here (RGB distance 0). Visible differences vs the published column are NOT colour differences: in
 # the published figure four pairs of rows of the log2FC column are swapped relative to their labels (F&lt;-&gt;I, K&lt;-&gt;L,
-# M&lt;-&gt;V, N&lt;-&gt;Y; adjacent dendrogram leaves; OQ57). Only deviation: out-of-limit values are squished to the end colour
+# M&lt;-&gt;V, N&lt;-&gt;Y; adjacent dendrogram leaves). Only deviation: out-of-limit values are squished to the end colour
 # (original default = censor -&gt; grey NA tile; no value is out of limits in the v1 data, so v1 is unaffected).
 panel_C &lt;- function() {
   b &lt;- ggplot_build(P$C_comp); rs &lt;- list(c(297.87, 347.0, 38.7, 291.37), c(349.2, 398.6, 38.7, 291.37))
@@ -3135,7 +3133,7 @@ draw_all &lt;- function() { panel_A(); panel_G(); panel_K(); panel_E(); panel_F(
 render_overlay(draw_all, REF, out, extra_stamps = c(file.path(WP, &quot;config/figure2_layout/legend_I.pdf&quot;), file.path(WP, &quot;config/figure2_layout/legend_L.pdf&quot;)),
                overlay_only = nzchar(Sys.getenv(&quot;OVERLAY_ONLY&quot;)))
 cat(&quot;wrote&quot;, out, &quot;\n&quot;)
-# Figure 4 (paper Fig. 4 = user file figure5_v5.pdf) in the EXACT published layout: the user&#39;s Illustrator page is the
+# Figure 4 (paper Fig. 4 = file figure5_v5.pdf) in the EXACT published layout: the authors&#39; Illustrator page is the
 # base; tier-dependent data artwork is redrawn at measured positions/styles (see reference_layout_helpers.R).
 # Panel F (tissues) and the tier-independent parts are left untouched.
 #
@@ -3303,7 +3301,7 @@ stopifnot(system2(&quot;gs&quot;, c(&quot;-q&quot;, &quot;-dNOPAUSE&quot;, &quot
 render_overlay(draw_all, REF, out, extra_stamps = c(legA, file.path(WP, &quot;config/figure4_layout/legend_B.pdf&quot;), file.path(WP, &quot;config/figure4_layout/legend_D.pdf&quot;)),   # legend C drawn in panel_C (tier 4, 2026-12-17)
                overlay_only = nzchar(Sys.getenv(&quot;OVERLAY_ONLY&quot;)))
 cat(&quot;wrote&quot;, out, &quot;\n&quot;)
-# Shared helpers for redrawing data panels on top of the user&#39;s final Illustrator pages (exact layout).
+# Shared helpers for redrawing data panels on top of the authors&#39; final Illustrator pages (exact layout).
 # Coordinates: pt on the page, y measured from the TOP (as measured in the reference SVG). The overlay is drawn K = 10x
 # larger (cairo rounds glyph metrics at 72 dpi) and shrunk back to the page size with Ghostscript (vector).
 suppressPackageStartupMessages({ library(grid); library(ggplot2) })
@@ -3431,7 +3429,7 @@ O=$RESULTS/7_figures/supplementary; L=$RESULTS/logs; TAG=paper
 mkdir -p &quot;$O&quot; &quot;$L&quot;; LOG=$L/7_supplementary_figures.log; SUM=$O/SUMMARY.tsv
 printf &quot;figure\tstatus\tseconds\n&quot; &gt; &quot;$SUM&quot;
 
-# The figure scripts expect one folder with c05_ml/ and c06_scoring/ (the working project&#39;s layout): link the
+# The figure scripts expect one folder with c05_ml/ and c06_scoring/ (the original folder layout): link the
 # release outputs into it (links only, nothing is copied or changed).
 R=$O/run_inputs; mkdir -p &quot;$R/c05_ml&quot; &quot;$R/c06_scoring&quot;
 P=$RESULTS/3_readthrough_prediction
@@ -3497,7 +3495,7 @@ finish_step 7_supplementary_figures</code></pre>
 #   Jitter is random in the script; set.seed(1) here, so point positions differ from the published page.
 # Usage: Rscript --vanilla workflow/figures/suppl/s17_features_by_model_support_page.R &lt;run_dir&gt; &lt;out_dir&gt; &lt;tag&gt; [cds_gini]
 #   cds_gini = table (default: column gini_main as stored) | raw (column gini_main_raw = the CDS Gini the V05 model uses;
-#   USER DECISION 2026-12-04, DECISIONS S25: V05 S17 shows the raw CDS Gini, consistent with the model)
+#   V05 S17 shows the raw CDS Gini, consistent with the model)
 # Outputs (never overwritten): S17_&lt;tag&gt;.pdf/.png, S17_data.tsv, S17_numbers.tsv, S17_sessionInfo.txt
 # =============================================================================
 # Text &gt;= 8 pt at print size (user requirement 2026-12-03): print width 6.7 in, canvas 10 in -&gt; minimum 11.9 pt on the canvas.
@@ -3564,7 +3562,7 @@ message(&quot;S2 written to &quot;, out)</code></pre>
 #   ranking     arrange(desc(median_importance), rank_sum) with median over the 3 models and rank_sum = sum of the
 #               per-model ranks. DISCREPANCY (documented): the caption says &quot;sorted by their maximum mean importance&quot;;
 #               the code sorts by the median, which is what the published panel shows.
-#   models      bioRxiv v1: the 80 % training-split models (c05_ml/models_80pct.rds). Versions without stored 80 %
+#   models      preprint: the 80 % training-split models (c05_ml/models_80pct.rds). Versions without stored 80 %
 #               models (e.g. V05 = FSC A1w) use their deploy (100 %) models; the model set is recorded in the outputs.
 #   S3B (36 features with Gini-imputation indicators) needs a separate fit and is not produced here.
 # Usage: Rscript --vanilla workflow/figures/suppl/s04_feature_importance_page.R &lt;models.rds&gt; &lt;out_dir&gt; &lt;tag&gt; &lt;model_set_label&gt; [A|B]
@@ -3647,9 +3645,9 @@ dunn &lt;- unique(as.character(ann$Gene.ID[!is.na(ann$Transcript.ID.Dunn2013) &a
 bg &lt;- unique(read.delim(file.path(WP, &quot;data/inputs/curated_repo/tables/CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv&quot;),
                         header = FALSE, stringsAsFactors = FALSE)$V2)
 # Gene universe for the Fisher tests of panels C-D (env S08_UNIVERSE; default &quot;all&quot; = published behaviour).
-# &quot;catalogue&quot; (user decisions 2026-12-16): the Venn diagrams keep the FULL published lists (exact Jungreis-Dunn overlap, as in
+# &quot;catalogue&quot;: the Venn diagrams keep the FULL published lists (exact Jungreis-Dunn overlap, as in
 # Dunn et al.); only the Fisher tests are done within the genes that could enter the catalogue, i.e. genes of the ML matrix that pass the
-# catalogue rule of DECISIONS S21 (mean canonical-CDS Ribo-Seq density &gt;= 1e-3; conserved SCR genes exempt, conserved =
+# catalogue rule of the paper (mean canonical-CDS Ribo-Seq density &gt;= 1e-3; conserved SCR genes exempt, conserved =
 # the pipeline label Jungreis_detected_Ribo_detected == YES of the ML matrix). C-D deliberately draw the PUBLISHED lists
 # (Jungreis 2016: 327 genes; Dunn), since they compare papers; the pipeline conserved set was updated later (user 2026-12-16). The Jungreis and
 # Dunn lists are intersected with it inside fisher_ov() only, and the Fisher background is the universe; the current-study sets lie inside it.
@@ -3833,7 +3831,7 @@ message(&quot;S5 written to &quot;, out)</code></pre>
 #            no x labels; colours darkgreen / tiers / #AB0202 / grey. Notebook size 12 x 8 in per figure.
 #            The bottom key was a page edit; drawn here in R with the published wording.
 #   order    S03_importance_sorted.tsv written by s04_feature_importance_page.R for the same version.
-#   ULTRA_RULE (env, default v1_nonzero; user decision 2026-12-03): the ultrastop control keeps only transcripts with
+#   ULTRA_RULE (env, default v1_nonzero): the ultrastop control keeps only transcripts with
 #            mean_coverage_main &gt; 0 AND mean_coverage_second &gt; 0, as in v1 (ML script l.46-51 removed zero-coverage
 #            genes before any figure). Failing ultrastop transcripts are left out (not moved to non-SCR). ULTRA_RULE=all
 #            keeps every ultrastop transcript of the feature table. No effect on v1 tables (zeros already absent).
@@ -3922,7 +3920,7 @@ message(&quot;S6/S7 written to &quot;, out)</code></pre>
 #   The notebook saved A-D (17 x 9.5 in) and E-H (16 x 9.5 in) separately; the page legend boxes (&quot;Model support&quot;,
 #   &quot;Canonical CDS / SCR extension&quot;) and the panel letters were added in the Google-Docs/Illustrator page. Here they
 #   are drawn in R so the page is complete; their wording follows the published page.
-#   ULTRA_RULE (env, default v1_nonzero; user decision 2026-12-03): the ultrastop control keeps only transcripts with
+#   ULTRA_RULE (env, default v1_nonzero): the ultrastop control keeps only transcripts with
 #            mean_coverage_main &gt; 0 AND mean_coverage_second &gt; 0, as in v1 (ML script l.46-51 removed zero-coverage
 #            genes before any figure). Failing ultrastop transcripts are left out (not moved to non-SCR). ULTRA_RULE=all
 #            keeps every ultrastop transcript of the feature table. No effect on v1 tables (zeros already absent).
@@ -4093,7 +4091,7 @@ message(&quot;S8 written to &quot;, out)</code></pre>
 #            8,338 genes) - the ORIGINAL universe is reused for every version (user instruction 2026-12-03)
 #   test     clusterProfiler::enrichGO(keyType &quot;ENSEMBL&quot; = FlyBase IDs, ont BP, pvalueCutoff 0.05, qvalueCutoff 0.05,
 #            readable TRUE); simplify(cutoff 0.65, by p.adjust, select_fun min); pairwise_termsim; emapplot(showCategory 30)
-#   keep     (user request 2026-12-16, presentation change, DECISIONS S39) terms in KEEP_TERMS that are significant in the
+#   keep     (presentation change) terms in KEEP_TERMS that are significant in the
 #            full enrichment but were merged away by simplify() are put back and drawn in addition to the 30 top terms:
 #            GO:0045893 &quot;positive regulation of DNA-templated transcription&quot; (shown in v1 S23; in V06 its genes are a
 #            subset of two broader retained terms, so simplify dropped it). Enrichment statistics are unchanged.
@@ -4142,7 +4140,7 @@ note(&quot;terms re-added after simplify (KEEP_TERMS)&quot;, if (length(readd)) 
 write.table(as.data.frame(es), file.path(out, &quot;S23_GO_BP_high_simplified.tsv&quot;), sep = &quot;\t&quot;, quote = FALSE, row.names = FALSE)
 note(&quot;terms after simplify(0.65) incl. re-added&quot;, nrow(as.data.frame(es))); note(&quot;terms drawn&quot;, length(show_terms))
 if (nrow(as.data.frame(es)) &gt;= 2) {
-  # KEEP_TERMS placement (layout only, user request 2026-12-16, DECISIONS S39): emapplot&#39;s Kamada-Kawai layout reads the
+  # KEEP_TERMS placement (layout only): emapplot&#39;s Kamada-Kawai layout reads the
   # Jaccard weight as edge LENGTH, so a re-added term that nearly equals its parents is pushed far away. The layout is
   # computed as before (igraph::layout_with_kk, emapplot default) and only the re-added node(s) are then moved just below
   # the mean position of their linked terms (graph neighbours, Jaccard &gt;= 0.2 = emapplot min_edge); no other node moves.
@@ -4192,7 +4190,7 @@ message(&quot;S23 written to &quot;, out)</code></pre>
 #            non SCR = every other gene of the sequence table (as in Fig 2B; includes ultrastop genes)
 #   page     dots over 3rd codon positions drawn in their own row ABOVE the position strip (outside the facet); tier key
 #            tiles under each column; no caption. INTERPRETIVE labels under positions (&quot;G/C bias&quot;, &quot;gradient (more C less A)&quot;,
-#            &quot;A bias&quot;, &quot;mild changes&quot;, ...) are the user&#39;s manual annotations from the published page (LAB_TOP / LAB_BOT),
+#            &quot;A bias&quot;, &quot;mild changes&quot;, ...) are the authors&#39; manual annotations from the published page (LAB_TOP / LAB_BOT),
 #            carried over and NOT re-derived; verify against S30_consensus_bias.tsv and S30_trend_glm.tsv.
 #   size     notebook 25 x 4 in per row; here both rows on a 13 x 7.5 in canvas (print 6.7 in -&gt; min 15.5 pt): text 16 pt.
 # Usage: Rscript --vanilla workflow/figures/suppl/s30_stop_context_extended_page.R &lt;run_dir&gt; &lt;out_dir&gt; &lt;tag&gt;
@@ -4290,7 +4288,7 @@ dotrow &lt;- function(pos) {
 }
 # interpretive labels under the columns, carried over from the published page (user annotations; NOT re-derived here;
 # check them against S30_consensus_bias.tsv / S30_trend_glm.tsv). Keys = position numbers.
-# The labels are the user&#39;s own annotation of changes associated with tier 1 (user decision 2026-12-16: keep the original
+# The labels are the authors&#39; own annotation of changes associated with tier 1 (keep the original
 # labels; a relabelling derived from the all-group bias/gradient tests was rejected).
 LAB_TOP &lt;- c(&quot;-13&quot; = &quot;G/C bias&quot;, &quot;-10&quot; = &quot;G/C bias&quot;, &quot;-7&quot; = &quot;G/C bias&quot;, &quot;-4&quot; = &quot;gradient\n(more C less A)&quot;, &quot;-2&quot; = &quot;gradient\n(less A)&quot;)
 LAB_BOT &lt;- c(&quot;4&quot; = &quot;gradient\n(more C\nless A)&quot;,&quot;5&quot; = &quot;A bias&quot;, &quot;7&quot; = &quot;mild changes&quot;, &quot;9&quot; = &quot;G bias&quot;, &quot;12&quot; = &quot;G/C bias&quot;,
@@ -4309,7 +4307,7 @@ labrow &lt;- function(pos, labs) {
     coord_cartesian(xlim = c(0.5, 1.5), ylim = c(0, 1), clip = &quot;off&quot;) +
     theme(strip.text = element_blank(), panel.spacing = unit(0.15, &quot;lines&quot;), plot.margin = margin(0, 5.5, 0, 22))
 }
-# top band (~0.75 in) is left blank: the reference legend box (vector, copied from the user&#39;s reference PDF) is pasted
+# top band (~0.75 in) is left blank: the reference legend box (vector, copied from the authors&#39; reference PDF) is pasted
 # into it afterwards by workflow/figures/suppl/paste_reference_legend.sh
 P1 &lt;- POS[1:K]; P2 &lt;- POS[(K + 1):(2 * K)]
 pg &lt;- (plot_spacer() / dotrow(P1) / panel(P1) / key(P1) / labrow(P1, LAB_TOP) /

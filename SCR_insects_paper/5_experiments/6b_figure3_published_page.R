@@ -1,14 +1,11 @@
 #!/usr/bin/env Rscript
-# RELEASE COPY of workflow/figures/fig3_screen_luciferase/31_fig3_reference_layout.R (working project). Change: the helper file
-#   and the published page are arguments (behaviour-preserving refactor); drawing code unchanged.
-# Fig. 3 in the EXACT published layout (user decision 2026-12-04): the user's final Illustrator page
+# Fig. 3 in the EXACT published layout: the authors' final Illustrator page
 # docs/manuscript/figures_original/figure4_v6_in_a4_frame.pdf (= paper Figure 3, panels A-K) is the base, unchanged.
-# Category: bioRxiv v1 original figure; behaviour-preserving layout change (values unchanged).
 # Why only panel I changes: the screen (D-G) and luciferase (H-K) data are fixed (library + measurements; rebuilt from
 #   T7/T9/T12 by 00-30 in this folder and verified identical in value). The only version-dependent element is the tier digit
 #   under each gene in panel I, read from panel_I_tier_marks.tsv (written by 30_fig3_panels.R for the version).
 #   - tier_shown == published digit             -> original digit kept;
-#   - tier_shown with dagger (no tier in version) -> original digit kept + superscript dagger; no footnote on the page (user, 2026-12-07): explain † in the legend;
+#   - tier_shown with dagger (no tier in version) -> original digit kept + superscript dagger; no footnote on the page: explain † in the legend;
 #   - different digit                            -> original digit masked and redrawn (Arial 8 pt, as in the reference).
 # Positions measured in the reference (pdftotext -bbox + inkscape SVG): digits Arial 8 pt, baseline 669.81 pt from top.
 # Usage: Rscript --vanilla 6b_figure3_published_page.R <panel_I_tier_marks.tsv> <out.pdf> <label> <helpers.R> <published page PDF> [--no-panel-K] [--min-text-6pt]
@@ -17,13 +14,13 @@
 #   and its legend have no dagger. The script still checks every tier digit against the catalogue; genes without a tier in
 #   the final catalogue (Lcp65Ag2, Reb) are listed in Figure3_marks_used.tsv (column dagger).
 # The two options below belong to the previous page and must not be used with the final one.
-# Option --no-panel-K (user request 2026-12-17; layout change, values unchanged): panel K (Rluc stop/sense ratio boxplot,
+# Option --no-panel-K (layout change, values unchanged): panel K (Rluc stop/sense ratio boxplot,
 #   HEK293/S2, n = 8) moves to another figure. Its area (label "K", strips, legend, axes, data) is covered with white and
 #   left EMPTY; no other panel moves or changes. Measured on the reference: K spans x 311.2-451.5 pt, y 691.5-851 pt
 #   (from top); the shaded panel-I block ends at x 309.5 pt, the orange frame starts at x 453.75 pt, the panel-J axis title
 #   ends at y 691 pt. Note: this is a white mask stamped on the vector page, so panel K's objects remain underneath in the
 #   PDF (invisible, but its text is still extractable, e.g. by pdftotext); no PDF redaction tool is installed.
-# Option --min-text-6pt (user font rule 2026-12-17: significance stars may stay small, all other text >= 6 pt at print size,
+# Option --min-text-6pt (significance stars may stay small, all other text >= 6 pt at print size,
 #   page printed 1:1; layout change, values unchanged). Sizes read with Ghostscript txtwrite on the reference:
 #   - "NR" labels in panel I (Arial Bold 3.94-4.39 pt; S2 CG31140 x2, HEK293 Lcp65Ag2, C2C12 Lcp65Ag2 x2 drawn on top of
 #     each other in the reference, C2C12 Adgf-A) -> 6.0 pt (the two S2 labels sit 9 pt apart, so 6 pt is the most that fits);

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List every input the release still reads from the working project (WP), with size and checksum.
+"""List every input the release still reads from the original analysis folder (WP), with size and checksum.
 
 Usage (from SCR_insects_paper/):  python3 -I 1_input_data/make_manifest.py [WP] > 1_input_data/MANIFEST.tsv
 Read-only. The list below was built by reading the release code (config/paths.sh, config/paths.R and every
@@ -7,16 +7,16 @@ file.path(WP, ...) / $WP/... reference in steps 2-8, 2026-12-04); it is NOT a tr
 only through a constructed name could be missing (see the 'how_found' column).
 
 Columns
-  path       relative to the working project
+  path       relative to the original analysis folder
   kind       file | folder (a folder lists its files, total size and one checksum over all files)
   steps      release steps that read it
   variable   name in config/paths.sh / paths.R / the runner, or the script that reads it
   origin     author_input       = data received from the authors (data/inputs, curated repo)
-             project_config     = small table/figure element written in the working project (config/)
+             project_config     = small table/figure element written in the original analysis folder (config/)
              published          = file of the published paper (docs/manuscript)
              computed_shipped   = made outside the release; now shipped as data (1_input_data/computed/, used by
                                   default; generators in 1_input_data/generators/). The path is where it was packed from.
-             computed_elsewhere = made by working-project code that is NOT (yet) in the release -> must be either
+             computed_elsewhere = made by code that is NOT (yet) in the release -> must be either
                                   computed by the release or shipped as data
              release_duplicate  = the release now makes the same file itself (could be switched to the release output)
   n_files, bytes, md5   md5 of the file; for a folder, md5 of the sorted "relative path  md5" lines
@@ -55,8 +55,8 @@ ENTRIES = [
     ("data/inputs/genes_with_stop_codon_in_CDS_Jungreis2016.tsv", "3", "genes_stop_in_cds", "author_input", "", "code"),
     (T + "info_about_positions_main.tsv", "3", "conservation_main", "author_input", "score component: conservation of the main stop", "code"),
     (T + "info_about_positions_second.tsv", "3", "conservation_second", "author_input", "score component: conservation of the second stop", "code"),
-    ("results/shared/c09_codon_usage/info_about_metrics_codon_usage.tsv", "3", "codon_usage", "computed_shipped", "score component; working-project component C09", "code"),
-    ("results/shared/c04_stop_variants/stop_to_sense_genes.tsv", "3", "stop_to_sense", "computed_shipped", "score component; working-project component C04", "code"),
+    ("results/shared/c09_codon_usage/info_about_metrics_codon_usage.tsv", "3", "codon_usage", "computed_shipped", "score component", "code"),
+    ("results/shared/c04_stop_variants/stop_to_sense_genes.tsv", "3", "stop_to_sense", "computed_shipped", "score component", "code"),
     ("results/shared/c18_screening_hits/screening_hits_medium_vs_low.tsv", "3", "screening_hits", "computed_shipped", "score component; reporter-screen hits (C18; cf. step 5)", "code"),
     ("results/versions/V04_marco/validation/cv5x5/folds.tsv", "3", "reference_folds", "computed_shipped", "cross-validation folds reused (= V05 cv_folds.tsv); random split, so shipped as data", "code"),
     ("results/common/corrected_processing/c03/all/features.tsv", "3", "features_all (V05 only)", "computed_elsewhere", "used only with SCR_ANALYSIS=V05; V06 reads release step 2", "code"),

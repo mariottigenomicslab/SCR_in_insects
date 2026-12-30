@@ -7,10 +7,8 @@
 # so each fold has a similar mix of strongly and weakly expressed genes. The release reuses these folds for every
 # analysis (restricted to the labelled genes present), so that analyses can be compared gene by gene.
 #
-# Provenance: an exact extract of workflow/scripts/v04_marco_ml.R (working project), the input block (lines 31-41)
-# and stage "cv" (lines 108-117), without the model fits. Nothing else changed.
 # Input   the model-input folder the folds were made from (ml_matrix.rds, gene_sets.tsv, feature_table.tsv):
-#         working project results/versions/V04_marco/compute/c05_ml (all alignments, corrected processing).
+#         original analysis folder results/versions/V04_marco/compute/c05_ml (all alignments, corrected processing).
 # Usage   Rscript --vanilla make_reference_folds.R <model_input_dir> <out_folds.tsv>
 # =============================================================================
 args <- commandArgs(TRUE); stopifnot(length(args) == 2); IN <- args[1]; OUT <- args[2]

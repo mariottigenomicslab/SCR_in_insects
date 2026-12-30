@@ -1,4 +1,4 @@
-# Shared helpers for redrawing data panels on top of the user's final Illustrator pages (exact layout).
+# Shared helpers for redrawing data panels on top of the authors' final Illustrator pages (exact layout).
 # Coordinates: pt on the page, y measured from the TOP (as measured in the reference SVG). The overlay is drawn K = 10x
 # larger (cairo rounds glyph metrics at 72 dpi) and shrunk back to the page size with Ghostscript (vector).
 suppressPackageStartupMessages({ library(grid); library(ggplot2) })

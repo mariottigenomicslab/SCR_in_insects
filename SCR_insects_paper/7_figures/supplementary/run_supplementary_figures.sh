@@ -35,7 +35,7 @@ O=$RESULTS/7_figures/supplementary; L=$RESULTS/logs; TAG=paper
 mkdir -p "$O" "$L"; LOG=$L/7_supplementary_figures.log; SUM=$O/SUMMARY.tsv
 printf "figure\tstatus\tseconds\n" > "$SUM"
 
-# The figure scripts expect one folder with c05_ml/ and c06_scoring/ (the working project's layout): link the
+# The figure scripts expect one folder with c05_ml/ and c06_scoring/ (the original folder layout): link the
 # release outputs into it (links only, nothing is copied or changed).
 R=$O/run_inputs; mkdir -p "$R/c05_ml" "$R/c06_scoring"
 P=$RESULTS/3_readthrough_prediction

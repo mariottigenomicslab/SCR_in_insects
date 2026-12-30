@@ -1,13 +1,8 @@
 #!/usr/bin/env Rscript
-# RELEASE COPY of workflow/figures/suppl_wetlab/l50_s33_mismatch_data.R (working project). Change: paths are arguments
-#   (Figure 4 peptide table, amino-acid table, output folder), and codons tied at the minimal distance are counted
-#   once per position class (bug fix).
 # =============================================================================
 # Supplementary Figure S47 - step 50: codon-anticodon mismatch position of amino acids incorporated at the stop codon
 # (processing only; plot: l60_s33_mismatch_plot.R).
-# Category: bioRxiv v1 original analysis (proteomics; uses no tier, so it does not depend on the catalogue version).
-# Change class: faithful reproduction (port) of readthrough_insects/R/Readthrough_project/final_paper_figures.Rmd
-#   l.13490-13700 ("plot hyperscore and peptideprophet"; output mismtached_per_codon_with_peptide_prophet_short_removed.pdf).
+# Uses no tier, so it does not depend on the version of the gene catalogue.
 # Input: results/shared/fig4_proteomics/fig4_final_data.rds = the Rmd's `final_data` after the same steps (precursor
 #   table FDR 0.01, stop codon per transcript, peptide location, extension length >= 4 codons "short removed"); built
 #   by workflow/figures/fig4_panels.R (validated: identical plotted data to the published Fig. 4). data/inputs/figures/amino_acids.tsv.

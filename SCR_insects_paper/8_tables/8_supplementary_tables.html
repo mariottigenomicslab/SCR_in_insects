@@ -1681,8 +1681,7 @@ grep -E &#39;^  T|Suppl. tables&#39; &quot;$RES/logs/8_tables.log&quot;</code></
 # =============================================================================================================
 suppressPackageStartupMessages(library(dplyr))
 # ---- inputs (release) -----------------------------------------------------------------------------------------
-# Release copy: the only changes from the working project&#39;s paper/R/build_supplementary_tables.R are the input
-# locations below (this release&#39;s results of steps 2-4 instead of the working project&#39;s version folder).
+# Input locations (results of steps 2-4):
 source(&quot;config/paths.R&quot;)
 S3 &lt;- file.path(RESULTS, &quot;3_readthrough_prediction&quot;)
 IN &lt;- list(
@@ -1696,7 +1695,7 @@ IN &lt;- list(
 CONF &lt;- IN
 META &lt;- TABLE_INPUTS$metadata; SCREEN &lt;- TABLE_INPUTS$screen
 OUT &lt;- file.path(RESULTS, &quot;8_tables&quot;)
-if (exists(&quot;TABLE_OVERRIDE&quot;)) {          # paper build: same code on the working project&#39;s tables
+if (exists(&quot;TABLE_OVERRIDE&quot;)) {          # paper build: same code on the original analysis folder&#39;s tables
   OUT &lt;- TABLE_OVERRIDE$OUT; SCREEN &lt;- TABLE_OVERRIDE$screen
   for (k in c(&quot;heldout&quot;, &quot;folds&quot;, &quot;validation_agreement&quot;, &quot;T3&quot;, &quot;T5&quot;, &quot;T6&quot;, &quot;compare&quot;)) IN[[k]] &lt;- TABLE_OVERRIDE[[k]]
   CONF &lt;- IN }
@@ -1734,7 +1733,7 @@ t1$project &lt;- paste0(sub(&quot;^\\(?([A-Za-z]+).*&quot;, &quot;\\1&quot;, tri
 t1 &lt;- t1 %&gt;% filter(!is.na(`GEO number`))
 stopifnot(all(n_lib$project %in% t1$project))
 t1 &lt;- t1 %&gt;% left_join(n_lib, by = &quot;project&quot;) %&gt;%
-  mutate(status = ifelse(project %in% CONF$excluded, &quot;excluded (DECISIONS S24)&quot;, ifelse(is.na(n_unique_libraries), &quot;not used&quot;, &quot;used&quot;))) %&gt;%
+  mutate(status = ifelse(project %in% CONF$excluded, &quot;excluded&quot;, ifelse(is.na(n_unique_libraries), &quot;not used&quot;, &quot;used&quot;))) %&gt;%
   filter(status == &quot;used&quot;) %&gt;% select(-project, -status, -`Number of samples (only ribo)`) %&gt;%
   relocate(n_unique_libraries, .after = Digestion) %&gt;% rename(`Number of Ribo-Seq libraries used` = n_unique_libraries)
 t1$PMID &lt;- as.numeric(t1$PMID)

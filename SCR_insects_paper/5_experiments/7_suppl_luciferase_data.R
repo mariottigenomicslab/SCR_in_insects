@@ -1,11 +1,8 @@
 #!/usr/bin/env Rscript
-# RELEASE COPY of workflow/figures/suppl_wetlab/l10_luciferase_suppl_data.R (working project). Change: paths are arguments
-#   (data folder of script 1, output folder, Fig. 6A wells of script 16); the analysis code is unchanged (behaviour-preserving refactor).
 # =============================================================================
 # Supplementary Figures S38, S39, S42, S44, S45, S49 - step 10: dual-luciferase data and statistics (processing only;
 # plotting is l20_luciferase_suppl_plots.R).
-# Category: bioRxiv v1 original analysis (wet lab; does not depend on the Ribo-seq catalogue version).
-# Change class: faithful reproduction (port) of the plotting blocks of
+# Does not depend on the version of the gene catalogue. Follows the plotting blocks of
 #   readthrough_insects/R/Readthrough_project/all_luciferase_table_with_raw_values.R (read-only; 4510 lines, 2025-11-19):
 #     S38        l.1906-2346  "absolute values without sense"  (block B)
 #     S39, S42   l.1476-1903  "*_vertical_{Fluc,Rluc}_sense"   (block A)

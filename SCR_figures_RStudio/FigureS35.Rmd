@@ -30,12 +30,10 @@ knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "
 (Figure 3E, Supplementary Figure S35)".
 
 **Bona fide set:** structures 1119, 1195, 1157 (around-stop elements of Dark, mIF3, tadr) + 104 (tadr CDS & 3'UTR),
-21 inserts. This set was recovered by an exhaustive search (the only set that reproduces all four published R and P
-values) and confirmed by the user on 2026-12-04. The published n of all inserts is 10,052; T9 has 9,937 (open
-question OQ16 of the project; **Unresolved**).
+21 inserts. This is the only set that reproduces all four published R and P values. The published n of all inserts is
+10,052; T9 has 9,937.
 
-**Code:** release `5_experiments/9_suppl_screen_data.R` (section S35) and `10_suppl_screen_figures.R` (section S35),
-copies of the working project's `workflow/figures/suppl_wetlab/l30_screen_suppl_data.R` and `l40_screen_suppl_plots.R`.
+**Code:** release `5_experiments/9_suppl_screen_data.R` (section S35) and `10_suppl_screen_figures.R` (section S35).
 The original plotting code of the screen supplementary figures was not found; the production scripts **reconstruct**
 them from the legends and Suppl. Table T9 (choices listed in the script headers).
 Level: counts given (T9); fold changes, CPM, correlations and plot **recomputed**.

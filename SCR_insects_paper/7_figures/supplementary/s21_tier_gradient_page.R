@@ -15,7 +15,7 @@
 #   The notebook saved A-D (17 x 9.5 in) and E-H (16 x 9.5 in) separately; the page legend boxes ("Model support",
 #   "Canonical CDS / SCR extension") and the panel letters were added in the Google-Docs/Illustrator page. Here they
 #   are drawn in R so the page is complete; their wording follows the published page.
-#   ULTRA_RULE (env, default v1_nonzero; user decision 2026-12-03): the ultrastop control keeps only transcripts with
+#   ULTRA_RULE (env, default v1_nonzero): the ultrastop control keeps only transcripts with
 #            mean_coverage_main > 0 AND mean_coverage_second > 0, as in v1 (ML script l.46-51 removed zero-coverage
 #            genes before any figure). Failing ultrastop transcripts are left out (not moved to non-SCR). ULTRA_RULE=all
 #            keeps every ultrastop transcript of the feature table. No effect on v1 tables (zeros already absent).

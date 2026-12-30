@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""C15 step 2/2 - turn the per-gene RNAz output into the two summary GTFs (bioRxiv v1, faithful).
+"""C15 step 2/2 - turn the per-gene RNAz output into the two summary GTFs (as published).
 
 The published figures use two different summary files, produced by two different
 parsers of the same RNAz run (route maf_fasta_maf, replicate rep1):
@@ -20,8 +20,7 @@ parsers of the same RNAz run (route maf_fasta_maf, replicate rep1):
            Faithful to ~/scripts/custom_parser_RNAz.py +
            edit_RNAz_summary_lmaf_fasta_maf_custom.py.
 
-Two faithfully reproduced quirks of the original code are kept (see
-docs/analyses/C15_rna_structures.md, discrepancies D3 and D4):
+Two faithfully reproduced quirks of the original code are kept:
   * windows mode: the end coordinate is computed as start + length + 2 (1-based),
     i.e. 2 nt beyond the window;
   * windows mode: the strand is forced to "+" for every gene, while loci mode

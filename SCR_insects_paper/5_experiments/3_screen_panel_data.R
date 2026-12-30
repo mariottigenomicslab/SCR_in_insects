@@ -1,9 +1,6 @@
 #!/usr/bin/env Rscript
-# RELEASE COPY of workflow/fig3_screen_luciferase/12_screen_panel_data.R (working project). Change: paths are arguments
-#   (data folder, stats folder, gene symbol table); the analysis code is unchanged (behaviour-preserving refactor).
 # Fig. 3D-G - step 12: data for the screen panels (C18). Processing only; plotting is in 30_fig3_panels.R.
-# Category: bioRxiv v1 original analysis. Change class: RECONSTRUCTION from the figure legend + T9
-#   (the original plotting code for D-G is not available; choices below are read off the published panels).
+# Written from the figure legend and T9; the choices below are read off the published panels.
 # Inputs: results/fig3_screen_luciferase/data/T9_screen.tsv.gz; stats/codon_rt_analysis_asrun.tsv (step 11);
 #   1_input_data/metadata/screen_gene_symbols.tsv (FBgn -> symbol).
 # Choices (reconstruction):

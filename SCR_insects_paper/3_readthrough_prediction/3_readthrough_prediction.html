@@ -1676,9 +1676,7 @@ score class (tier 1 = strongest evidence).</p>
 #   footprint density) distribution matches that of the YES genes (stops the model from learning expression).
 #   The CDS Gini index is used as measured (not depth-adjusted).
 #
-# Provenance: behaviour-preserving copy of the working project&#39;s final strategy comparison, strategy A1w
-#   (workflow/scripts/fsc_lib.R load_fsc + fsc_fit; v04_marco_lib.R fit_three + prob_yes = copy of c05 fit_three).
-#   Only the code paths used by A1w are kept. Internal name of this analysis: V05_simplified_essential (DECISIONS S21).
+# This is strategy A1w, the one used in the paper.
 # =============================================================================
 suppressPackageStartupMessages({ library(caret); library(gbm); library(nnet) })
 MODELS &lt;- c(&quot;GBM&quot;, &quot;LR&quot;, &quot;NNET&quot;)
@@ -1772,7 +1770,7 @@ genes present.</p>
 #              inside the CDS are removed unless they are known readthrough genes; extensions shorter than 15 nt removed.
 #   Labels     YES = conserved SCR gene (Jungreis et al.), NO = ultrastop gene (not conserved SCR). Labelled genes
 #              without extension reads are kept only for the cross-validation splits (step 3.1 trains on genes WITH
-#              extension reads). Three genes are always treated as genes to predict (as in the original code; OQ34).
+#              extension reads). Three genes are always treated as genes to predict (as in the original code).
 #   Gini       missing control-region Gini -&gt; highest observed value; empty extension -&gt; highest; extension Gini of 0
 #              -&gt; smallest non-zero value (Methods, Suppl. Fig. S3B). The table also stores a depth-adjusted CDS Gini
 #              (column gini_main; raw value in gini_main_raw). The final model uses the RAW value (lib_prediction.R).
@@ -1797,7 +1795,7 @@ O &lt;- file.path(RESULTS, &quot;3_readthrough_prediction&quot;, &quot;model_inp
 if (file.exists(file.path(O, &quot;ml_matrix.rds&quot;))) stop(&quot;STOP: &quot;, O, &quot; already holds results (nothing is overwritten)&quot;)
 dir.create(O, recursive = TRUE, showWarnings = FALSE)
 
-FORCED_TO_PREDICTION &lt;- c(&quot;FBgn0030501&quot;, &quot;FBgn0030350&quot;, &quot;FBgn0032224&quot;)   # hard-coded in the original analysis (OQ34)
+FORCED_TO_PREDICTION &lt;- c(&quot;FBgn0030501&quot;, &quot;FBgn0030350&quot;, &quot;FBgn0032224&quot;)   # hard-coded in the original analysis
 FEATURES &lt;- c(
   &quot;mean_coverage_main&quot;, &quot;percentage_of_non_zero_bp_main&quot;, &quot;gini_main&quot;,
   &quot;mean_coverage_second&quot;, &quot;percentage_of_non_zero_bp_second&quot;, &quot;gini_second&quot;,

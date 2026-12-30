@@ -1,8 +1,8 @@
-# bioRxiv v1 Figure 5 (revision Fig. 4): heatmap layer (published sample palette)
+# Figure 5: heatmap layer (published sample palette)
 # FAITHFUL COPY of M. Mariotti's code/fig4.optionB_greys_heatmap.R (archive scr-fig4.tar.gz, md5 75bce444214cf65d53597d7fb4218409).
 # Only change: removed library(NGLVieweR) (Shiny viewer, unused, not installed).
 # Reads input/*, writes output/* relative to the working directory: run via workflow/figures/run_fig5_v1.sh.
-# Published panel = this output + manual edits during figure assembly (headers, legends, colours; see docs/OPEN_QUESTIONS.md OQ60).
+# Published panel = this output + manual edits during figure assembly (headers, legends, colours).
 # global.R
 
 # Load necessary libraries

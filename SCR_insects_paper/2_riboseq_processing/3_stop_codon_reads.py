@@ -9,8 +9,8 @@ C08 - Ribo-seq score components defined at the stop codons (composite score item
    stop-codon annotation. Computed from C03a counts of the given mode (faithful -> must reproduce the
    original peak_at_second_stop_all_genes.txt).
 
-2) Stop-spanning reads (items xi, xii), CORRECTED (decision S6; replaces pysam.reads_near_stop_for_all_genes.py,
-   whose minus-strand handling and in-frame frame were wrong, OQ48):
+2) Stop-spanning reads (items xi, xii), CORRECTED (replaces pysam.reads_near_stop_for_all_genes.py,
+   whose minus-strand handling and in-frame frame were wrong):
      spanning = number of reads whose P-site lies at stop+1 ... stop+12 (transcript orientation; stop = first
                 nt of the canonical stop codon); in-frame = P-site at stop+3, +6, +9, +12 (first nt of codons
                 in the CDS frame; P-site convention verified: 97 % of CDSs peak at codon position 0).
@@ -39,11 +39,11 @@ ap.add_argument("--peak-only", action="store_true")
 ap.add_argument("--workers", type=int, default=1)
 ap.add_argument("--max-samples", type=int, default=0, help="testing only: limit number of samples")
 ap.add_argument("--unique-only", action="store_true",
-                help="keep only uniquely mapped reads (NH tag == 1) for the stop-spanning counts (OQ63 unique-only "
+                help="keep only uniquely mapped reads (NH tag == 1) for the stop-spanning counts (unique-only "
                      "variant). Off by default: existing runs are unchanged. Counts are raw, so no denominator applies")
 ap.add_argument("--sample-scale", default="",
                 help="optional TSV (project, sample, scale) applied to the C03a arrays of the second-stop peak before "
-                     "the cross-sample mean (OQ63; c03_unique_library_sizes.py). Unset: output unchanged")
+                     "the cross-sample mean (c03_unique_library_sizes.py). Unset: output unchanged")
 ap.add_argument("--stop-gtf", default="data/inputs/main_orf_stop_codon.gtf")
 ap.add_argument("--offsets-dir", default="data/inputs/p_offsets")
 ap.add_argument("--offset-corrections", default="config/p_offset_corrections.tsv")
@@ -75,7 +75,7 @@ tx = pd.read_csv(os.path.join(a.c03_dir, "transcripts.tsv"), sep="\t")
 smp = pd.read_csv(os.path.join(a.c03_dir, "samples.tsv"), sep="\t")
 dirs = [os.path.join(a.c03_dir, "counts", f"{p}__{s}") for p, s in zip(smp.project, smp["sample"])]
 scale_vec = None
-if a.sample_scale:                       # OQ63: unique library size as the RPM denominator (see --sample-scale)
+if a.sample_scale:                       # unique library size as the RPM denominator (see --sample-scale)
     sc = pd.read_csv(a.sample_scale, sep="\t")
     key = {(pr, sm): v for pr, sm, v in zip(sc.project, sc["sample"], sc.scale)}
     scale_vec = np.array([key[(pr, sm)] for pr, sm in zip(smp.project, smp["sample"])], dtype=float)
@@ -138,8 +138,8 @@ def make_array(project, sample):            # corrected rules (S3, S4); raw coun
     if project == "Chen2017":
         ga.set_mapping(CenterMapFactory(nibble=12)); ga.add_filter("size", SizeFilterFactory(min=20, max=40))
     else:
-        apply_psite_mapping(ga, read_offsets(a.offsets_dir, project, sample, "corrected", CORR), "corrected")  # S4 + OQ54
-    if a.unique_only:                       # OQ63: drop multi-mapped reads and their secondary copies
+        apply_psite_mapping(ga, read_offsets(a.offsets_dir, project, sample, "corrected", CORR), "corrected")
+    if a.unique_only:                       # drop multi-mapped reads and their secondary copies
         ga.add_filter("unique", lambda read: read.has_tag("NH") and read.get_tag("NH") == 1)
     return ga
 

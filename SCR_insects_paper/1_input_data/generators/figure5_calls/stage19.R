@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Copy of the working project's workflow/analysis/fig5_scr_calls/fig5_stage19_background_reliability/stage19.R; changed: file paths, and left out: the line that only printed tables/c06_scoring/tier_fdr_reference.tsv. Run by run.sh (from <out>/work).
+# Run by run.sh (from <out>/work).
 # Stage 19 (EXPLORATORY, category 3): reliability of SCR detections in the eight Figure 5 clusters (stage 18b, k = 2 + 6).
 # Saved calls, saved GAM thresholds, saved BG3 model (prediction only). No BAM, no refit, no reclustering.
 # Run from the project root: R_LIBS_USER=environments/R-lib/4.5 Rscript --vanilla scripts/stage19.R

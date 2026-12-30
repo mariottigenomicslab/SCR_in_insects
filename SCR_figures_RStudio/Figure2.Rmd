@@ -142,7 +142,7 @@ them with their original checksums. Upstream origin of each file (this is what a
 | `CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv` | one transcript: transcript, gene, CDS length (no header) | annotation table of Jungreis et al. 2016 | E |
 | `ultrastop_features.tsv` | one region of an "ultrastop" control gene (genes with very efficient termination); only the transcript IDs are used here | release step 2 | D, E |
 | `info_about_metrics_background2.tsv` | one gene: sequence metrics; `gc_main` / `gc_second` = GC % of CDS / extension | authors' sequence-metrics script (exact script not yet confirmed; **Uncertain**) | F |
-| `AiUPred_summary.tsv` | one gene and ORF part (`main` = CDS, `second` = extension): mean / median AIUPred disorder of its residues | AIUPred run on the CDS + extension protein (`docs/provenance/run_aiupred_for_plot.py` in the working project) | H |
+| `AiUPred_summary.tsv` | one gene and ORF part (`main` = CDS, `second` = extension): mean / median AIUPred disorder of its residues | AIUPred run on the CDS + extension protein | H |
 | `info_about_positions_{main,second,3UTR}_with_gaps.tsv` | one gene: identity at each position around the stop across 23 *Drosophila* species of the 27-way whole-genome alignment; `nt_id_pos_-N` = nucleotide, `aa_id_pos_-N` = amino acid; gaps count as mismatches | `check_msa_for_all_genes_and_get_conservation.py --summary-gaps y` | I, J |
 | `RNAz_summary_..._custom.gtf` | one alignment window scanned by RNAz: gene, start and end on the transcript, transcript, `RNAz_p_score` (probability that the window folds into a conserved structure) | RNAz pipeline on the alignment windows (replicate 1) | K, L |
 | `all_gene_ids_used_in_rnaz_search.tsv` | one gene submitted to RNAz (the denominator of K) | RNAz pipeline | K, L |
@@ -930,8 +930,7 @@ fisher_vs_nonscr$y_position <- bracket_y
 fisher_vs_nonscr
 ```
 
-(In the original code the stars of K were typed by hand; here they come from the tests. Recorded as OQ56 in the
-project notes.)
+(In the original code the stars of K were typed by hand; here they come from the tests.)
 
 ## Plot
 
@@ -991,7 +990,7 @@ panel_l_data <- position_grid %>% left_join(structured_counts, by = c("final_sco
 panel_l_data %>% group_by(final_score_group) %>% summarise(max_perc_structured = round(max(perc_struct), 1))
 ```
 
-Note on a fix kept from the port (recorded as OQ55, resolved): the original code filtered the windows with a column
+Note on a fix: the original code filtered the windows with a column
 of a different table (`start_cds > 0` of another data frame, recycled). The intended filter, `start_cds > 0` on the
 windows themselves (applied in K), is used; it reproduces the published curves.
 

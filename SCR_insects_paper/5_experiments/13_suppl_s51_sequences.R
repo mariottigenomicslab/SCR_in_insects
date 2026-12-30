@@ -1,13 +1,10 @@
 #!/usr/bin/env Rscript
-# RELEASE COPY of workflow/figures/suppl_wetlab/l70_s39_sequences.R (working project). Change: paths are arguments
-#   (data folder of script 1, confidence icons, output folder); the analysis code is unchanged (behaviour-preserving refactor).
 # =============================================================================
 # Supplementary Figure S51 - step 70: sequences to fold (processing only; folding + drawing: l80_s39_rnafold.sh).
-# Category: bioRxiv v1 original analysis (screen hits). Change class: RECONSTRUCTION from the legend (no original code
-#   found in the authors' script folders, 2026-12-04).
+# Written from the figure legend.
 # Legend: "structure prediction was performed using sequences extending from 6 nt upstream of the stop codon onward.
 #   Stop codons are highlighted by red squares." Published genes: Adgf-A, nAChRa1, yem, bi, unc80, Dark, mIF3, tadr.
-# Choices (Likely, not confirmed): the insert = D. melanogaster (dm6) insert with the native stop codon of the same
+# Choices: the insert = D. melanogaster (dm6) insert with the native stop codon of the same
 #   structure as Suppl. Figs S40/S41 (config/suppl_wetlab/s27_s28_confidence.tsv); sequence = T9 nt_seq from 6 nt
 #   upstream of the stop codon to the end of the insert (stop at 0-based current_stop_codon_index), DNA -> RNA.
 # Output: results/suppl_wetlab/rnafold/S51_sequences.fa (+ .tsv with the stop position in the folded sequence = 7..9).

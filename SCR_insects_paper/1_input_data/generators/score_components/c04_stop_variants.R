@@ -7,10 +7,10 @@
 #   flies, the annotated stop codon is mutated into a sense codon (strain variant, somatic
 #   mutation, RNA editing). Such genes mimic SCR and must be flagged.
 #
-# Mode: FAITHFUL REPRODUCTION of the user's as-run code (supplied 2026-11-26).
+# Same calculation as the original code.
 #   Variant calling itself (bcftools mpileup | call -mv on the 80 Ribo-seq BAMs, restricted to
 #   canonical stop codons) was done upstream; its VCF is the input here.
-#   Faithful behaviours kept (documented in OQ37):
+#   Behaviours of the original code that are kept:
 #     - only the first character of ALT is substituted (multi-allelic ALT -> first allele)
 #     - variants whose position is not inside the stop codon must not occur (checked; stop otherwise)
 #

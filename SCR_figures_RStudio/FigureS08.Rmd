@@ -47,8 +47,7 @@ Results go to `output/FigureS08/`.
 
 ## Source of the code
 
-`SCR_insects_paper/7_figures/supplementary/s08_venn_page.R` (copy of the working project's
-`workflow/figures/suppl/s08_venn_page.R`; port of the authors' `final_paper_figures.Rmd` l.230-505). Only file paths and
+`SCR_insects_paper/7_figures/supplementary/s08_venn_page.R` (port of the authors' `final_paper_figures.Rmd` l.230-505). Only file paths and
 chunk boundaries differ. The set titles and panel letters were page edits in the published figure; the production
 script draws them in R, and so does this notebook.
 

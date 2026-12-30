@@ -9,7 +9,7 @@
 #   7_figures/figure5/fig5_te_table.R); (2) outputs -> <out_dir>, refuse to overwrite; (3) canvas 12 x 7 in as published, text
 #   that would print below 8 pt at 6.7 in width enlarged (geom_text 3.5-4 mm -> 5.1 mm, annotation base size 14 -> 14.5; % labels stacked (Ribo above RNA-seq, coloured by metric) instead of side by side; tile rows taller); (4) stats_df and the
 #   cluster sizes are written to TSV. Parameters as published: >= 6 SCR+ and >= 6 SCR- samples per gene; clusters with
-#   < 12 genes in grey; paired one-sided Wilcoxon (Ribo > RNA) BH-adjusted (see OQ60 for the 5-95 % trimming caveat).
+#   < 12 genes in grey; paired one-sided Wilcoxon (Ribo > RNA) BH-adjusted.
 # Usage: Rscript --vanilla workflow/figures/suppl/s13_expression_change_page.R <TE_with_SCR.tsv> <out_dir> <tag>
 # Outputs: S13_<tag>.pdf/.png, S13_stats.tsv, S13_cluster_sizes.tsv
 # =============================================================================

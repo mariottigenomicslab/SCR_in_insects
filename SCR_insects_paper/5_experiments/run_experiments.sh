@@ -29,7 +29,7 @@
 #   9, 10  screen supplementary figures S35, S36, S40, S41
 #   11, 12 proteomics: amino acids found at the stop codon position, S47 (reads the Figure 4 peptide table)
 #   13     S51: sequences of the screened elements whose RNA folds S51 shows; the S51 page itself is the authors'
-#          drawing (figure file structures.ai, copied as PDF + PNG preview; not redrawn, user decision 2026-12-04)
+#          drawing (figure file structures.ai, copied as PDF + PNG preview; not redrawn)
 # Panels A-C of Figure 3 are drawings (constructs, screen design) and are taken from the authors' figure file.
 # =============================================================================
 set -euo pipefail
@@ -37,7 +37,7 @@ cd "$(dirname "$0")/.."
 . config/paths.sh
 RS="Rscript --vanilla"; D=5_experiments
 O=$RESULTS/5_experiments; L=$RESULTS/logs
-# inputs (working project, temporary location)
+# inputs
 METADATA=1_input_data/metadata                    # static inputs (raw counts, luciferase readings, T7 record)
 SCREEN_ASRUN_TABLE=$WP/data/inputs/scr-fig4/input/codon_rt_analysis_DGM.tsv   # original output of the statistics (check only)
 GENE_SYMBOLS=$METADATA/screen_gene_symbols.tsv      # FlyBase gene ID -> gene symbol (made by 1_input_data/metadata/make_screen_gene_symbols.py)

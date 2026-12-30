@@ -14,7 +14,7 @@
 #            no x labels; colours darkgreen / tiers / #AB0202 / grey. Notebook size 12 x 8 in per figure.
 #            The bottom key was a page edit; drawn here in R with the published wording.
 #   order    S03_importance_sorted.tsv written by s04_feature_importance_page.R for the same version.
-#   ULTRA_RULE (env, default v1_nonzero; user decision 2026-12-03): the ultrastop control keeps only transcripts with
+#   ULTRA_RULE (env, default v1_nonzero): the ultrastop control keeps only transcripts with
 #            mean_coverage_main > 0 AND mean_coverage_second > 0, as in v1 (ML script l.46-51 removed zero-coverage
 #            genes before any figure). Failing ultrastop transcripts are left out (not moved to non-SCR). ULTRA_RULE=all
 #            keeps every ultrastop transcript of the feature table. No effect on v1 tables (zeros already absent).

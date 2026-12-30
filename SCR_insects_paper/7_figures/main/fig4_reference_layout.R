@@ -1,4 +1,4 @@
-# Figure 4 (paper Fig. 4 = user file figure5_v5.pdf) in the EXACT published layout: the user's Illustrator page is the
+# Figure 4 (paper Fig. 4 = file figure5_v5.pdf) in the EXACT published layout: the authors' Illustrator page is the
 # base; tier-dependent data artwork is redrawn at measured positions/styles (see reference_layout_helpers.R).
 # Panel F (tissues) and the tier-independent parts are left untouched.
 #

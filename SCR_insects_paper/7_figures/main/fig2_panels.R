@@ -190,7 +190,7 @@ panels$K <- panels$K + geom_text(position = position_dodge(width = 0.9), vjust =
   labs(y = "% of genes with \n conserved RNA structures", x = NULL) + theme_classic(base_size = 20) + theme(legend.position = "none")
 
 # L: % of structured nucleotides around the stop (+-150 nt), overlapping RNAz windows (score > 0.8) merged per gene
-# NOTE (OQ55): the original filtered with `all_windows[table_for_stretching_plot$start_cds > 0, ]` (a column of a different
+# NOTE: the original filtered with `all_windows[table_for_stretching_plot$start_cds > 0, ]` (a column of a different
 # table, recycled); the intended filter `start_cds > 0` on the windows themselves is used here (already applied above).
 gid_tid <- data.frame(transcript_id = gsub(";", "", exn$V12), gene_ID = gsub(";", "", exn$V10))
 ids2 <- merge(merge(ids, gid_tid, "gene_ID", all.x = TRUE), lc, "transcript_id", all.x = TRUE) %>% distinct()

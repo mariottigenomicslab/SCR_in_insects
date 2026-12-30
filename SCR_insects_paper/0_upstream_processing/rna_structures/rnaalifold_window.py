@@ -12,7 +12,7 @@ record per species, dm6 included), trims columns that are all gaps, writes the
 slice as CLUSTAL, and runs RNAalifold to fold the alignment into one consensus
 secondary structure for that window.
 
-Faithfully kept quirk (D5 in docs/analyses/C15_rna_structures.md): the window
+Faithfully kept quirk: the window
 coordinates are shifted by -3 before being mapped into the alignment
 (position_in_ali(start - 3) .. position_in_ali(end - 3)); the reason for the
 3-nt shift is not recorded, so it is reproduced, not corrected.

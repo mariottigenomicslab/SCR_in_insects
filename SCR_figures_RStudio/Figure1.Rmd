@@ -147,7 +147,7 @@ cat(length(conserved_ids), "conserved SCR genes in the published list\n")
 ### One row per gene: CDS, extension and control region side by side
 
 ```{r s1-features}
-FORCED_TO_PREDICTION <- c("FBgn0030501", "FBgn0030350", "FBgn0032224")   # hard-coded in the original analysis (OQ34)
+FORCED_TO_PREDICTION <- c("FBgn0030501", "FBgn0030350", "FBgn0032224")   # hard-coded in the original analysis
 FEATURES <- c(
   "mean_coverage_main", "percentage_of_non_zero_bp_main", "gini_main",
   "mean_coverage_second", "percentage_of_non_zero_bp_second", "gini_second",
@@ -553,7 +553,7 @@ same order, with `add_number()`.
 
 ```{r p-groups}
 key_numbers <- list(); add_number <- function(panel, item, value) key_numbers[[length(key_numbers) + 1]] <<- data.frame(panel, item, value = as.character(value))
-# ultrastop reference (user decision 2026-12-03): ultrastop transcripts that are not conserved SCR and have CDS and
+# ultrastop reference: ultrastop transcripts that are not conserved SCR and have CDS and
 # extension coverage > 0 (as the v1 ML script)
 ULTRA_RULE <- "v1_nonzero"
 ultrastop_ids <- unique(ultrastop_features$transcript_id)

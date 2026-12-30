@@ -28,7 +28,7 @@ mkdir -p "$IP"/Figure1 "$IP"/Figure2 "$IP"/Figure4 "$L"
 step() { echo "[$(date +%T)] $*"; }
 run()  { local log=$1; shift; "$@" >> "$L/7_$log.log" 2>&1 || { step "FAILED: see $L/7_$log.log"; exit 1; }; }
 
-# The figure scripts expect one folder with c05_ml/ and c06_scoring/ (the working project's layout): link the
+# The figure scripts expect one folder with c05_ml/ and c06_scoring/ (the original folder layout): link the
 # release outputs into it (links only, nothing is copied or changed).
 R=$O/run_inputs; mkdir -p "$R/c05_ml" "$R/c06_scoring"
 ln -s "$RESULTS/3_readthrough_prediction/model_inputs/feature_table.tsv"      "$R/c05_ml/feature_table.tsv"

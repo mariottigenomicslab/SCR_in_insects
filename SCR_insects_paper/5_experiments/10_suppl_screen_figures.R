@@ -1,10 +1,7 @@
 #!/usr/bin/env Rscript
-# RELEASE COPY of workflow/figures/suppl_wetlab/l40_screen_suppl_plots.R (working project). Change: paths are arguments
-#   (data folder of script 9, figure folder); the analysis code is unchanged (behaviour-preserving refactor).
 # =============================================================================
 # Supplementary Figures S35, S36, S40, S41 - step 40: plots from the tables of l30_screen_suppl_data.R.
-# Category: bioRxiv v1 original analysis (C18 screen). Change class: plotting only; layout RECONSTRUCTED from the
-#   published pages (no original plotting code). Confidence icons of S40/S41 are transcribed (config), not computed.
+# Plotting only; the layout follows the published pages. Confidence icons of S40/S41 are transcribed (config), not computed.
 # Usage: Rscript l40_screen_suppl_plots.R <repo_root> <RUN>  -> results/suppl_wetlab/figures/<RUN>/ (never overwrites)
 # =============================================================================
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(patchwork); library(ggseqlogo) })

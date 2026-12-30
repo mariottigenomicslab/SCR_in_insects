@@ -7,7 +7,7 @@
 # They are shipped ready-made (default), and the scripts that make them are in generators/ (see README.md).
 #
 # Usage (from SCR_insects_paper/):  bash 1_input_data/package_computed_inputs.sh
-# Reads   the working project (WP in config/paths.sh): the files listed below (read-only)
+# Reads   the original analysis folder (WP in config/paths.sh): the files listed below (read-only)
 # Writes  1_input_data/computed/<name>.tar.gz          one archive per input group (shipped; not in git -> Zenodo)
 #         1_input_data/computed/ARCHIVES.md5           checksum of every archive
 #         1_input_data/CONTENTS.md5                    checksum of every file inside the archives (in git)
@@ -21,7 +21,7 @@ C=1_input_data/computed; T=1_input_data/.pack_tmp
 [ -e "$T" ] && { echo "STOP: $T exists (left over from an interrupted run; remove it by hand)"; exit 1; }
 mkdir -p "$C" "$T"
 
-# put <group> <relative path inside the group> <source in the working project>  (links: nothing is copied twice)
+# put <group> <relative path inside the group> <source in the original analysis folder>  (links: nothing is copied twice)
 put() { mkdir -p "$T/$1/$(dirname "$2")"; ln -s "$(cd "$WP" && pwd)/$3" "$T/$1/$2"; }
 
 # 1. Ribo-seq per-library counts from uniquely mapped reads, 76 libraries (step 2; made by run_step2.sh --from-bams)

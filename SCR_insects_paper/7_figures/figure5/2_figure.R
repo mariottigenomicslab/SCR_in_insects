@@ -1,5 +1,4 @@
-# Figure 5, step 2: the multi-panel figure (needs step 1). Copy of the working project's
-# workflow/figures/fig5/fig5_two_block/2_figure.R (paths only).
+# Figure 5, step 2: the multi-panel figure (needs step 1).
 # CG6282: published "o,x" kept in the v1 transcription, but V06 draws "o" only (validated, not in the dismissed list).
 # Font: Arial, as in Figures 1-4. The figure is drawn at its printed size (6.7 in = 482 pt wide, journal full width); text 8 pt.
 # The SCR+ vs SCR- expression tables (violin_*.tsv, TE_with_SCR.tsv) are still computed here because the boosting figure and
@@ -43,7 +42,7 @@ EX <- fread(file.path(IN, "matrix_expected_reads.tsv.gz")); ex <- as.matrix(EX[,
 tm <- x; tm[x >= 4] <- 10L; tm[x == 3] <- 2L; tm[x <= 2] <- 1L; tm[!ok] <- 1L; rownames(tm) <- paste0(gg$transcript_id, "_second_orf")
 write.table(as.data.frame(tm), file.path(TABOUT, "violin_input_matrix.tsv"), sep = " ", quote = FALSE)
 fwrite(data.table(gene_ID = gc_$gene_ID, all_clusters_table = cl), file.path(TABOUT, "violin_input_clusters.tsv"), sep = "\t")
-Sys.setenv(FIG5_TE_NORM = "separate", FIG5_TIER_BOUNDARIES = "12,9,6")   # V06 tiers; the default 12,8,4 is v1 and labelled mIF3 (score 8) tier 2   # DECISIONS S28: TMM within Ribo-seq and within RNA-seq
+Sys.setenv(FIG5_TE_NORM = "separate", FIG5_TIER_BOUNDARIES = "12,9,6")   # V06 tiers; the default 12,8,4 is v1 and labelled mIF3 (score 8) tier 2   # TMM within Ribo-seq and within RNA-seq
 st <- system2("Rscript", c("--vanilla", "7_figures/figure5/fig5_te_table.R", file.path(W, "ref/counts_ribo_corrected_rna_featurecounts.tsv"),
   file.path(a[4], "in/metadata_table_percentage_mapped_reads.tsv"), a[5],
   file.path(TABOUT, "violin_input_matrix.tsv"), file.path(TABOUT, "violin_input_clusters.tsv"), file.path(W, "ref/three_models_joint_Jungreis_with_col_names_version5.tsv"),

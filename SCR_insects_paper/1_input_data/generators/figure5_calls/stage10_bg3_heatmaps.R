@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Copy of the working project's workflow/analysis/fig5_scr_calls/fig5_stage10_BG3_heatmaps/stage10_bg3_heatmaps.R; changed: file paths, and left out: the draft clustering and heatmaps. Run by run.sh (from <out>/work).
+# Run by run.sh (from <out>/work).
 # Stage 10 (EXPLORATORY, category 3): BG3 (classifier-rejected background) calls on the Figure 5 candidate pool; support analysis; simple k=7 heatmaps.
 # BG3 = NB background score > q  AND coverage, drop-off, footprint-position, FPKM>=0.1 criteria (no learned SCR-rate bounds); S additionally needs CDS FPKM >= 10.
 # q = 0.97 is the stage-9 operating point (matched to REF >= 3 libraries conserved recovery); it is NOT re-tuned here.

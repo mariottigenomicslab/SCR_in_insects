@@ -3,7 +3,7 @@
 # MAINTAINER TOOL: pack the inputs of Figure 1F, Figure 5, Suppl. Figs S9, S11-S15, S35, S36, S38, S41, S42 and
 # figures S5/S7 (one transcript per gene, uniquely mapped reads, without GSE99920). Run after
 # package_computed_inputs.sh. Adds four archives (S40 included) and appends their checksums; never overwrites an archive.
-# Made in the working project from the BAM files by: c10_metagene.py (quantify, aggregate), c10_rna_profiles.py,
+# Made in the original analysis folder from the BAM files by: c10_metagene.py (quantify, aggregate), c10_rna_profiles.py,
 # c10_regions_from_profiles.py, c10_te_counts_from_profiles.py (workflow/scripts/).
 # Usage (from SCR_insects_paper/):  bash 1_input_data/package_profile_inputs.sh
 # =============================================================================
@@ -28,7 +28,7 @@ for f in all_gene_counts_CDS_feature_counts_with.selenoproteins_with_Chen.tsv me
   put figure5_inputs "in/$f" "$V/compute/c21_fig5/in/$f"; done
 put figure5_inputs rna_counts_main_second.tsv      "$V/compute/c10_te_counts_SELML/rna_counts_main_second.tsv"
 put figure5_inputs expression_weights.tsv          "$(cd "$WP" && echo "$V"/figures/*/R03_training_class_coverage/expression_weighting/figure_data_weights.tsv)"
-# S40: read-length profiles (APPRIS transcript set, DECISIONS S28)
+# S40: read-length profiles (APPRIS transcript set)
 put riboseq_read_length_profiles regions results/common/corrected_processing/c10_regions
 put riboseq_read_length_profiles appris_metagene.gtf data/inputs/figures/main_orf_CDS_UTR_appris_selected_one_transcript_per_gene_corrected_suitable_for_metagene.gtf
 for g in $GROUPS_NEW; do

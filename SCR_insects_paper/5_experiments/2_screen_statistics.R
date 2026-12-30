@@ -1,8 +1,5 @@
 #!/usr/bin/env Rscript
-# RELEASE COPY of workflow/fig3_screen_luciferase/11_screen_nbglm_asrun.R (working project). Change: paths are arguments
-#   (data folder, stats folder, as-run DGM table for validation); the analysis code is unchanged (behaviour-preserving refactor).
 # Fig. 3 - step 11: screen NB-GLM, faithful port of the AS-RUN model (C18).
-# Category: bioRxiv v1 original analysis. Change class: faithful reproduction (behaviour-preserving port).
 # Source code: original/nb_glm.R (the original `codon_rt_analysis` script),
 #   which wrote codon_rt_analysis_rep{1,2}.tsv -> combined into codon_rt_analysis_DGM.tsv -> Suppl. T9 statistics.
 # Port notes (every deviation is mechanical, none changes the model):

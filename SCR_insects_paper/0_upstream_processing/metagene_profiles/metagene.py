@@ -46,7 +46,7 @@ q.add_argument("--samples", default="1_input_data/source/data/inputs/p_offset_pe
 q.add_argument("--offset-corrections", default="1_input_data/source/config/p_offset_corrections.tsv")
 q.add_argument("--offsets-dir", default="0_upstream_processing/riboseq_reads/p_offsets"); q.add_argument("--duplicates", default="1_input_data/source/config/excluded_duplicate_samples.tsv")
 q.add_argument("--unique-only", action="store_true",
-               help="keep only uniquely mapped reads (NH == 1), as c03a/c08 --unique-only (OQ63/S24, V06). Off by default")
+               help="keep only uniquely mapped reads (NH == 1), as c03a/c08 --unique-only (used for the paper). Off by default")
 q.add_argument("--sample-scale", default="",
                help="TSV project/sample/scale (unique_library_sizes.tsv): multiply each library's normalised arrays by "
                     "scale = index total / unique alignments, i.e. per million UNIQUE alignments (as c03b/c08). Off by default")
@@ -61,7 +61,7 @@ g.add_argument("--feature-table", required=True); g.add_argument("--ultrastop", 
 g.add_argument("--out", required=True); g.add_argument("--label", default="ribo")
 g.add_argument("--exclude-projects", default="",
                help="comma-separated projects left out of the cross-sample mean. The published Fig 1F tables "
-                    "(Feb 2026 run) averaged 71 samples WITHOUT Chen2017 (OQ53, verified exactly)")
+                    "(Feb 2026 run) averaged 71 samples WITHOUT Chen2017")
 a = ap.parse_args()
 log = lambda *m: print(time.strftime("%H:%M:%S"), *m, file=sys.stderr, flush=True)
 WIN = {"UTR5": 48, "CDS": 30, "UTR3_first": 30, "UTR3_last": 24, "region_after_stop": 30}
@@ -118,7 +118,7 @@ if a.cmd == "quantify":
             lo, hi = (28, 35) if a.mode == "faithful" else (20, 40)
             ga.add_filter("size", SizeFilterFactory(min=lo, max=hi)); ga.set_mapping(CenterMapFactory(nibble=12))
         else:
-            apply_psite_mapping(ga, read_offsets(a.offsets_dir, project, sample, a.mode, CORR), a.mode)  # corrected: S4 + OQ54
+            apply_psite_mapping(ga, read_offsets(a.offsets_dir, project, sample, a.mode, CORR), a.mode)
         if a.unique_only:
             ga.add_filter("unique", lambda read: read.has_tag("NH") and read.get_tag("NH") == 1)
         ga.set_normalize(True)

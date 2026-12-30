@@ -1,12 +1,12 @@
 #!/usr/bin/env python
 """
-Library sizes restricted to uniquely mapped alignments (NH == 1), for the OQ63 unique-only variant.
+Library sizes restricted to uniquely mapped alignments (NH == 1), for the variant with uniquely mapped reads.
 
 Why
     Plastid normalises to "reads per million" with BAMGenomeArray.sum(), which is the BAM index total and is NOT
     affected by the NH == 1 read filter of c03a (--unique-only). The unique-only densities are therefore divided by
     an all-alignment denominator, i.e. deflated by the library's multi-mapping fraction. This script counts the
-    NH == 1 alignments per library so that the denominator can be made consistent (user decision 2026-12-02);
+    NH == 1 alignments per library so that the denominator can be made consistent;
     c03b/c08 apply the per-sample factor index_total / unique_alignments (--sample-scale).
 
 Reads   the BAMs listed in <c03-dir>/samples.tsv (read-only); writes one TSV. One full pass per BAM.

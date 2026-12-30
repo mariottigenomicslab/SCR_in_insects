@@ -15,15 +15,13 @@
 #   permuted separately, preserving its marginal frequency; 1,000 permutations, seed 20261126).
 #   Observed above null means the removed information is largely redundant with other components.
 #
-# Provenance (release): copy of the working project's workflow/scripts/r02_score_component_sensitivity.R; the only
-#   change: both arguments are required (the working-project defaults and config/paths.R are gone).
 # Input  : the catalogue (step 3: results/3_readthrough_prediction/catalogue/scored_candidates_T3.tsv)
 # Outputs: <out_dir>/{component_correlation_spearman.tsv, lofo_individual.tsv, lofo_group.tsv, figure_data_S10.tsv,
 #          S10_component_dependence.pdf/.png (draft drawing; the paper figure is drawn by 5_robustness_figures.R)}
 # Usage  : Rscript --vanilla 6_robustness_analyses/1_score_component_dependence.R <scored_candidates_T3.tsv> <out_dir>
 # =============================================================================
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2) })
-args <- commandArgs(TRUE); stopifnot(length(args) == 2)   # release: both arguments required (no working-project defaults)
+args <- commandArgs(TRUE); stopifnot(length(args) == 2)   # both arguments are required
 out <- if (length(args)) args[2] else file.path(SCR_ROOT, "results/sensitivity/R02_score_LOFO")
 if (length(args) && dir.exists(out)) stop("exists, refusing to overwrite: ", out)
 dir.create(out, recursive = TRUE, showWarnings = FALSE)

@@ -46,8 +46,7 @@ Results go to `output/FigureS21/`.
 
 ## Source of the code
 
-`SCR_insects_paper/7_figures/supplementary/s21_tier_gradient_page.R` (copy of the working project's
-`workflow/figures/suppl/s21_tier_gradient_page.R`, layout r8; port of the authors' `final_paper_figures.Rmd`
+`SCR_insects_paper/7_figures/supplementary/s21_tier_gradient_page.R` (port of the authors' `final_paper_figures.Rmd`
 l.14700-15216), run with `ULTRA_RULE=v1_nonzero`. Only file paths and chunk boundaries differ. The legend boxes and
 panel letters were added on the published page; the production script draws them in R, and so does this notebook.
 

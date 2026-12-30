@@ -7,7 +7,7 @@
 #              inside the CDS are removed unless they are known readthrough genes; extensions shorter than 15 nt removed.
 #   Labels     YES = conserved SCR gene (Jungreis et al.), NO = ultrastop gene (not conserved SCR). Labelled genes
 #              without extension reads are kept only for the cross-validation splits (step 3.1 trains on genes WITH
-#              extension reads). Three genes are always treated as genes to predict (as in the original code; OQ34).
+#              extension reads). Three genes are always treated as genes to predict (as in the original code).
 #   Gini       missing control-region Gini -> highest observed value; empty extension -> highest; extension Gini of 0
 #              -> smallest non-zero value (Methods, Suppl. Fig. S3B). The table also stores a depth-adjusted CDS Gini
 #              (column gini_main; raw value in gini_main_raw). The final model uses the RAW value (lib_prediction.R).
@@ -32,7 +32,7 @@ O <- file.path(RESULTS, "3_readthrough_prediction", "model_inputs")
 if (file.exists(file.path(O, "ml_matrix.rds"))) stop("STOP: ", O, " already holds results (nothing is overwritten)")
 dir.create(O, recursive = TRUE, showWarnings = FALSE)
 
-FORCED_TO_PREDICTION <- c("FBgn0030501", "FBgn0030350", "FBgn0032224")   # hard-coded in the original analysis (OQ34)
+FORCED_TO_PREDICTION <- c("FBgn0030501", "FBgn0030350", "FBgn0032224")   # hard-coded in the original analysis
 FEATURES <- c(
   "mean_coverage_main", "percentage_of_non_zero_bp_main", "gini_main",
   "mean_coverage_second", "percentage_of_non_zero_bp_second", "gini_second",

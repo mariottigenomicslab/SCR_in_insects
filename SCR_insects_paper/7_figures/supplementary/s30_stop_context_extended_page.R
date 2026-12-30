@@ -16,7 +16,7 @@
 #            non SCR = every other gene of the sequence table (as in Fig 2B; includes ultrastop genes)
 #   page     dots over 3rd codon positions drawn in their own row ABOVE the position strip (outside the facet); tier key
 #            tiles under each column; no caption. INTERPRETIVE labels under positions ("G/C bias", "gradient (more C less A)",
-#            "A bias", "mild changes", ...) are the user's manual annotations from the published page (LAB_TOP / LAB_BOT),
+#            "A bias", "mild changes", ...) are the authors' manual annotations from the published page (LAB_TOP / LAB_BOT),
 #            carried over and NOT re-derived; verify against S30_consensus_bias.tsv and S30_trend_glm.tsv.
 #   size     notebook 25 x 4 in per row; here both rows on a 13 x 7.5 in canvas (print 6.7 in -> min 15.5 pt): text 16 pt.
 # Usage: Rscript --vanilla workflow/figures/suppl/s30_stop_context_extended_page.R <run_dir> <out_dir> <tag>
@@ -114,7 +114,7 @@ dotrow <- function(pos) {
 }
 # interpretive labels under the columns, carried over from the published page (user annotations; NOT re-derived here;
 # check them against S30_consensus_bias.tsv / S30_trend_glm.tsv). Keys = position numbers.
-# The labels are the user's own annotation of changes associated with tier 1 (user decision 2026-12-16: keep the original
+# The labels are the authors' own annotation of changes associated with tier 1 (keep the original
 # labels; a relabelling derived from the all-group bias/gradient tests was rejected).
 LAB_TOP <- c("-13" = "G/C bias", "-10" = "G/C bias", "-7" = "G/C bias", "-4" = "gradient\n(more C less A)", "-2" = "gradient\n(less A)")
 LAB_BOT <- c("4" = "gradient\n(more C\nless A)","5" = "A bias", "7" = "mild changes", "9" = "G bias", "12" = "G/C bias",
@@ -133,7 +133,7 @@ labrow <- function(pos, labs) {
     coord_cartesian(xlim = c(0.5, 1.5), ylim = c(0, 1), clip = "off") +
     theme(strip.text = element_blank(), panel.spacing = unit(0.15, "lines"), plot.margin = margin(0, 5.5, 0, 22))
 }
-# top band (~0.75 in) is left blank: the reference legend box (vector, copied from the user's reference PDF) is pasted
+# top band (~0.75 in) is left blank: the reference legend box (vector, copied from the authors' reference PDF) is pasted
 # into it afterwards by workflow/figures/suppl/paste_reference_legend.sh
 P1 <- POS[1:K]; P2 <- POS[(K + 1):(2 * K)]
 pg <- (plot_spacer() / dotrow(P1) / panel(P1) / key(P1) / labrow(P1, LAB_TOP) /

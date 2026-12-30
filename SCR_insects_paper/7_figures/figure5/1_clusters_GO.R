@@ -1,5 +1,5 @@
 # Figure 5, step 1: two gene blocks (restricted / broad canonical translation), Ward trees cut into 2 and 6 clusters, cluster
-# stability, and GO terms. Copy of the working project's workflow/figures/fig5/fig5_two_block/1_clusters_GO.R (paths only).
+# stability, and GO terms.
 # Usage (from SCR_insects_paper/; called by run_figure5.sh): Rscript --vanilla 7_figures/figure5/1_clusters_GO.R <calls> <out> <up_inputs>
 #   calls = per-gene x library call tables (shipped: 1_input_data/computed/figure5_calls.tar.gz)
 suppressMessages({library(data.table); library(ComplexHeatmap); library(grid)})

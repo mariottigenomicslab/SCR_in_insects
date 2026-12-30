@@ -1,8 +1,8 @@
-# bioRxiv v1 Figure 5 (revision Fig. 4): left annotation tracks (conserved %, SCR score, Cons&Ribo&MS, protein conservation, extension length, AIUPred disorder, screening)
+# Figure 5: left annotation tracks (conserved %, SCR score, Cons&Ribo&MS, protein conservation, extension length, AIUPred disorder, screening)
 # FAITHFUL COPY of M. Mariotti's code/combined_conservation_three_method_conf_validation_v38_thicker_medians_score_black.R (confirmed latest by M. Mariotti, 2026-12-02) (archive scr-fig4.tar.gz, md5 75bce444214cf65d53597d7fb4218409).
 # Unchanged. Output reproduced M. Mariotti's v38 PDF with 0 differing pixels.
 # Reads input/*, writes output/* relative to the working directory: run via workflow/figures/run_fig5_v1.sh.
-# Published panel = this output + manual edits during figure assembly (headers, legends, colours; see docs/OPEN_QUESTIONS.md OQ60).
+# Published panel = this output + manual edits during figure assembly (headers, legends, colours).
 # Combined standalone aligned panel for Fig4:
 # conserved strip + per-cluster % conserved bar, three_method_detection strip,
 # confidence strip, validation V/X strip.

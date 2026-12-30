@@ -15,8 +15,7 @@
 # =============================================================================================================
 suppressPackageStartupMessages(library(dplyr))
 # ---- inputs (release) -----------------------------------------------------------------------------------------
-# Release copy: the only changes from the working project's paper/R/build_supplementary_tables.R are the input
-# locations below (this release's results of steps 2-4 instead of the working project's version folder).
+# Input locations (results of steps 2-4):
 source("config/paths.R")
 S3 <- file.path(RESULTS, "3_readthrough_prediction")
 IN <- list(
@@ -30,7 +29,7 @@ IN <- list(
 CONF <- IN
 META <- TABLE_INPUTS$metadata; SCREEN <- TABLE_INPUTS$screen
 OUT <- file.path(RESULTS, "8_tables")
-if (exists("TABLE_OVERRIDE")) {          # paper build: same code on the working project's tables
+if (exists("TABLE_OVERRIDE")) {          # paper build: same code on the original analysis folder's tables
   OUT <- TABLE_OVERRIDE$OUT; SCREEN <- TABLE_OVERRIDE$screen
   for (k in c("heldout", "folds", "validation_agreement", "T3", "T5", "T6", "compare")) IN[[k]] <- TABLE_OVERRIDE[[k]]
   CONF <- IN }
@@ -68,7 +67,7 @@ t1$project <- paste0(sub("^\\(?([A-Za-z]+).*", "\\1", trimws(t1$ref)), sub(".*(\
 t1 <- t1 %>% filter(!is.na(`GEO number`))
 stopifnot(all(n_lib$project %in% t1$project))
 t1 <- t1 %>% left_join(n_lib, by = "project") %>%
-  mutate(status = ifelse(project %in% CONF$excluded, "excluded (DECISIONS S24)", ifelse(is.na(n_unique_libraries), "not used", "used"))) %>%
+  mutate(status = ifelse(project %in% CONF$excluded, "excluded", ifelse(is.na(n_unique_libraries), "not used", "used"))) %>%
   filter(status == "used") %>% select(-project, -status, -`Number of samples (only ribo)`) %>%
   relocate(n_unique_libraries, .after = Digestion) %>% rename(`Number of Ribo-Seq libraries used` = n_unique_libraries)
 t1$PMID <- as.numeric(t1$PMID)

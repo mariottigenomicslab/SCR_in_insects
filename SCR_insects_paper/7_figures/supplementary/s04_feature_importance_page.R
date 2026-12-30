@@ -10,7 +10,7 @@
 #   ranking     arrange(desc(median_importance), rank_sum) with median over the 3 models and rank_sum = sum of the
 #               per-model ranks. DISCREPANCY (documented): the caption says "sorted by their maximum mean importance";
 #               the code sorts by the median, which is what the published panel shows.
-#   models      bioRxiv v1: the 80 % training-split models (c05_ml/models_80pct.rds). Versions without stored 80 %
+#   models      preprint: the 80 % training-split models (c05_ml/models_80pct.rds). Versions without stored 80 %
 #               models (e.g. V05 = FSC A1w) use their deploy (100 %) models; the model set is recorded in the outputs.
 #   S3B (36 features with Gini-imputation indicators) needs a separate fit and is not produced here.
 # Usage: Rscript --vanilla workflow/figures/suppl/s04_feature_importance_page.R <models.rds> <out_dir> <tag> <model_set_label> [A|B]

@@ -17,7 +17,7 @@
 #   Jitter is random in the script; set.seed(1) here, so point positions differ from the published page.
 # Usage: Rscript --vanilla workflow/figures/suppl/s17_features_by_model_support_page.R <run_dir> <out_dir> <tag> [cds_gini]
 #   cds_gini = table (default: column gini_main as stored) | raw (column gini_main_raw = the CDS Gini the V05 model uses;
-#   USER DECISION 2026-12-04, DECISIONS S25: V05 S17 shows the raw CDS Gini, consistent with the model)
+#   V05 S17 shows the raw CDS Gini, consistent with the model)
 # Outputs (never overwritten): S17_<tag>.pdf/.png, S17_data.tsv, S17_numbers.tsv, S17_sessionInfo.txt
 # =============================================================================
 # Text >= 8 pt at print size (user requirement 2026-12-03): print width 6.7 in, canvas 10 in -> minimum 11.9 pt on the canvas.

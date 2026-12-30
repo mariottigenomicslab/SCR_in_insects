@@ -3285,9 +3285,7 @@ termination); only the transcript IDs are used here</td>
 <td><code>AiUPred_summary.tsv</code></td>
 <td>one gene and ORF part (<code>main</code> = CDS, <code>second</code>
 = extension): mean / median AIUPred disorder of its residues</td>
-<td>AIUPred run on the CDS + extension protein
-(<code>docs/provenance/run_aiupred_for_plot.py</code> in the working
-project)</td>
+<td>AIUPred run on the CDS + extension protein</td>
 <td>H</td>
 </tr>
 <tr class="odd">
@@ -4235,7 +4233,7 @@ fisher_vs_nonscr</code></pre>
   </script>
 </div>
 <p>(In the original code the stars of K were typed by hand; here they
-come from the tests. Recorded as OQ56 in the project notes.)</p>
+come from the tests.)</p>
 </div>
 <div id="plot-2" class="section level2" number="13.5">
 <h2><span class="header-section-number">13.5</span> Plot</h2>
@@ -4304,7 +4302,7 @@ panel_l_data %&gt;% group_by(final_score_group) %&gt;% summarise(max_perc_struct
 {"columns":[{"label":["final_score_group"],"name":[1],"type":["fct"],"align":["left"]},{"label":["max_perc_structured"],"name":[2],"type":["dbl"],"align":["right"]}],"data":[{"1":"tier1","2":"18.0"},{"1":"tier2","2":"9.7"},{"1":"tier3","2":"6.6"},{"1":"tier4","2":"4.9"},{"1":"non\\nSCR","2":"4.8"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
   </script>
 </div>
-<p>Note on a fix kept from the port (recorded as OQ55, resolved): the
+<p>Note on a fix: the
 original code filtered the windows with a column of a different table
 (<code>start_cds &gt; 0</code> of another data frame, recycled). The
 intended filter, <code>start_cds &gt; 0</code> on the windows themselves

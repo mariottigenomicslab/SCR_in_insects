@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # First pass of the per-sample SCR calls (thresholds learnt from conserved SCR genes as a function of extension FPKM).
-# Assembled from two scripts of the working project, calculation unchanged, plots left out:
+# Assembled from two scripts, plots left out:
 #   - release/SCR_figures_RStudio/Figure5.Rmd, commit 0b26674 (2026-12-10), chunks p1-genes ... p2-samples and p3-save: the code that
 #     wrote fig5_objects_for_supplementary.rds (later versions of the notebook no longer write it);
 #   - workflow/analysis/fig5_scr_calls/fig5_stage6_tier_filter/upstream_save_prefilter.R (stage 6): the same code with 20 more genes,

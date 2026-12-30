@@ -1,8 +1,5 @@
-# RELEASE COPY of workflow/fig3_screen_luciferase/13_motif_caryy.R (working project). Change: paths are arguments
-#   (data folder, stats folder); the analysis code is unchanged (behaviour-preserving refactor).
-# 13_motif_caryy.R - CARYY motif at stop +4..+8: active vs inactive screen genes (OQ19)
+# 13_motif_caryy.R - CARYY motif at stop +4..+8: active vs inactive screen genes
 #
-# Category: analysis of the revised paper (R04). Faithful reproduction of the revision numbers.
 # Inputs (written by 00_extract_tables.R and 11_screen_nbglm_asrun.R):
 #   results/fig3_screen_luciferase/data/T9_screen.tsv.gz
 #   results/fig3_screen_luciferase/stats/codon_rt_analysis_asrun.tsv

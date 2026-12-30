@@ -2,9 +2,9 @@
 # Paths for the shell/Python steps (step 2). Counterpart of config/paths.R; edit here if your data are elsewhere.
 # All paths are relative to the folder SCR_insects_paper/ (the runners always cd there).
 #
-# Author inputs are read from 1_input_data/source/ (same layout as the original working project; see config/paths.R).
+# Author inputs are read from 1_input_data/source/ (same layout as the original analysis folder; see config/paths.R).
 # =============================================================================
-WP=1_input_data/source                              # mirror of the inputs (layout of the original working project)
+WP=1_input_data/source                              # mirror of the inputs (layout of the original analysis folder)
 [ -f config/local.env ] && . config/local.env   # sets PLASTID_PY (Python with plastid) and BAM_ROOT
 export PLASTID_PY=${PLASTID_PY:-python3}             # Python with numpy, pandas, scipy (plastid and pysam only for --from-bams)
 # need_python <module...>: called by the runners that use PLASTID_PY, before any output is written

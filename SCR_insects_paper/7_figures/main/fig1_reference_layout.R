@@ -1,8 +1,7 @@
-# Figure 1 in the EXACT published layout: the user's final Illustrator page
+# Figure 1 in the EXACT published layout: the authors' final Illustrator page
 # (docs/manuscript/figures_original/figure1_..._A4_frame_version2.pdf) is kept as the base layer (panel A, letters, frame,
 # legends, decorations untouched); the data-driven artwork of each panel is redrawn from a run's data in the same
-# positions, sizes, line widths and colours, in Arial (Myriad Pro of the Venn replaced by Arial, user request
-# 2026-11-27), and stamped on top (pdftk). Geometry measured from the reference (inkscape --query-all + SVG text runs;
+# positions, sizes, line widths and colours, in Arial (Myriad Pro of the Venn replaced by Arial), and stamped on top (pdftk). Geometry measured from the reference (inkscape --query-all + SVG text runs;
 # config/figure1_layout/). All coordinates are in pt on the A4 page, y measured from the top.
 #
 # Usage: Rscript --vanilla workflow/figures/fig1_reference_layout.R <fig1 data dir> <out.pdf> <fig1F dir>
@@ -121,7 +120,7 @@ panel_B <- function() {
 
 
 # ---------------- panel D ----------------
-# D1 stacked bars (model support per tier): bars only (the coloured tier columns and frames are the user's Illustrator
+# D1 stacked bars (model support per tier): bars only (the coloured tier columns and frames are the authors' Illustrator
 # elements and stay); 100 % = 79.87 pt above the axis at y 279.62; columns every 21.71 pt from x 105.81.
 # D2-D4 violins: ggplot_build() of the saved sub-plots gives violin outlines, box statistics, significance brackets and
 # axis ranges; they are mapped onto the plot areas measured in the reference, with the reference styling.
@@ -239,7 +238,7 @@ panel_E <- function() {
 # ---------------- panel F: metagene windows ----------------
 # Plot areas: y axes at x 97.68 / 186.63 / 278.41 / 367.37 / 456.32; widths 67.51, 67.51, 64.68, 64.68, 64.68;
 # y 418.66 (top) - 499.04 (axis). Lines 0.93 pt at 80 % opacity; ticks #333333 0.389, 1 pt; y labels Arial 5.926, gap 1.14.
-# The legend (user's Illustrator box, x 471.4-520.7, y 423.9-466.0) lies inside the last window and is kept.
+# The legend (Illustrator box, x 471.4-520.7, y 423.9-466.0) lies inside the last window and is kept.
 panel_F <- function() {
   wins <- readRDS(file.path(fdir, "fig1F_window_panels.rds"))
   x0s <- c(97.68, 186.63, 278.41, 367.37, 456.32); ws <- c(67.51, 67.51, 64.68, 64.68, 64.68)

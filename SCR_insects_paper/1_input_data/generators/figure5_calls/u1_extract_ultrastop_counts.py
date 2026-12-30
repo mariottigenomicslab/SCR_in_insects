@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# Copy of the working project's workflow/analysis/fig5_scr_calls/fig5_stage7_call_confidence/u1_extract_ultrastop_counts.py; changed: file paths. Run by run.sh (from <out>/work).
+# Run by run.sh (from <out>/work).
 """Ultrastop single-sample SCR metrics, step 1 (EXPLORATORY; reads saved C03a unique-read (NH1) P-site arrays only, no BAM).
 Per ultrastop transcript x library (non-Chen, 67): raw P-site counts in main / second (pseudo-extension) / downstream
 (drop-off control) regions and the coverage statistics of the `second` region, with the same definitions as

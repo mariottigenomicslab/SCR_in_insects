@@ -9,8 +9,7 @@ Biological purpose
     become the machine-learning features (C05).
 
 FAITHFUL PORT of noise_correction_for_phasing_without_gini_correction.py (curated repo). The code's actual
-definitions are kept on purpose even where the Methods text differs (docs/analyses/C03_aggregation_noise.md
-section 2; OQ45):
+definitions are kept on purpose even where the Methods text differs:
   * position flag: |Z_pos| > 2 (two-sided), Z over positions of the cross-sample mean profile
   * sample-level Z: per sample, standardised against that sample's own mean/sd over positions
   * position flagged in >1 sample -> remove the whole codon; in exactly 1 sample -> drop that sample
@@ -34,7 +33,7 @@ ap.add_argument("--conserved", default="data/inputs/curated_repo/tables/flybase_
 ap.add_argument("--tx2gene", default="data/inputs/curated_repo/tables/CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv")
 ap.add_argument("--sample-scale", default="",
                 help="optional TSV (project, sample, scale) applied to each sample's arrays before aggregation "
-                     "(OQ63 unique-only variant: scale = index_total / NH==1 alignments, so the RPM denominator is the "
+                     "(unique-only variant: scale = index_total / NH==1 alignments, so the RPM denominator is the "
                      "unique library size; c03_unique_library_sizes.py). Unset: no scaling, output unchanged")
 ap.add_argument("--scr-status-not-conserved", default="",
                 help="comma-separated gene IDs labelled SCR_status NO despite being in the current conserved list "
@@ -122,7 +121,7 @@ with open(a.tx2gene) as f:
     for l in f:
         p = l.rstrip("\n").split("\t"); tx2gene[p[0]] = p[1]
 scale_vec = None
-if a.sample_scale:                       # OQ63: per-sample renormalisation (see --sample-scale)
+if a.sample_scale:                       # per-sample renormalisation (see --sample-scale)
     sc = pd.read_csv(a.sample_scale, sep="\t")
     key = {(p, s): v for p, s, v in zip(sc.project, sc["sample"], sc.scale)}
     scale_vec = numpy.array([key[(p, s)] for p, s in zip(smp.project, smp["sample"])], dtype=numpy.float64)

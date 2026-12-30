@@ -30,7 +30,7 @@ SCR rate per cell line; Pearson correlation over all constructs, and excluding a
 frameshift (the authors' `perfect_correlation` subset, also used for the regression line).
 
 **Code:** release `5_experiments/7_suppl_luciferase_data.R` (section S44) and `8_suppl_luciferase_figures.R` (section
-S44) = working project `workflow/figures/suppl_wetlab/l10_*`, `l20_*` (ports of the authors' script, l.2476-2720).
+S44) (ports of the authors' script, l.2476-2720).
 Level: readings given (T12); means, correlations and plot **recomputed**.
 
 # Setup

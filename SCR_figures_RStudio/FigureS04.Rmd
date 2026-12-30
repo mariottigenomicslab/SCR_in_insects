@@ -51,8 +51,7 @@ about 1 minute (two fits in total). Results go to `output/FigureS04/`.
 - Model matrix and model fitting: the same code as `Figure1.Rmd` Part 1 (from the release
   `3_readthrough_prediction/0_build_model_inputs.R` section 4 and `lib_prediction.R` `fit_three()` / `fit_model()`),
   repeated here so that this notebook runs on its own.
-- Panel B refit: `7_figures/supplementary/s04b_imputation_models.R` (port of the working project's
-  `workflow/scripts/s3b_imputation_sensitivity.R`).
+- Panel B refit: `7_figures/supplementary/s04b_imputation_models.R`.
 - Importance and ranking: `7_figures/supplementary/s04_feature_importance_page.R` (port of the authors'
   `ML_final_version_very_final.R` l.338-437 and l.1290-1376); combined page: `s04_combined_page.R`.
 
@@ -104,7 +103,7 @@ extension_lengths <- extension_gtf %>% group_by(transcript_id) %>% summarise(len
 conserved_ids <- read.delim(input_file("flybase_scr_genes_converted_to_old_version.tsv"))$primary_old
 cat(length(conserved_ids), "conserved SCR genes in the published list\n")
 # ---- s1-features (Figure1.Rmd) ----
-FORCED_TO_PREDICTION <- c("FBgn0030501", "FBgn0030350", "FBgn0032224")   # hard-coded in the original analysis (OQ34)
+FORCED_TO_PREDICTION <- c("FBgn0030501", "FBgn0030350", "FBgn0032224")   # hard-coded in the original analysis
 FEATURES <- c(
   "mean_coverage_main", "percentage_of_non_zero_bp_main", "gini_main",
   "mean_coverage_second", "percentage_of_non_zero_bp_second", "gini_second",
@@ -370,7 +369,7 @@ if (n_bad == 0) cat("✔ All", nrow(summary_tbl), "tables agree with the paper's
 write.table(summary_tbl, file.path(OUT, "CHECKS_FigureS04.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 ```
 
-Note: even the authors' own two runs of the same pipeline (the working project and the release) differ in the 15th
+Note: even the authors' own two runs of the same pipeline differ in the 15th
 digit of one logistic-regression importance value (`gini_second`, 39.4182217427647 vs ...646). Such last-digit
 differences come from floating-point arithmetic and are reported as "equal (tolerance)".
 

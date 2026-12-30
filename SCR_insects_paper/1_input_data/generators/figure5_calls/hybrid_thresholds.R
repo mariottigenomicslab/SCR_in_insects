@@ -1,5 +1,5 @@
-# Copy of the working project's workflow/analysis/fig5_scr_calls/fig5_stage15_length_GAM_uniform_filter/hybrid_thresholds.R; changed: file paths. Run by run.sh (from <out>/work).
-# Hybrid coverage / drop-off thresholds (DECISIONS S35, user decision 2026-12-11). Sourced by stage15b_calls.R and stage19.R after
+# Run by run.sh (from <out>/work).
+# Hybrid coverage / drop-off thresholds. Sourced by stage15b_calls.R and stage19.R after
 # load(gam_functions.RData). Uses the existing fitted models (same weighted quantile regressions; nothing is refitted or tuned).
 #   * extension FPKM below the fitted range, within it: as before (FPKM clamped to sup$E; inside the range this is the fitted model)
 #   * extension FPKM above the fitted range (sup$E[2], the 99th percentile of the reference observations): the fitted log-linear spline is
@@ -9,7 +9,7 @@
 # (reached only beyond ~7e5 FPKM; observed maximum 9,074). The guards never bind for the accepted coefficients (additive log-scale model,
 # boundary slopes +0.55 for coverage and -0.68 for drop-off per ln FPKM); they are kept as explicit safeguards.
 thr_hybrid <- function(new) {
-  cl <- direct(f, new, "add")                                   # clamped thresholds (the previous rule, DECISIONS S29/S30)
+  cl <- direct(f, new, "add")                                   # clamped thresholds (the previous rule)
   cov <- cl$cov; drop <- cl$drop; up <- which(!is.na(new$expression) & new$expression > sup$E[2])
   if (length(up)) {
     w <- gw(f$gene_ID); X <- design(f, "add")

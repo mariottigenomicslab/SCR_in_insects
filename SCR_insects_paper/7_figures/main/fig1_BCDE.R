@@ -2,7 +2,7 @@
 # =============================================================================
 # Figure 1, panels B-E (data-driven panels; A is a schematic and F is the metagene, see fig1_F.R)
 #
-# Port of final_paper_figures.Rmd (identical in curated repo and user's R folder):
+# Port of final_paper_figures.Rmd (identical in curated repo and authors' R folder):
 #   B  l.162-228  histogram of SCR score, conserved vs other, tier background ("histogram_jungreis_plot_version2_rotated", 5x5 in)
 #   C  l.259-280  Venn of model predictions, unlabelled genes only ("venn_models_without_jungeis_after_scoring", 6x5 in)
 #   D  l.587-862  model-support composition + 3 violins vs ultrastop/nSCR with Wilcoxon stars (24x5 in, 4 panels)
@@ -31,7 +31,7 @@ utr3 <- read.table(file.path(WP, "data/inputs/curated_repo/tables/3utrs_length")
 utr5 <- read.table(file.path(WP, "data/inputs/curated_repo/tables/5utrs_length"), quote = "\"", comment.char = ""); colnames(utr5) <- c("length_five_utr", "transcript_id")
 feat <- read.delim(file.path(run, "c05_ml/feature_table.tsv"), stringsAsFactors = FALSE)       # = per_sample_plus_average_new_version.tsv
 us_tab <- read.delim(us_file, stringsAsFactors = FALSE)
-# Ultrastop reference (user decision 2026-12-03): v1 definition = ultrastop transcripts that are not conserved SCR
+# Ultrastop reference: v1 definition = ultrastop transcripts that are not conserved SCR
 # (SCR_status != YES) and have CDS and extension coverage > 0 (the v1 ML script removed zero-coverage genes before any
 # figure). No effect on v1 tables (zeros and YES already absent). ULTRA_RULE=all restores the unfiltered behaviour.
 ULTRA_RULE <- Sys.getenv("ULTRA_RULE", "v1_nonzero"); stopifnot(ULTRA_RULE %in% c("v1_nonzero", "all"))
@@ -66,9 +66,9 @@ pB <- ggplot(v5, aes(x = final_score, fill = Jungreis_predicted, color = Jungrei
 ggsave(file.path(out, "fig1B_score_histogram.pdf"), pB, width = 5, height = 5)
 hb <- v5 %>% count(final_score, Jungreis_predicted); w(hb, "fig1B_data.tsv")
 note("B", "score_max", SCORE_MAX); for (t in names(tier_min)) note("B", paste0("min_score_", t), tier_min[[t]])
-# FIG1B_ULTRASTOP=1 (user request 2026-12-16): add held-out ultrastop controls to the histogram and a second number per
+# FIG1B_ULTRASTOP=1: add held-out ultrastop controls to the histogram and a second number per
 # tier: the share of the ultrastop controls placed in any tier (= passing the CDS >= 1e-3 expression cut-off AND called by
-# >= 1 held-out classifier; V06: 110) that land in this tier (user request 2026-12-16, replaces the per-tier FP rate of 351
+# >= 1 held-out classifier; V06: 110) that land in this tier (replaces the per-tier FP rate of 351
 # in the label; the FP rate is still written to fig1_numbers.tsv). Data: fig1B_ultrastop_heldout.R. Default off.
 US_B <- Sys.getenv("FIG1B_ULTRASTOP") == "1"
 if (US_B) { ub <- read.delim(file.path(run, "c06_scoring/ultrastop_heldout_by_tier.tsv")); us_s <- read.delim(file.path(run, "c06_scoring/ultrastop_heldout_by_score.tsv"))

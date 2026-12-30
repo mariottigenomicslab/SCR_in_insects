@@ -1759,7 +1759,7 @@ Differences in IMPLEMENTATION only (not in results): each BAM is opened once and
 quantified in one pass; region annotations are loaded once; no temporary GTFs are written; outputs are
 compact per-sample chunk files instead of one 10-GB pickled object array.
 
-Modes (docs/DECISIONS.md S3-S5)
+Modes
     faithful   original behaviour, used to VALIDATE the reimplementation against the published features:
                - non-Chen: VariableFivePrimeMapFactory from the offset file INCLUDING its `default` row
                  (Plastid then maps all read lengths; lengths 28-35 use their curated offsets)
@@ -1804,7 +1804,7 @@ ap.add_argument(&quot;--duplicates&quot;, default=&quot;config/excluded_duplicat
 ap.add_argument(&quot;--offset-corrections&quot;, default=&quot;config/p_offset_corrections.tsv&quot;)
 ap.add_argument(&quot;--annot-dir&quot;, default=&quot;data/inputs/curated_repo/genome_annotation_files&quot;)
 ap.add_argument(&quot;--unique-only&quot;, action=&quot;store_true&quot;,
-                help=&quot;keep only uniquely mapped reads (NH tag == 1), as featureCounts does by default (OQ63; user-approved option 2026-12-02). Off by default: published and existing corrected runs are unchanged. Normalisation total is not affected (Plastid index total)&quot;)
+                help=&quot;keep only uniquely mapped reads (NH tag == 1), as featureCounts does by default (used for the paper). Off by default: published and existing corrected runs are unchanged. Normalisation total is not affected (Plastid index total)&quot;)
 a = ap.parse_args()
 CORR = load_corrections(a.offset_corrections)
 log = lambda *m: print(time.strftime(&quot;%H:%M:%S&quot;), *m, file=sys.stderr, flush=True)
@@ -1847,9 +1847,9 @@ def make_array(project, sample):
         else:
             rule = &quot;center12_all_lengths&quot;
     else:
-        off = read_offsets(a.offsets_dir, project, sample, a.mode, CORR)   # corrected: S4 + OQ54 corrections
+        off = read_offsets(a.offsets_dir, project, sample, a.mode, CORR)
         rule = apply_psite_mapping(ga, off, a.mode)
-    if a.unique_only:                              # OQ63: drop multi-mapped reads and their secondary copies
+    if a.unique_only:                              # drop multi-mapped reads and their secondary copies
         ga.add_filter(&quot;unique&quot;, lambda read: read.has_tag(&quot;NH&quot;) and read.get_tag(&quot;NH&quot;) == 1)
         rule += &quot;+NH1&quot;
     ga.set_normalize(True)
@@ -1945,13 +1945,13 @@ with open(os.path.join(a.out, &quot;samples.tsv&quot;), &quot;w&quot;) as fs:
 log(&quot;done&quot;)</code></pre>
 <pre class="r"><code>#!/usr/bin/env python
 &quot;&quot;&quot;
-Library sizes restricted to uniquely mapped alignments (NH == 1), for the OQ63 unique-only variant.
+Library sizes restricted to uniquely mapped alignments (NH == 1), for the variant with uniquely mapped reads.
 
 Why
     Plastid normalises to &quot;reads per million&quot; with BAMGenomeArray.sum(), which is the BAM index total and is NOT
     affected by the NH == 1 read filter of c03a (--unique-only). The unique-only densities are therefore divided by
     an all-alignment denominator, i.e. deflated by the library&#39;s multi-mapping fraction. This script counts the
-    NH == 1 alignments per library so that the denominator can be made consistent (user decision 2026-12-02);
+    NH == 1 alignments per library so that the denominator can be made consistent;
     c03b/c08 apply the per-sample factor index_total / unique_alignments (--sample-scale).
 
 Reads   the BAMs listed in &lt;c03-dir&gt;/samples.tsv (read-only); writes one TSV. One full pass per BAM.
@@ -2008,8 +2008,8 @@ C08 - Ribo-seq score components defined at the stop codons (composite score item
    stop-codon annotation. Computed from C03a counts of the given mode (faithful -&gt; must reproduce the
    original peak_at_second_stop_all_genes.txt).
 
-2) Stop-spanning reads (items xi, xii), CORRECTED (decision S6; replaces pysam.reads_near_stop_for_all_genes.py,
-   whose minus-strand handling and in-frame frame were wrong, OQ48):
+2) Stop-spanning reads (items xi, xii), CORRECTED (replaces pysam.reads_near_stop_for_all_genes.py,
+   whose minus-strand handling and in-frame frame were wrong):
      spanning = number of reads whose P-site lies at stop+1 ... stop+12 (transcript orientation; stop = first
                 nt of the canonical stop codon); in-frame = P-site at stop+3, +6, +9, +12 (first nt of codons
                 in the CDS frame; P-site convention verified: 97 % of CDSs peak at codon position 0).
@@ -2040,11 +2040,11 @@ ap.add_argument(&quot;--peak-only&quot;, action=&quot;store_true&quot;)
 ap.add_argument(&quot;--workers&quot;, type=int, default=1)
 ap.add_argument(&quot;--max-samples&quot;, type=int, default=0, help=&quot;testing only: limit number of samples&quot;)
 ap.add_argument(&quot;--unique-only&quot;, action=&quot;store_true&quot;,
-                help=&quot;keep only uniquely mapped reads (NH tag == 1) for the stop-spanning counts (OQ63 unique-only &quot;
+                help=&quot;keep only uniquely mapped reads (NH tag == 1) for the stop-spanning counts (unique-only &quot;
                      &quot;variant). Off by default: existing runs are unchanged. Counts are raw, so no denominator applies&quot;)
 ap.add_argument(&quot;--sample-scale&quot;, default=&quot;&quot;,
                 help=&quot;optional TSV (project, sample, scale) applied to the C03a arrays of the second-stop peak before &quot;
-                     &quot;the cross-sample mean (OQ63; c03_unique_library_sizes.py). Unset: output unchanged&quot;)
+                     &quot;the cross-sample mean (c03_unique_library_sizes.py). Unset: output unchanged&quot;)
 ap.add_argument(&quot;--stop-gtf&quot;, default=&quot;data/inputs/main_orf_stop_codon.gtf&quot;)
 ap.add_argument(&quot;--offsets-dir&quot;, default=&quot;data/inputs/p_offsets&quot;)
 ap.add_argument(&quot;--offset-corrections&quot;, default=&quot;config/p_offset_corrections.tsv&quot;)
@@ -2076,7 +2076,7 @@ tx = pd.read_csv(os.path.join(a.c03_dir, &quot;transcripts.tsv&quot;), sep=&quot
 smp = pd.read_csv(os.path.join(a.c03_dir, &quot;samples.tsv&quot;), sep=&quot;\t&quot;)
 dirs = [os.path.join(a.c03_dir, &quot;counts&quot;, f&quot;{p}__{s}&quot;) for p, s in zip(smp.project, smp[&quot;sample&quot;])]
 scale_vec = None
-if a.sample_scale:                       # OQ63: unique library size as the RPM denominator (see --sample-scale)
+if a.sample_scale:                       # unique library size as the RPM denominator (see --sample-scale)
     sc = pd.read_csv(a.sample_scale, sep=&quot;\t&quot;)
     key = {(pr, sm): v for pr, sm, v in zip(sc.project, sc[&quot;sample&quot;], sc.scale)}
     scale_vec = np.array([key[(pr, sm)] for pr, sm in zip(smp.project, smp[&quot;sample&quot;])], dtype=float)
@@ -2135,8 +2135,8 @@ def make_array(project, sample):            # corrected rules (S3, S4); raw coun
     if project == &quot;Chen2017&quot;:
         ga.set_mapping(CenterMapFactory(nibble=12)); ga.add_filter(&quot;size&quot;, SizeFilterFactory(min=20, max=40))
     else:
-        apply_psite_mapping(ga, read_offsets(a.offsets_dir, project, sample, &quot;corrected&quot;, CORR), &quot;corrected&quot;)  # S4 + OQ54
-    if a.unique_only:                       # OQ63: drop multi-mapped reads and their secondary copies
+        apply_psite_mapping(ga, read_offsets(a.offsets_dir, project, sample, &quot;corrected&quot;, CORR), &quot;corrected&quot;)
+    if a.unique_only:                       # drop multi-mapped reads and their secondary copies
         ga.add_filter(&quot;unique&quot;, lambda read: read.has_tag(&quot;NH&quot;) and read.get_tag(&quot;NH&quot;) == 1)
     return ga
 
@@ -2177,8 +2177,7 @@ Biological purpose
     become the machine-learning features (C05).
 
 FAITHFUL PORT of noise_correction_for_phasing_without_gini_correction.py (curated repo). The code&#39;s actual
-definitions are kept on purpose even where the Methods text differs (docs/analyses/C03_aggregation_noise.md
-section 2; OQ45):
+definitions are kept on purpose even where the Methods text differs:
   * position flag: |Z_pos| &gt; 2 (two-sided), Z over positions of the cross-sample mean profile
   * sample-level Z: per sample, standardised against that sample&#39;s own mean/sd over positions
   * position flagged in &gt;1 sample -&gt; remove the whole codon; in exactly 1 sample -&gt; drop that sample
@@ -2202,7 +2201,7 @@ ap.add_argument(&quot;--conserved&quot;, default=&quot;data/inputs/curated_repo/
 ap.add_argument(&quot;--tx2gene&quot;, default=&quot;data/inputs/curated_repo/tables/CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv&quot;)
 ap.add_argument(&quot;--sample-scale&quot;, default=&quot;&quot;,
                 help=&quot;optional TSV (project, sample, scale) applied to each sample&#39;s arrays before aggregation &quot;
-                     &quot;(OQ63 unique-only variant: scale = index_total / NH==1 alignments, so the RPM denominator is the &quot;
+                     &quot;(unique-only variant: scale = index_total / NH==1 alignments, so the RPM denominator is the &quot;
                      &quot;unique library size; c03_unique_library_sizes.py). Unset: no scaling, output unchanged&quot;)
 ap.add_argument(&quot;--scr-status-not-conserved&quot;, default=&quot;&quot;,
                 help=&quot;comma-separated gene IDs labelled SCR_status NO despite being in the current conserved list &quot;
@@ -2290,7 +2289,7 @@ with open(a.tx2gene) as f:
     for l in f:
         p = l.rstrip(&quot;\n&quot;).split(&quot;\t&quot;); tx2gene[p[0]] = p[1]
 scale_vec = None
-if a.sample_scale:                       # OQ63: per-sample renormalisation (see --sample-scale)
+if a.sample_scale:                       # per-sample renormalisation (see --sample-scale)
     sc = pd.read_csv(a.sample_scale, sep=&quot;\t&quot;)
     key = {(p, s): v for p, s, v in zip(sc.project, sc[&quot;sample&quot;], sc.scale)}
     scale_vec = numpy.array([key[(p, s)] for p, s in zip(smp.project, smp[&quot;sample&quot;])], dtype=numpy.float64)
@@ -2353,8 +2352,8 @@ Shared P-site offset handling for the BAM-level scripts (c03a, c08, c10).
 
 faithful  : the original offset file as used in the published analysis, INCLUDING its `default` row
             (Plastid then maps every read length; lengths 28-35 use their curated offsets).
-corrected : decisions S4 + OQ54 - only the curated per-length offsets for 28-35 nt, after applying
-            config/p_offset_corrections.tsv (user-approved corrections from the offset plots; a length can be
+corrected : only the curated per-length offsets for 28-35 nt, after applying
+            config/p_offset_corrections.tsv (corrections from the offset plots; a length can be
             re-assigned or excluded). Reads of any other length - including excluded ones - are discarded.
 
 Plastid 0.5.1 VariableFivePrimeMapFactory can crash without a `default` key, so a placeholder default is

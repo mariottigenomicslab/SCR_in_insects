@@ -1,10 +1,10 @@
-# bioRxiv v1 Figure 5 (revision Fig. 4): right panel, expression change in SCR+ vs SCR- samples per cluster.
+# Figure 5: right panel, expression change in SCR+ vs SCR- samples per cluster.
 # FAITHFUL COPY of M. Mariotti's activation_plot/boost_top_rotated_compact_threshold6_v6_xmin1p5.R (archive md5 75bce444...).
 # v6 chosen because only it gives the published x axis (-1..3); all versions (v1-v6) give identical numbers.
 # Only change: input path (his Mac path -> input/TE_with_SCR.tsv). Writes to the working directory.
 # Parameters: genes with >= 6 SCR+ and >= 6 SCR- samples (main ORF); clusters with >= 12 genes (drops 4 and 5);
 # per-gene log2FC of mean log2(expr + 0.1); 5-95 % trimming per metric x cluster BEFORE the paired one-sided Wilcoxon
-# (Ribo > RNA), BH-adjusted; labels = (2^median - 1) * 100. See OQ60 for the trimming caveat.
+# (Ribo > RNA), BH-adjusted; labels = (2^median - 1) * 100.
 suppressPackageStartupMessages({
   library(dplyr)
   library(tidyr)

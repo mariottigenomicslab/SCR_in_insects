@@ -3,7 +3,7 @@
 # Supplementary Figures S25, S27, S28: Ribo-seq density over whole transcript regions (5'UTR, CDS, 3'UTR) vs local
 # windows, per tier group and nuclease (MNase, RNase I).
 # Category: figure regeneration for any analysis version (data: workflow/scripts/c10_regions.py + c10_regions_groups.py,
-# corrected processing, user decision 2026-12-04).
+# corrected processing).
 # Port of final_paper_figures.Rmd (v1):
 #   groups  l.8586-8604 / 9191-9220: joined BY GENE (gene_ID of the metagene GTF); tier_group of the scored table (>= 1 model; 12/8/4, or the T3 tier_group when the
 #           table has score_max), ultra stop = all transcripts of the ultrastop feature table (overrides the tier),
@@ -110,7 +110,7 @@ schem <- ggplot() + xlim(0, 10) + ylim(0, 2.2) + theme_void(base_size = 14) +
   annotate("rect", xmin = 3.4, xmax = 7.0, ymin = 0.55, ymax = 1.05, fill = "grey85", colour = "black") +
   annotate("text", x = c(1.4, 5.2, 8.9), y = c(0.25, 0.8, 0.25), label = c("5'UTR", "CDS", "3'UTR"), size = 4.9) +
   annotate("text", x = c(3.4, 7.0), y = 0.25, label = c("start", "stop"), size = 4.9, fontface = "italic") +
-  # windows as outlined boxes so every window boundary is visible (user request 2026-12-16, layout only);
+  # windows as outlined boxes so every window boundary is visible (layout only);
   # dotted guides mark the start and stop codons that the windows are anchored to
   annotate("segment", x = c(3.4, 7.0), xend = c(3.4, 7.0), y = 0.55, yend = 1.6, linetype = "dotted", linewidth = 0.5) +
   annotate("rect", xmin = c(1.6, 2.2, 2.8, 3.4, 4.0, 4.6, 7.0), xmax = c(2.2, 2.8, 3.4, 4.0, 4.6, 5.2, 7.75),   # 24-nt windows = 0.6 units; 3'UTR w1 = 30 nt

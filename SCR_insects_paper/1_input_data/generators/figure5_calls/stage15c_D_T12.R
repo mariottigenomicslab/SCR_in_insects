@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Copy of the working project's workflow/analysis/fig5_scr_calls/fig5_stage15_length_GAM_uniform_filter/stage15c_D_T12.R; changed: file paths, and left out: the draft heatmap. Run by run.sh (from <out>/work).
+# Run by run.sh (from <out>/work).
 # Stage 15c (EXPLORATORY): author-chosen gene set = config D (length GAM, >= 2 samples) restricted to tiers T1/T2, plus validated genes of any tier. Stage 13 clustering.
 suppressPackageStartupMessages({ library(data.table); library(ComplexHeatmap); library(dendextend); library(grid) })
 OUT <- "chain/fig5_stage15_length_GAM_uniform_filter"; rd <- function(f) fread(file.path(OUT, "tables", f)); wr <- function(x, f) fwrite(x, file.path(OUT, "tables", f), sep = "\t"); K <- 7

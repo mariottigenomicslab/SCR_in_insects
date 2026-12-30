@@ -1,8 +1,7 @@
 #!/usr/bin/env Rscript
 # =============================================================================
 # Suppl. Fig. S50 data: per gene x Ribo-seq sample TE for the two stop-region panels, from c10_stop_region_counts.py.
-# Category: figure data of the revised paper (corrected processing; user decision 2026-12-04).
-# Port of TE_calculation.R (read with approval, not copied):
+# Port of TE_calculation.R:
 #   last9        l.3330-3421: log2((last-9-nt raw P-site count + 1e-7) / (RNA FPKM of the main ORF + 1)); rows kept only if
 #                count > 0, Ribo main-ORF FPKM > 0 and RNA main-ORF FPKM > 0. Main-ORF FPKMs = ribo_expr / rna_expr of the
 #                version's TE_with_SCR.tsv (paired libraries, group_TE).
@@ -32,7 +31,7 @@ mat <- cnt %>% filter(!is.na(region63)) %>% select(transcript_id, lib, region63)
   pivot_wider(names_from = lib, values_from = region63) %>% as.data.frame()
 rownames(mat) <- mat$transcript_id; mat <- as.matrix(mat[, intersect(meta$Custom.file.name, colnames(mat))])
 mat <- mat[rowSums(mat > 0) >= 1, ]
-# FIG5_TE_NORM (as fig5_te_table.R): joint = as v1 (default); separate = TMM within Ribo-seq and within RNA-seq (DECISIONS S28); none = FPKM
+# FIG5_TE_NORM (as fig5_te_table.R): joint = as v1 (default); separate = TMM within Ribo-seq and within RNA-seq; none = FPKM
 te_norm <- Sys.getenv("FIG5_TE_NORM", "joint"); stopifnot(te_norm %in% c("joint", "separate", "none"))
 f1 <- function(m, nz) DGEobj.utils::convertCounts(m, unit = "fpkm", geneLength = rep(63, nrow(m)), log = FALSE, normalize = nz)
 if (te_norm == "separate") {

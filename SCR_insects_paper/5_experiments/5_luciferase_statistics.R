@@ -1,8 +1,5 @@
 #!/usr/bin/env Rscript
-# RELEASE COPY of workflow/fig3_screen_luciferase/20_luciferase_stats.R (working project). Change: paths are arguments
-#   (data folder, stats folder); the analysis code is unchanged (behaviour-preserving refactor).
 # Fig. 3H-J - step 20: dual-luciferase statistics (C19). Processing only; plotting is in 30_fig3_panels.R.
-# Category: bioRxiv v1 original analysis. Change class: faithful reproduction (port).
 # Source logic (read-only): readthrough_insects/R/Readthrough_project/all_luciferase_table_with_raw_values.R
 #   l.1906-2350 (panel I: SCR rate bars + one-sided t-tests), l.2354-2475 (J: S2 vs HEK293 correlation),
 #   l.2725-2993 (K: Rluc stop/sense ratio, paired Wilcoxon), l.4368-4510 (H: no-insert basal SCR).

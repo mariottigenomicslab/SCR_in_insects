@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Copy of the working project's workflow/analysis/fig5_scr_calls/fig5_stage13_final_states/stage13_final_states.R; changed: file paths, and left out: the draft heatmaps and printed summaries. Run by run.sh (from <out>/work).
+# Run by run.sh (from <out>/work).
 # Stage 13 (EXPLORATORY, category 3; final exploratory Figure 5 configuration). Nothing accepted is modified.
 # Four-state gene-sample classification (order matters):
 #   1 canonical ORF FPKM < 10                              -> not sufficiently expressed

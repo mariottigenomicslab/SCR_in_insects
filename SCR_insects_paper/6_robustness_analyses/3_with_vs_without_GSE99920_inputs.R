@@ -10,11 +10,6 @@
 #     accuracy, sensitivity, specificity per model and repeat over each run's training population (labelled genes
 #     with extension reads in that run), then mean (SD) over the 5 repeats; also on the genes common to both runs.
 #
-# Provenance (release): generalisation of the working project's workflow/scripts/r01_v05_compare.R (whose run paths
-#   were fixed to the V05 runs) to any pair of runs given as arguments; the feature matrix comes from
-#   3_readthrough_prediction/lib_prediction.R load_inputs (copy of the same fsc_lib.R load_fsc code). Output files
-#   renamed: A1w_features_<run> -> classifier_features_<run>, T2_additional2_classifier_heldout -> classifier_heldout_with_without.
-#   Held-out tables with a 'strategy' column (working-project format) are restricted to strategy A1w.
 # Usage (from SCR_insects_paper/):
 #   Rscript --vanilla 6_robustness_analyses/3_with_vs_without_GSE99920_inputs.R <out_dir>
 #     <with: model_inputs dir> <with: heldout_probs.tsv.gz> <with: folds.tsv>

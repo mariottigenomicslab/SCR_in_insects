@@ -35,8 +35,7 @@ UGA."
 ## Code and levels
 
 Code: release `SCR_insects_paper/5_experiments/11_suppl_proteomics_mismatch_data.R` (data) and
-`12_suppl_proteomics_mismatch_figure.R` (plot), copies of the working project's `l50_s33_mismatch_data.R` /
-`l60_s33_mismatch_plot.R`, themselves ports of the authors' `final_paper_figures.Rmd` l.13490-13700. It does not use
+`12_suppl_proteomics_mismatch_figure.R` (plot), ports of the authors' `final_paper_figures.Rmd` l.13490-13700. It does not use
 tiers, so it does not depend on the catalogue version.
 
 | Step | Level here |

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Paste the legend box of a reference page (vector) onto the blank top band of a rendered S16 page.
-# Category: figure finishing for any analysis version (copy of the user's reference legend; no data change).
+# Category: figure finishing for any analysis version (copy of the authors' reference legend; no data change).
 # Route (vector throughout, no raster): pdftocairo -svg for both PDFs -> legend SVG nested into the page SVG with
 #   prefixed IDs -> inkscape export to PDF. Ghostscript's PostScript route was blocked by its safe mode, so it is not used.
 # Usage: bash 7_figures/supplementary/paste_reference_legend.sh <S16.pdf> <legend_crop.pdf> <out.pdf> <fig_left_pt> <fig_right_pt>

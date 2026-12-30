@@ -1,4 +1,4 @@
-# Figure 2 in the EXACT published layout: the user's final Illustrator page
+# Figure 2 in the EXACT published layout: the authors' final Illustrator page
 # (docs/manuscript/figures_original/figure2_another_colors_version6_in_a4_frame.pdf = preprint Figure 2) is the base;
 # data-driven artwork is redrawn from a run's panel objects (fig2_panels.R) at the positions/styles measured in the
 # reference (inkscape SVG + object query). Page 851.13 x 698.89 pt. See reference_layout_helpers.R.
@@ -181,7 +181,7 @@ panel_B <- function() {
 # the reference's own (stamped). Verified 2026-12-02: all 100 tile colours sampled from the reference render equal the
 # colours computed here (RGB distance 0). Visible differences vs the published column are NOT colour differences: in
 # the published figure four pairs of rows of the log2FC column are swapped relative to their labels (F<->I, K<->L,
-# M<->V, N<->Y; adjacent dendrogram leaves; OQ57). Only deviation: out-of-limit values are squished to the end colour
+# M<->V, N<->Y; adjacent dendrogram leaves). Only deviation: out-of-limit values are squished to the end colour
 # (original default = censor -> grey NA tile; no value is out of limits in the v1 data, so v1 is unaffected).
 panel_C <- function() {
   b <- ggplot_build(P$C_comp); rs <- list(c(297.87, 347.0, 38.7, 291.37), c(349.2, 398.6, 38.7, 291.37))

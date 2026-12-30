@@ -56,8 +56,7 @@ of this notebook uses the old numbers too. "Panel D" here (location of the eleme
 | 5 | `5_luciferase_statistics.R` | data and tests of panels H, I, J |
 | 6 | `6_figure3_panels.R` | the plots of panels D-J |
 
-Each production script is itself a copy of a script of the working project (`workflow/fig3_screen_luciferase/00-30_*.R`),
-with only the file paths changed. The code here is the same, split into smaller chunks.
+The code here is the same, split into smaller chunks.
 
 **Not computed:** the schemes of the reporter, the library and the workflow (panels A, B and D of the paper) are drawings. The published page is
 the authors' own page (they drew D-J from the same numbers); the production pipeline only re-stamps the tier digits of

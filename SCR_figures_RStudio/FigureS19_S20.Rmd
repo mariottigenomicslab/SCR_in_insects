@@ -49,8 +49,7 @@ The feature order comes from `FigureS04.Rmd` if you ran it, otherwise from the p
 
 ## Source of the code
 
-`SCR_insects_paper/7_figures/supplementary/s19_s20_feature_distributions_page.R` (copy of the working project's
-`workflow/figures/suppl/s19_s20_feature_distributions_page.R`; port of the authors' `ML_final_version_very_final.R`
+`SCR_insects_paper/7_figures/supplementary/s19_s20_feature_distributions_page.R` (port of the authors' `ML_final_version_very_final.R`
 l.1381-1619), run with `ULTRA_RULE=v1_nonzero` (authors' decision 2026-12-03, see below). Only file paths and chunk
 boundaries differ. The bottom key was a page edit; the production script draws it in R with the published wording.
 

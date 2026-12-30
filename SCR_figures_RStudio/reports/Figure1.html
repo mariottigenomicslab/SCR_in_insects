@@ -3285,7 +3285,7 @@ cat(length(conserved_ids), &quot;conserved SCR genes in the published list\n&quo
 <div id="one-row-per-gene-cds-extension-and-control-region-side-by-side" class="section level3" number="3.2.2">
 <h3><span class="header-section-number">3.2.2</span> One row per gene:
 CDS, extension and control region side by side</h3>
-<pre class="r"><code>FORCED_TO_PREDICTION &lt;- c(&quot;FBgn0030501&quot;, &quot;FBgn0030350&quot;, &quot;FBgn0032224&quot;)   # hard-coded in the original analysis (OQ34)
+<pre class="r"><code>FORCED_TO_PREDICTION &lt;- c(&quot;FBgn0030501&quot;, &quot;FBgn0030350&quot;, &quot;FBgn0032224&quot;)   # hard-coded in the original analysis
 FEATURES &lt;- c(
   &quot;mean_coverage_main&quot;, &quot;percentage_of_non_zero_bp_main&quot;, &quot;gini_main&quot;,
   &quot;mean_coverage_second&quot;, &quot;percentage_of_non_zero_bp_second&quot;, &quot;gini_second&quot;,
@@ -3791,7 +3791,7 @@ ultrastop_features &lt;- read.delim(input_file(&quot;ultrastop_features.tsv&quot
 (<code>fig1_numbers.tsv</code>); the same list is built here, in the
 same order, with <code>add_number()</code>.</p>
 <pre class="r"><code>key_numbers &lt;- list(); add_number &lt;- function(panel, item, value) key_numbers[[length(key_numbers) + 1]] &lt;&lt;- data.frame(panel, item, value = as.character(value))
-# ultrastop reference (user decision 2026-12-03): ultrastop transcripts that are not conserved SCR and have CDS and
+# ultrastop reference: ultrastop transcripts that are not conserved SCR and have CDS and
 # extension coverage &gt; 0 (as the v1 ML script)
 ULTRA_RULE &lt;- &quot;v1_nonzero&quot;
 ultrastop_ids &lt;- unique(ultrastop_features$transcript_id)

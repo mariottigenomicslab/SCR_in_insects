@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Copy of the working project's workflow/analysis/fig5_scr_calls/fig5_stage15_length_GAM_uniform_filter/stage15a_gam.R; changed: file paths. Run by run.sh (from <out>/work).
+# Run by run.sh (from <out>/work).
 # Stage 15a (EXPLORATORY, category 3): coverage / drop-off thresholds as functions of extension FPKM and extension length.
 # Reference set = that of the original GAM (conserved SCR observations with the position criteria, ext FPKM >= 0.1, RT rate < 2, score >= 9).
 # Compares by gene-grouped 10-fold CV (pinball loss): original decile GAM, binned 2D GAM, direct quantile regression (expr; additive; interaction).

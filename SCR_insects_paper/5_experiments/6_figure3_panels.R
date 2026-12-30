@@ -1,9 +1,6 @@
 #!/usr/bin/env Rscript
-# RELEASE COPY of workflow/fig3_screen_luciferase/30_fig3_panels.R (working project). Change: paths are arguments
-#   (stats folder, construct table, catalogue T3, label for file names, output folder); the analysis code is unchanged (behaviour-preserving refactor).
 # Fig. 3D-J - step 30: plot panels from the saved panel data (steps 12, 20) and assemble one page.
-# Category: bioRxiv v1 original analysis (screen + luciferase do not depend on the Ribo-seq catalogue version;
-#   only the tier marks in panel I do, read from <version>/tables/c06_scoring/scored_candidates_T3.tsv).
+# The screen and luciferase data do not depend on the version of the gene catalogue (only the tier marks in panel I do, read from <version>/tables/c06_scoring/scored_candidates_T3.tsv).
 # Usage: Rscript 6_figure3_panels.R <stats_dir> <luciferase_constructs.tsv> <catalogue T3> <label> <out_dir>
 #   out_dir must not exist (nothing is overwritten). label is used in the file names (e.g. V06).
 # Outputs: <out_dir>/

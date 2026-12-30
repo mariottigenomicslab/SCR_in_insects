@@ -1,8 +1,8 @@
 #!/usr/bin/env Rscript
 # Last step: the files of 1_input_data/computed/figure5_calls.tar.gz, from the tables of the chain.
 #   collect_shipped_files.R calls       <out>  stage 15 tables, the Figure 5 gene list (as workflow/figures/fig5/fig5_two_block/0_collect_data.sh)
-#                                              and S46_points.tsv.gz (data part of 4_S41_thresholds.R in the same folder of the working project)
-#   collect_shipped_files.R background  <out>  background_per_cluster.tsv from the stage 19 tables (data part of the working project's
+#                                              and S46_points.tsv.gz (data part of 4_S41_thresholds.R in the same folder)
+#   collect_shipped_files.R background  <out>  background_per_cluster.tsv from the stage 19 tables (data part of the original analysis folder's
 #                                              workflow/figures/suppl/s_fig5_background_page.R; both reference sets are kept)
 suppressMessages({ library(data.table); library(splines) })
 a <- commandArgs(TRUE); stopifnot(length(a) == 2, a[1] %in% c("calls", "background")); out <- a[2]; dir.create(out, recursive = TRUE, showWarnings = FALSE)

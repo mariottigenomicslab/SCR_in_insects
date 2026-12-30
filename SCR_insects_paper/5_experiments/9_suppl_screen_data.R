@@ -1,18 +1,15 @@
 #!/usr/bin/env Rscript
-# RELEASE COPY of workflow/figures/suppl_wetlab/l30_screen_suppl_data.R (working project). Change: paths are arguments
-#   (data folder of script 1, gene symbols, confidence icons, output folder); the analysis code is unchanged (behaviour-preserving refactor).
 # =============================================================================
 # Supplementary Figures S35, S36, S40, S41 - step 30: pooled-screen data (processing only; plots: l40_screen_suppl_plots.R).
-# Category: bioRxiv v1 original analysis (C18 screen; independent of the Ribo-seq catalogue version).
-# Change class: RECONSTRUCTION from the figure legends + published Suppl. Table T9. The original plotting code was not
-#   found. Conventions shared with workflow/fig3_screen_luciferase/12_screen_panel_data.R (read only):
+# Independent of the version of the gene catalogue. Written from the figure legends and the published Suppl. Table T9.
+#   Conventions shared with workflow/fig3_screen_luciferase/12_screen_panel_data.R (read only):
 #   symbol map, hit rule, control groups, log10(CPM + 1).
 # Input: results/fig3_screen_luciferase/data/T9_screen.tsv.gz (9,937 inserts), 1_input_data/metadata/screen_gene_symbols.tsv,
 #   config/suppl_wetlab/s27_s28_confidence.tsv (panel list + transcribed confidence symbols).
 # Definitions:
 #   S35A  T9 logFC_<fraction>_rep1 vs _rep2 (enrichment over unsorted cells); Pearson per group: all inserts,
 #         controls (is_control negative = frameshift n = 11, positive = sense n = 6), bona fide = structures 1119, 1195,
-#         1157 (around-stop Dark, mIF3, tadr) + 104 (tadr CDS_UTR); n = 21 (user-confirmed; see l35). Published n = 10,052 inserts (T9: 9,937; OQ16).
+#         1157 (around-stop Dark, mIF3, tadr) + 104 (tadr CDS_UTR); n = 21. Published n = 10,052 inserts (T9: 9,937).
 #   S35B  log10(CPM) unsorted rep1 vs rep2;  S35C  unsorted rep1 vs plasmid (Pearson on log10 CPM, CPM > 0).
 #   S36   stop codon = nt_seq[current_stop_codon_index + 1 .. + 3] (0-based index; checked below); logos of -6..-1 and
 #         +4..+9. Library = all non-control inserts; hits = all inserts of the 27 hit structures (T9 rule: FDR < 0.1 and
@@ -43,7 +40,7 @@ stopifnot(length(hit_struct) == 27)
 # ---- S35 --------------------------------------------------------------------------------------------------------------
 # Bona fide = 4 structures, 21 inserts: around-stop Dark (1119), mIF3 (1195), tadr (1157) + tadr CDS_UTR (104).
 # Recovered by exhaustive search over the 8 Dark/mIF3/tadr structures (l35_s22_bonafide_search.R; only set matching
-# all 4 published R and p); confirmed by the user 2026-12-04. Old rule (around-stop only, n = 15) did not match.
+# all 4 published R and p).
 bona <- T9$structure_id %in% c("1119", "1195", "1157", "104")
 grp <- case_when(T9$is_control == "negative" ~ "frameshift", T9$is_control == "positive" ~ "sense", bona ~ "bona-fide", TRUE ~ "other")
 fr <- c("ultralow", "low", "medium", "high")

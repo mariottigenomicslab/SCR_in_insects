@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# C15 step 1/2 - RNAz screen for conserved RNA structures (bioRxiv v1, faithful)
+# C15 step 1/2 - RNAz screen for conserved RNA structures (as published)
 #
 # What it does
 #   For every per-gene multiple alignment (one MAF file per gene, Drosophila
