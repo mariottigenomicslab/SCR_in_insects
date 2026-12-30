@@ -74,6 +74,28 @@ continues where it stopped. Then compare the checksum.
       http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR114/092/SRR11431992/SRR11431992.fastq.gz
     md5sum "$DATA_ROOT/$P/fastq_links/$S.fastq.gz"                        # 18f1e7e397a3910c67a24e71958ca961
 
+**Four libraries need another download command: Pamudurti2017.** SRA stores part of the reads of these single-end
+libraries as "read 2". The paper used only the "read 1" reads. The ENA file contains both groups, so it gives slightly
+different counts.
+
+| Library | Run | Reads used in the paper (read 1) | All reads (ENA file) |
+|---|---|---|---|
+| `ribo_lowdet_1` | SRR3297802 | 105,691,638 | 120,585,645 |
+| `ribo_lowdet_2` | SRR3297803 | 104,979,873 | 119,701,379 |
+| `ribo_highdet_1` | SRR3297804 | 207,199,464 | 261,354,244 |
+| `ribo_highdet_2` | SRR3297805 | 218,467,718 | 281,582,245 |
+
+For these four, use `fastq-dump` from the [SRA Toolkit](https://github.com/ncbi/sra-tools) (not in the conda environments
+above) with the option `--split-files`. It writes two files, `<run>_1.fastq.gz` and `<run>_2.fastq.gz`. Keep only the
+file that ends in `_1`:
+
+    P=Pamudurti2017 S=ribo_lowdet_2 RUN=SRR3297803
+    mkdir -p "$DATA_ROOT/$P/fastq_links"
+    fastq-dump --split-files --gzip -O "$DATA_ROOT/$P" "$RUN"
+    mv "$DATA_ROOT/$P/${RUN}_1.fastq.gz" "$DATA_ROOT/$P/fastq_links/$S.fastq.gz"
+
+All other libraries have only one group of reads: use the ENA file as shown above.
+
 **3. Download the genome (FlyBase r5.57) and build the STAR index**, with the authors' settings. The files take 3.4 GB
 unpacked.
 
@@ -136,6 +158,8 @@ the release (see the last section).
 - One library (`Patraquim2020/early_polysome_T`) was rebuilt from the public raw reads with the commands above. Its counts are **identical
   to the published ones at every nucleotide**.
 - For a second library (`Dunn2013/ribo_s2_150_rep1`), the alignments, P-site offsets and gene counts are identical to the authors' files.
+- For `Pamudurti2017/ribo_lowdet_2`, the counts are identical to the published ones when only the "read 1" reads are used.
+  These were taken from the ENA file; `fastq-dump --split-files` was tested on a small part of the reads.
 - For all libraries, the commands equal those recorded by the authors.
 - **Not tested:** the raw reads of the other libraries, `revcomp` on real data, and the installation of the tools with conda.
 
