@@ -61,7 +61,7 @@ TRAP-seq: `trap_library`). The column `note` says how a library was used:
 **Reporter screen.** Sequencing reads: European Nucleotide Archive, study
 [PRJEB132931](https://www.ebi.ac.uk/ena/browser/view/PRJEB132931) (10 samples, 19 GB).
 
-**Stop codon mutations.** 48 RNA-seq samples (GEO GSE122190) and the genomes of wild flies of [DEST](https://dest.bio) (version of 24 August 2024). The
+**Stop codon mutations.** 48 RNA-seq samples (GEO GSE122190) and the genomes of wild flies of [DEST](https://dest.bio) (the paper used the version of 24 August 2024; the script downloads its replacement of 11 December 2026). The
 script in `SCR_insects_paper/0_upstream_processing/stop_codon_mutations/` downloads them, with the fly genome Release 6 (NCBI GCF_000001215.4).
 
 **Genome.** FlyBase release 5.57. **Alignments.** UCSC multiz27way (dm6).

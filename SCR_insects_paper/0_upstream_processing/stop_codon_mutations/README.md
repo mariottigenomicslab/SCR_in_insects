@@ -24,7 +24,8 @@ conda activate stop_codon_mutations
 WORK=/path/to/a/big/disk THREADS=16 bash find_stop_codon_mutations.sh
 ```
 
-All data are downloaded for you. If it stops, type the last line again: finished downloads and alignments are kept.
+All data are downloaded for you. If it stops, the last lines say why. Type the last command again: finished downloads and
+alignments are kept.
 
 **To start small**, use only the samples with a given text in their name (see `samples.tsv`). DEST (11 GB) is still downloaded:
 
@@ -34,9 +35,13 @@ WORK=/path/to/a/big/disk RUNS=Brain_wDah_1 bash find_stop_codon_mutations.sh
 
 Use a new `WORK` folder when you change `RUNS`.
 
-**If DEST cannot be downloaded:** the paper uses the version of 24 August 2024 (`dest.all.PoolSNP.001.50.24Aug2024.ann.vcf.gz`). If you have
-the file and its index (`.tbi`), write `DEST_VCF=/path/to/the/file` before the command. A newer version also works, but the
-frequencies can differ.
+**Which version of DEST?** The paper used the table of 24 August 2024. DEST replaced it on 11 December 2026, and the script downloads the
+new one (`dest.mel.all.PoolSNP.001.50.11Dec2026.ann.vcf.gz`). According to the [DEST release notes](https://dest-bio.github.io/changelog),
+only the names of 5 samples changed. The script does not use these names, so the results should be the same. We have not tested
+the new file.
+
+**If you already have a DEST file**, write `DEST_VCF=/path/to/the/file.vcf.gz` before the command. Its index
+(`file.vcf.gz.tbi`) must be in the same folder.
 
 ## What it does
 

@@ -1,0 +1,7 @@
+# DiMSum 1.3, as in the paper. conda also installs the programs it needs (cutadapt, VSEARCH, starcode, FastQC, pandoc).
+name: dimsum
+channels: [conda-forge, bioconda]
+dependencies:
+  - r-base=4.0
+  - r-dimsum==1.3
+  - fastqc=0.11

@@ -31,11 +31,20 @@ which are not part of this release, so they are here as a record of what was don
 
 ## Counting the reads
 
+Install [DiMSum](https://github.com/lehner-lab/DiMSum) 1.3 (Linux) once, in this folder:
+
 ```bash
+conda env create -f dimsum.yml
+```
+
+Download the reads (see below), then start the counting:
+
+```bash
+conda activate dimsum
 FASTQ_DIR=<folder with the unpacked reads> bash run_dimsum.sh
 ```
 
-[DiMSum](https://github.com/lehner-lab/DiMSum) 1.3 joins the two reads of each pair, finds which insert they come from and
+DiMSum joins the two reads of each pair, finds which insert they come from and
 counts them, per sample. The settings of the paper are in the script: the two adapters, a minimum length of 90 nucleotides, an
 overlap of at least 10 nucleotides and a minimum base quality of 10.
 
@@ -65,6 +74,8 @@ done
 
 These reads still contain the adapters, so the script starts at stage 1 of DiMSum; stage 2 removes the adapters. If your reads
 are already trimmed by DiMSum, write `START_STAGE=3` before the command.
+
+**Not tested:** the installation from `dimsum.yml` (we only checked that conda finds all the programs in it).
 
 **The two other input files are in this folder:**
 

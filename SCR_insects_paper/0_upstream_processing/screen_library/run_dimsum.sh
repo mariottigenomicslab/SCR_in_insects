@@ -14,6 +14,7 @@
 # =============================================================================
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
+command -v DiMSum > /dev/null || { echo "STOP: DiMSum not found. Type: conda activate dimsum (see README.md)" >&2; exit 1; }
 
 fastqFileDir="${FASTQ_DIR:?set FASTQ_DIR to the folder with the unpacked FASTQ files}"
 experimentDesignPath="${DESIGN:-$here/design_table.tsv}"

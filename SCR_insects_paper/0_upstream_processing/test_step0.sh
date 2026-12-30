@@ -5,9 +5,9 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); T=$HERE/test_data; OUT=${1:-$PWD/step0_test}
 [ ! -e "$OUT" ] || { echo "STOP: $OUT exists already. Delete it or give another folder." >&2; exit 1; }
-mkdir -p "$OUT"
 for t in rnazWindow.pl RNAz; do command -v $t >/dev/null || { echo "STOP: $t not found. Type: conda activate scr_step0" >&2; exit 1; }; done
 python3 -c "import pyaln, Bio, pandas" || { echo "STOP: Python modules missing. Type: conda activate scr_step0" >&2; exit 1; }
+mkdir -p "$OUT"
 
 echo "1. cut the alignments"
 python3 "$HERE/alignments/get_alignments.py" --regions "$T/regions.tsv" --chain "$T/dm3ToDm6_chr4.over.chain.gz" \

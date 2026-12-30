@@ -12,6 +12,23 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 WORK=$(realpath -m "${WORK:-work}"); THREADS=${THREADS:-8}; RUNS=${RUNS:-.}
 FASTQ_DIR=$(realpath -m "${FASTQ_DIR:-$WORK/fastq}")
+for t in curl STAR samtools bcftools bedtools python3; do
+  command -v $t > /dev/null || { echo "STOP: $t not found. Type: conda activate stop_codon_mutations" >&2; exit 1; }
+done
+python3 -c "import numpy, pandas, pysam" || { echo "STOP: Python modules missing. Type: conda activate stop_codon_mutations" >&2; exit 1; }
+# get <address> <file>: continues a download that breaks off; stops with a message after 5 attempts without progress
+get () {
+  local n=0 old=0 new
+  until curl -sSfL -C - --connect-timeout 30 --speed-limit 1000 --speed-time 60 -o "$2.part" "$1"; do
+    new=$(stat -c %s "$2.part" 2> /dev/null || echo 0)
+    if [ "$new" -gt "$old" ]; then n=0; else n=$((n + 1)); fi
+    old=$new
+    [ $n -lt 5 ] || { echo "STOP: could not download $1
+The server may be down. Start the script again later: finished files are kept." >&2; exit 1; }
+    sleep ${RETRY_WAIT:-10}
+  done
+  mv "$2.part" "$2"
+}
 REF=$WORK/reference; BAM=$WORK/bam; OUT=$WORK/results
 mkdir -p "$REF" "$BAM" "$OUT/codons" "$FASTQ_DIR"
 awk -F'\t' -v t="$RUNS" 'NR > 1 && $2 ~ t' "$HERE/samples.tsv" > "$OUT/samples_used.tsv"
@@ -22,13 +39,13 @@ cd "$REF"
 NCBI=https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/215/GCF_000001215.4_Release_6_plus_ISO1_MT/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic
 # chromosomes get their FlyBase names (2L, 2R ...), as in DEST
 if [ ! -s genome.fa.fai ]; then
-  curl -sfL -o genome.fna.gz $NCBI.fna.gz
+  [ -s genome.fna.gz ] || get $NCBI.fna.gz genome.fna.gz
   gzip -dc genome.fna.gz | awk 'NR == FNR {name[$1] = $2; next}
     /^>/ {id = substr($1, 2); print ">" ((id in name) ? name[id] : id); next} {print}' "$HERE/chromosome_names.tsv" - > genome.fa
   samtools faidx genome.fa
 fi
 if [ ! -s genes.gtf ]; then
-  curl -sfL -o genomic.gtf.gz $NCBI.gtf.gz
+  [ -s genomic.gtf.gz ] || get $NCBI.gtf.gz genomic.gtf.gz
   gzip -dc genomic.gtf.gz | awk 'BEGIN {FS = OFS = "\t"} NR == FNR {name[$1] = $2; next}
     /^#/ {print; next} {if ($1 in name) $1 = name[$1]; print}' "$HERE/chromosome_names.tsv" - > genes.gtf.part
   mv genes.gtf.part genes.gtf
@@ -49,9 +66,8 @@ while IFS=$'\t' read -r run name md5 url line tissue; do
   [ -s "$BAM/$run.bam.bai" ] && { echo "$run done before"; continue; }
   reads=$FASTQ_DIR/$run.fastq.gz
   if [ ! -s "$reads" ]; then
-    curl -sfL -C - --retry 10 -o "$reads.part" "https://$url"
-    echo "$md5  $reads.part" | md5sum -c --quiet - || { rm -f "$reads.part"; echo "$run: damaged download, start again" >&2; exit 1; }
-    mv "$reads.part" "$reads"
+    get "https://$url" "$reads"
+    echo "$md5  $reads" | md5sum -c --quiet - || { rm -f "$reads"; echo "STOP: $run: damaged download, start again" >&2; exit 1; }
   fi
   tmp=$BAM/tmp_$run; rm -rf "$tmp"; mkdir -p "$tmp"
   # uniquely mapped reads get mapping quality 60
@@ -84,11 +100,10 @@ cut -f1 samples_used.tsv | xargs -P $THREADS -I{} python3 "$HERE/count_codons.py
 echo "== 5. the same stop codons in wild flies (DEST, 753 populations)"
 if [ ! -s dest_stop_codons.vcf.gz ]; then
   if [ -z "${DEST_VCF:-}" ]; then
-    DEST=https://berglandlab.pods.uvarc.io/vcf/dest.all.PoolSNP.001.50.24Aug2024.ann.vcf.gz
-    DEST_VCF=$WORK/dest.vcf.gz
-    missing () { echo "DEST could not be downloaded. Try again later, or get the file from https://dest.bio and give it with DEST_VCF=" >&2; exit 1; }
-    [ -s "$DEST_VCF.tbi" ] || curl -sfL -o "$DEST_VCF.tbi" $DEST.tbi || missing
-    [ -s "$DEST_VCF" ] || { curl -sfL -C - --retry 10 -o "$DEST_VCF.part" $DEST && mv "$DEST_VCF.part" "$DEST_VCF"; } || missing
+    # the paper used the table of 24 August 2024, which DEST replaced by this one (see README.md)
+    DEST=https://berglandlab.pods.uvarc.io/vcf/dest.mel.all.PoolSNP.001.50.11Dec2026.ann.vcf.gz
+    DEST_VCF=$WORK/$(basename $DEST)
+    for f in .tbi ""; do [ -s "$DEST_VCF$f" ] || get "$DEST$f" "$DEST_VCF$f"; done
   fi
   bcftools view -R "$REF/stop_codon_positions.bed" -Oz -o dest.part.vcf.gz "$DEST_VCF"; mv dest.part.vcf.gz dest_stop_codons.vcf.gz
 fi
