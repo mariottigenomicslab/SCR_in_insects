@@ -70,8 +70,8 @@ are already trimmed by DiMSum, write `START_STAGE=3` before the command.
 
 - `design_table.tsv`: which read files belong to which sample. The samples have the same names as in the table of counts
   (`ultralow01` = fraction ultralow, replicate 1);
-- `insert_sequences.tsv.gz`: the 10,027 insert sequences that DiMSum looks for. The library has 10,029 inserts; two of them contain
-  unknown bases (N), so they cannot be counted.
+- `insert_sequences.tsv.gz`: the sequences of the 10,029 inserts, which DiMSum looks for. Two inserts are left out: they contain
+  unknown bases (N) and cannot be counted.
 
 ## What happens next
 
