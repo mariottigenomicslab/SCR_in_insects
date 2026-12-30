@@ -27,16 +27,16 @@ plus **non-SCR** genes (all other genes, used as the background). Each panel com
 
 | Panel | Feature compared across tiers | Kind of plot |
 |---|---|---|
-| A | Which stop codon (UAA / UAG / UGA) ends the canonical CDS and the SCR extension | bars |
-| B | Which nucleotides surround the stop codon (positions -3 to -1 and +4 to +6) | heatmap |
-| C | Amino-acid composition, observed vs expected from shuffled sequences, and extension vs CDS | bars + heatmap |
+| A | Length of the 3'UTR and of the SCR extension | violins |
+| B | Which stop codon (UAA / UAG / UGA) ends the canonical CDS and the SCR extension | bars |
+| C | Which nucleotides surround the stop codon (positions -3 to -1 and +4 to +6) | heatmap |
 | D | Sequence logos of the 15 nt before and after the stop | logos |
-| E | Length of the 3'UTR and of the SCR extension | violins |
-| F | GC content of the CDS and of the extension | violins |
-| G | Overall deviation of amino-acid composition from the shuffled expectation | bars |
-| H | Predicted protein disorder (AIUPred) | violins |
-| I | Protein conservation around the stop (23 *Drosophila* species) | lines |
-| J | Nucleotide conservation around the stop | lines |
+| E | GC content of the CDS and of the extension | violins |
+| F | Protein conservation around the stop (23 *Drosophila* species) | lines |
+| G | Nucleotide conservation around the stop | lines |
+| H | Amino-acid composition, observed vs expected from shuffled sequences, and extension vs CDS | bars + heatmap |
+| I | Overall deviation of amino-acid composition from the shuffled expectation | bars |
+| J | Predicted protein disorder (AIUPred) | violins |
 | K | % of genes with a conserved RNA structure (RNAz) | bars |
 | L | % of nucleotides inside a conserved RNA structure, position by position around the stop | lines |
 
@@ -50,7 +50,7 @@ filtering, calculations, statistics, the ggplot code, saving, and a **check agai
    checks the input files).
 3. Open this file (`Figure2.Rmd`). Run the chunks **from top to bottom**, one at a time, with the green triangle
    ("Run Current Chunk") or `Ctrl+Shift+Enter` (Windows/Linux) / `Cmd+Shift+Enter` (Mac). Plots appear under the chunk.
-   - Later chunks use objects made by earlier ones (for example panel C uses a table made in panel B). If you jump to
+   - Later chunks use objects made by earlier ones (for example panel H uses a table made in panel C). If you jump to
      a panel, first use "Run All Chunks Above" (the grey triangle-with-bar icon on the chunk).
 4. To make the full HTML report in one go, press **Knit** (or run `rmarkdown::render("Figure2.Rmd", output_dir = "reports")`).
    The whole notebook takes about 2-4 minutes.
@@ -74,8 +74,8 @@ alignments were made (those are other notebooks / upstream steps).
 
 The published page (shown at the end) was assembled in Adobe Illustrator by the authors. The **data** in every
 panel are computed here. The following are layout only and come from the authors' page file:
-panel letters, axis titles, the legends of A, B, C, I and L, the boxes around the K counts, the grey circles and boxes
-marking disorder- and order-promoting amino acids in C, and the colour keys. On the server, the script
+panel letters, axis titles, the legends of B, C and H, the boxes around the K counts, the grey circles and boxes
+marking disorder- and order-promoting amino acids in H, and the colour keys. On the server, the script
 `7_figures/main/fig2_reference_layout.R` (in the release `SCR_insects_paper/`) redraws the computed data onto that page;
 it needs Ghostscript, pdftk and the Arial font, so it is not part of this portable notebook. Your panels are drawn
 with the authors' original ggplot code for each panel (colours, themes, sizes); they lack only the hand-made page
@@ -94,7 +94,7 @@ suppressPackageStartupMessages({
   library(ggplot2)    # plots
   library(ggsignif)   # significance brackets (Wilcoxon / Fisher) on plots
   library(ggseqlogo)  # sequence logos (panel D)
-  library(Biostrings) # translating DNA into protein (panel C)
+  library(Biostrings) # translating DNA into protein (panel H)
   library(ivs)        # merging overlapping intervals (panel L)
   library(patchwork)  # putting several small plots together (only for display)
 })
@@ -121,7 +121,7 @@ cat("Results will be written to:", normalizePath(OUT), "\n")
 TIER_LEVELS <- c("tier1", "tier2", "tier3", "tier4", "non\nSCR")
 # Colours of the paper (purple = strongest readthrough ... orange = weakest, grey = background).
 TIER_COLS <- c("tier1" = "#5e3c99", "tier2" = "#b2abd2", "tier3" = "#fdb863", "tier4" = "#e66101", "non\nSCR" = "grey")
-# Statistical comparisons drawn as brackets in E, F and H: each tier against the non-SCR background.
+# Statistical comparisons drawn as brackets in A, E and J: each tier against the non-SCR background.
 comparisons <- list(c("tier1", "non\nSCR"), c("tier2", "non\nSCR"), c("tier3", "non\nSCR"), c("tier4", "non\nSCR"))
 ```
 
@@ -136,14 +136,14 @@ them with their original checksums. Upstream origin of each file (this is what a
 | File | One row is ... | Made by (upstream step) | Used in |
 |---|---|---|---|
 | `scored_candidates_T3.tsv` | one gene predicted to undergo SCR by at least one of the three machine-learning models (2,377 genes), with its readthrough score and tier | release steps 2-4: Ribo-seq reads -> features -> 3 ML models -> score -> tiers | all panels (defines the tiers) |
-| `table_for_r_with_all_sequences_with_more_info.tsv` | one region of one gene: the canonical CDS ending with its stop (`main_orf`) or the SCR extension, from after the stop to the next in-frame stop (`second_orf`) | authors' sequence-extraction scripts from the FlyBase annotation (one transcript per gene) | A, B, C, D, G |
-| `extension_lengths.tsv` | one transcript: length (nt) of its SCR extension | release step 3 (model inputs), from the annotation | E |
-| `3utrs_length`, `5utrs_length` | one transcript: length of its 3'UTR / 5'UTR (no header: length, transcript) | FlyBase annotation tables | E |
-| `CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv` | one transcript: transcript, gene, CDS length (no header) | annotation table of Jungreis et al. 2016 | E |
-| `ultrastop_features.tsv` | one region of an "ultrastop" control gene (genes with very efficient termination); only the transcript IDs are used here | release step 2 | D, E |
-| `info_about_metrics_background2.tsv` | one gene: sequence metrics; `gc_main` / `gc_second` = GC % of CDS / extension | authors' sequence-metrics script (exact script not yet confirmed; **Uncertain**) | F |
-| `AiUPred_summary.tsv` | one gene and ORF part (`main` = CDS, `second` = extension): mean / median AIUPred disorder of its residues | AIUPred run on the CDS + extension protein | H |
-| `info_about_positions_{main,second,3UTR}_with_gaps.tsv` | one gene: identity at each position around the stop across 23 *Drosophila* species of the 27-way whole-genome alignment; `nt_id_pos_-N` = nucleotide, `aa_id_pos_-N` = amino acid; gaps count as mismatches | `check_msa_for_all_genes_and_get_conservation.py --summary-gaps y` | I, J |
+| `table_for_r_with_all_sequences_with_more_info.tsv` | one region of one gene: the canonical CDS ending with its stop (`main_orf`) or the SCR extension, from after the stop to the next in-frame stop (`second_orf`) | authors' sequence-extraction scripts from the FlyBase annotation (one transcript per gene) | B, C, D, H, I |
+| `extension_lengths.tsv` | one transcript: length (nt) of its SCR extension | release step 3 (model inputs), from the annotation | A |
+| `3utrs_length`, `5utrs_length` | one transcript: length of its 3'UTR / 5'UTR (no header: length, transcript) | FlyBase annotation tables | A |
+| `CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv` | one transcript: transcript, gene, CDS length (no header) | annotation table of Jungreis et al. 2016 | A |
+| `ultrastop_features.tsv` | one region of an "ultrastop" control gene (genes with very efficient termination); only the transcript IDs are used here | release step 2 | A, D |
+| `info_about_metrics_background2.tsv` | one gene: sequence metrics; `gc_main` / `gc_second` = GC % of CDS / extension | authors' sequence-metrics script (exact script not yet confirmed; **Uncertain**) | E |
+| `AiUPred_summary.tsv` | one gene and ORF part (`main` = CDS, `second` = extension): mean / median AIUPred disorder of its residues | AIUPred run on the CDS + extension protein | J |
+| `info_about_positions_{main,second,3UTR}_with_gaps.tsv` | one gene: identity at each position around the stop across 23 *Drosophila* species of the 27-way whole-genome alignment; `nt_id_pos_-N` = nucleotide, `aa_id_pos_-N` = amino acid; gaps count as mismatches | `check_msa_for_all_genes_and_get_conservation.py --summary-gaps y` | F, G |
 | `RNAz_summary_..._custom.gtf` | one alignment window scanned by RNAz: gene, start and end on the transcript, transcript, `RNAz_p_score` (probability that the window folds into a conserved structure) | RNAz pipeline on the alignment windows (replicate 1) | K, L |
 | `all_gene_ids_used_in_rnaz_search.tsv` | one gene submitted to RNAz (the denominator of K) | RNAz pipeline | K, L |
 | `CDS_local_coordinates.gtf` | one CDS piece, with start and end on the transcript | annotation | K, L |
@@ -175,8 +175,8 @@ stopifnot(identical(as.vector(table(tiers$tier_group)), c(295L, 704L, 946L, 432L
 cat("✔ tier sizes are those of the paper (295 / 704 / 946 / 432)\n")
 ```
 
-A second lookup, by transcript instead of gene, is used in panels D and E (which start from transcript tables), and
-the list of ultrastop control transcripts is used to keep them apart in D and E:
+A second lookup, by transcript instead of gene, is used in panels A and D (which start from transcript tables), and
+the list of ultrastop control transcripts is used to keep them apart in A and D:
 
 ```{r tier-lookup}
 tier_of_transcript <- setNames(catalogue$tier_group, catalogue$transcript_id)                 # transcript -> tier
@@ -184,7 +184,7 @@ ultrastop_ids <- unique(read.delim(input_file("ultrastop_features.tsv"))$transcr
 cat(length(ultrastop_ids), "ultrastop control transcripts\n")
 ```
 
-## The sequence table (used by A, B, C, D, G)
+## The sequence table (used by B, C, D, H, I)
 
 Each gene appears twice: once as its canonical CDS (`region = main_orf`, the nucleotide sequence ends with the stop
 codon) and once as its SCR extension (`region = second_orf`, the sequence that would be translated if the ribosome
@@ -203,9 +203,75 @@ table(sequences_with_tier$tier_group[sequences_with_tier$region == "main_orf"])
 ```
 
 Note: the background group "non-SCR" here contains every gene of the sequence table that is not a candidate,
-including the ultrastop control genes (as in the original analysis). Only panels D and E keep ultrastop genes apart.
+including the ultrastop control genes (as in the original analysis). Only panels A and D keep ultrastop genes apart.
 
-# Panel A - Which stop codon?
+# Panel A - Length of the 3'UTR and of the SCR extension
+
+**Biological question.** Readthrough produces a longer protein only if the extension is translated up to the next
+stop. Genes with real readthrough are expected to have long 3'UTRs and long extensions. The paper: "the length of
+3'UTRs and SCR extensions ... was significantly larger in tiers 1-2 than in other genes".
+
+## Data
+
+```{r A-data}
+utr3_lengths <- read.table(input_file("3utrs_length"), quote = "\"", comment.char = ""); colnames(utr3_lengths) <- c("length_three_utr", "transcript_id")
+utr5_lengths <- read.table(input_file("5utrs_length"), quote = "\"", comment.char = ""); colnames(utr5_lengths) <- c("length_five_utr", "transcript_id")
+extension_lengths <- read.delim(input_file("extension_lengths.tsv")); colnames(extension_lengths) <- c("transcript_id", "second_orf_length")
+utr_ext_lengths <- merge(merge(utr5_lengths, utr3_lengths, "transcript_id", all = TRUE), extension_lengths, "transcript_id", all = TRUE)
+utr_ext_lengths$category <- ifelse(utr_ext_lengths$transcript_id %in% names(tier_of_transcript), tier_of_transcript[utr_ext_lengths$transcript_id], ifelse(utr_ext_lengths$transcript_id %in% ultrastop_ids, "Ultra\nstop", "non\nSCR"))
+cat(nrow(utr_ext_lengths), "transcripts with at least one length\n")
+```
+
+## Filtering
+
+```{r A-filter}
+utr_ext_lengths <- utr_ext_lengths[!is.na(utr_ext_lengths$second_orf_length), ]                                  # an extension length must exist
+utr_ext_lengths$distance_from_polya <- utr_ext_lengths$length_three_utr - utr_ext_lengths$second_orf_length
+utr_ext_lengths <- utr_ext_lengths[utr_ext_lengths$distance_from_polya > 0, ]                                    # the extension must end inside the 3'UTR
+transcript_genes <- read.delim(input_file("CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv"), header = FALSE)[, 1:3]
+colnames(transcript_genes) <- c("transcript_id", "gene_ID", "canonical_orf_length")
+utr_ext_lengths <- merge(utr_ext_lengths, transcript_genes, "transcript_id")                                 # keep transcripts of the annotation table
+panel_a_data <- utr_ext_lengths %>% pivot_longer(cols = c(length_three_utr, second_orf_length), names_to = "utr_type", values_to = "utr_length") %>%
+  mutate(group = ifelse(utr_type == "length_three_utr", "Canonical 3UTR", "SCR extension")) %>%
+  filter(!is.na(category), category != "Ultra\nstop") %>%                 # ultrastop controls are left out of A
+  mutate(category = factor(category, levels = TIER_LEVELS), group = factor(group, levels = c("Canonical 3UTR", "SCR extension"))) %>% filter(!is.na(category))
+panel_a_data %>% group_by(group, category) %>% summarise(n = n(), median_length = median(utr_length), .groups = "drop")
+```
+
+## Statistics: each tier vs non-SCR (Wilcoxon rank-sum test)
+
+The plot draws these tests itself (`geom_signif`); here they are computed explicitly so you can see the P values.
+On the plot: \*\*\* P < 0.001, \*\* P < 0.01, \* P < 0.05, NS. not significant (P values not corrected for the four tests,
+as in the original figure).
+
+```{r A-stats}
+wilcox_vs_nonscr <- function(d, value, group_col) {
+  do.call(rbind, lapply(split(d, d$group), function(facet_data) do.call(rbind, lapply(c("tier1", "tier2", "tier3", "tier4"), function(tier) {
+    data.frame(facet = as.character(facet_data$group[1]), tier = tier,
+               p_value = wilcox.test(facet_data[[value]][facet_data[[group_col]] == tier], facet_data[[value]][facet_data[[group_col]] == "non\nSCR"])$p.value) }))))
+}
+wilcox_vs_nonscr(panel_a_data, "utr_length", "category")
+```
+
+## Plot
+
+```{r A-plot, fig.width = 9, fig.height = 6}
+panel_a <- ggplot(panel_a_data, aes(x = category, y = utr_length, fill = category, color = category)) +
+  scale_fill_manual(values = TIER_COLS) + scale_color_manual(values = TIER_COLS) +
+  geom_violin(trim = FALSE, alpha = 0.6) +
+  geom_boxplot(aes(fill = category), width = 0.5, outlier.shape = NA, alpha = 0.9, linewidth = 0.8, color = "black") +
+  facet_wrap(~group, ncol = 3) + theme_classic(base_size = 20) + theme(legend.position = "none") + ylab("length (nt)") +
+  scale_y_log10(breaks = 10^(1:5), labels = function(x) parse(text = paste0("10^", log10(x)))) + xlab("") +
+  geom_signif(comparisons = comparisons, map_signif_level = TRUE, test = wilcox.test, tip_length = 0.01, colour = "black", textsize = 4, step = 0.1)
+panel_a
+```
+
+```{r A-check}
+save_table(panel_a_data[, c("transcript_id", "category", "group", "utr_length")], "fig2A_data.tsv"); save_panel(panel_a, "fig2_A", 9, 6)
+check_table("fig2A_data.tsv")
+```
+
+# Panel B - Which stop codon?
 
 **Biological question.** Readthrough efficiency depends strongly on the stop codon: UGA is the "leakiest", UAA the
 tightest. If our tiers capture real readthrough, tier 1 should be enriched in UGA at the canonical stop (the stop that
@@ -213,7 +279,7 @@ is read through, "1st stop"). The stop that ends the extension ("2nd stop") is s
 
 ## Data: the two stop codons of each gene
 
-```{r A-data}
+```{r B-data}
 # last 3 nucleotides of each region = its stop codon; one row per gene with the 1st and the 2nd stop side by side
 stop_codons_per_gene <- sequences_with_tier %>% dplyr::select(gene_ID, transcript_id, region, rna_seq, tier_group, final_score) %>%
   mutate(stop_codon = str_sub(rna_seq, -3, -1)) %>% dplyr::select(-rna_seq) %>%
@@ -227,26 +293,26 @@ head(stop_codons_per_gene)
 
 ## Calculation: % of each stop codon per tier
 
-```{r A-calc}
-panel_a_data <- stop_codons_per_gene %>% pivot_longer(cols = c("stop_codon_main", "stop_codon_second"), names_to = c("metric", "orf"),
+```{r B-calc}
+panel_b_data <- stop_codons_per_gene %>% pivot_longer(cols = c("stop_codon_main", "stop_codon_second"), names_to = c("metric", "orf"),
                                 names_pattern = "(.+)[\\._](main|second)$", values_to = "category") %>%
   mutate(tier_group = factor(tier_group, levels = TIER_LEVELS)) %>%
   group_by(tier_group, orf, category) %>% summarise(n = n(), .groups = "drop") %>%
   group_by(tier_group, orf) %>% mutate(perc = 100 * n / sum(n)) %>% ungroup() %>% filter(!is.na(perc), is.finite(perc)) %>%
   mutate(orf = ifelse(orf == "main", "1st stop", "2nd stop"))
-panel_a_data
+panel_b_data
 ```
 
 **What the paper says:** "top tier genes preferentially carried UGA as the readthrough stop codon (61% in tier1)".
 
-```{r A-statement}
-panel_a_data %>% filter(orf == "1st stop", category == "TGA") %>% mutate(perc = round(perc, 1))
+```{r B-statement}
+panel_b_data %>% filter(orf == "1st stop", category == "TGA") %>% mutate(perc = round(perc, 1))
 ```
 
 ## Plot
 
-```{r A-plot, fig.width = 7, fig.height = 6}
-panel_a <- ggplot(panel_a_data, aes(x = tier_group, y = perc, fill = category)) +
+```{r B-plot, fig.width = 7, fig.height = 6}
+panel_b <- ggplot(panel_b_data, aes(x = tier_group, y = perc, fill = category)) +
   annotate("rect", xmin = 0.5, xmax = 1.5, ymin = -Inf, ymax = Inf, fill = "#5e3c99", alpha = 0.7) +   # tier colour bands
   annotate("rect", xmin = 1.5, xmax = 2.5, ymin = -Inf, ymax = Inf, fill = "#b2abd2", alpha = 0.7) +
   annotate("rect", xmin = 2.5, xmax = 3.5, ymin = -Inf, ymax = Inf, fill = "#fdb863", alpha = 0.7) +
@@ -254,21 +320,21 @@ panel_a <- ggplot(panel_a_data, aes(x = tier_group, y = perc, fill = category)) 
   annotate("rect", xmin = 4.5, xmax = 5.5, ymin = -Inf, ymax = Inf, fill = "grey90", alpha = 0.7) +
   geom_col(width = 0.7, color = "black", linewidth = 0.3, position = "dodge") +
   scale_fill_manual(values = c("TAA" = "white", "TAG" = "grey", "TGA" = "black")) +
-  labs(x = "", y = "%") + facet_grid(rows = vars(orf)) + coord_cartesian(ylim = c(0, max(panel_a_data$perc) * 1.12)) +
+  labs(x = "", y = "%") + facet_grid(rows = vars(orf)) + coord_cartesian(ylim = c(0, max(panel_b_data$perc) * 1.12)) +
   theme_classic(base_size = 24) +
   theme(strip.background = element_rect(fill = "white", color = "black"), panel.spacing = unit(0.5, "lines"),
         axis.line = element_line(color = "black", linewidth = 0.3), legend.position = "top", plot.margin = margin(5, 5, 5, 5))
-panel_a
+panel_b
 ```
 
 ## Save and check
 
-```{r A-check}
-save_table(panel_a_data, "fig2A_data.tsv"); save_panel(panel_a, "fig2_A", 7, 6)
-check_table("fig2A_data.tsv")
+```{r B-check}
+save_table(panel_b_data, "fig2B_data.tsv"); save_panel(panel_b, "fig2_B", 7, 6)
+check_table("fig2B_data.tsv")
 ```
 
-# Panel B - Stop codon context
+# Panel C - Stop codon context
 
 **Biological question.** The nucleotides right next to the stop (especially +4, the first base after the stop, and
 -1 to -3, the last bases before it) are known to change readthrough efficiency. For each tier and each stop codon we
@@ -279,7 +345,7 @@ Numbering: the stop codon occupies +1 to +3, so +4 is the first nucleotide after
 
 ## Data: the nucleotides around each stop
 
-```{r B-extract}
+```{r C-extract}
 # For the CDS (main_orf, ends with the stop): -1, -2, -3 are the 4th, 5th, 6th nucleotides from the end, and the stop
 # codon is the last 3. For the extension (second_orf, starts right after the stop): +4, +5, +6 are its first 3.
 context_per_region <- sequences_with_tier %>% rowwise() %>% mutate(L = str_length(rna_seq),
@@ -298,7 +364,7 @@ context_per_gene <- merge(context_per_gene, tiers[, c("tier_group", "gene_ID")],
 head(context_per_gene)
 ```
 
-```{r B-long}
+```{r C-long}
 # long format: one row per gene and position; positions renamed -3, -2, -1, 4, 5, 6
 position_labels <- c(setNames(paste0(-10:-1), paste0("nt_rel_-", 10:1)), setNames(paste0(4:14), paste0("nt_rel_", 1:10)))
 context_long <- context_per_gene %>% dplyr::select(gene_ID, tier_group, stop_codon_main_orf, all_of(paste0("nt_rel_-", 3:1, "_main_orf")), all_of(paste0("nt_rel_", 1:3, "_second_orf"))) %>%
@@ -309,7 +375,7 @@ head(context_long)
 
 ## Calculation: % of genes with each nucleotide
 
-```{r B-percent}
+```{r C-percent}
 nt_counts <- context_long %>% group_by(tier_group, stop_codon_main_orf, metric, value) %>% summarise(n = n(), .groups = "drop")
 nt_percent <- nt_counts %>% group_by(tier_group, metric, stop_codon_main_orf) %>% mutate(perc = 100 * n / sum(n)) %>% ungroup()
 nt_percent %>% filter(stop_codon_main_orf == "TGA", metric == "4") %>% arrange(value, tier_group)   # example: +4 after UGA
@@ -322,7 +388,7 @@ genes with that nucleotide changes along tier 1 -> 2 -> 3 -> 4 -> non-SCR (tier 
 P values are corrected for multiple testing (Benjamini-Hochberg FDR). The 5 strongest trends (largest |slope|) among
 those with FDR < 0.001 get a black box in the plot.
 
-```{r B-trend}
+```{r C-trend}
 trend_glm <- nt_counts %>% mutate(tier_num = as.numeric(factor(tier_group, levels = TIER_LEVELS))) %>% group_by(tier_group, stop_codon_main_orf, metric) %>%
   mutate(total = sum(n, na.rm = TRUE)) %>% ungroup() %>% group_by(stop_codon_main_orf, metric, value) %>%
   group_modify(function(dat, key) {
@@ -342,7 +408,7 @@ an exact binomial test compares the observed count with 25 % (FDR per stop codon
 nucleotide deviates **in the same direction for all three stop codons, and significantly (FDR < 0.05) for each**.
 (A combined Fisher P value is also computed, `FDR_combined`, and saved; see the note after the plot.)
 
-```{r B-consensus}
+```{r C-consensus}
 nt_per_stop <- nt_counts[nt_counts$metric != "7", ] %>% mutate(metric = droplevels(metric), value = factor(value, levels = c("A", "C", "G", "T")),
   stop_codon_main_orf = factor(stop_codon_main_orf, levels = c("TAA", "TAG", "TGA"))) %>% filter(!is.na(value), !is.na(stop_codon_main_orf)) %>%
   group_by(tier_group, metric, stop_codon_main_orf, value) %>% summarise(n = sum(n), .groups = "drop") %>%
@@ -362,8 +428,8 @@ cat(nrow(distinct(sig_cons, tier_group, metric, value)), "(tier, position, nucle
 
 ## Plot table and plot
 
-```{r B-table}
-panel_b_data <- nt_percent %>% mutate(metric = as.character(metric), value = as.character(value), tier_group = as.character(tier_group)) %>%
+```{r C-table}
+panel_c_data <- nt_percent %>% mutate(metric = as.character(metric), value = as.character(value), tier_group = as.character(tier_group)) %>%
   left_join(sig_cons %>% mutate(metric = as.character(metric), value = as.character(value), tier_group = as.character(tier_group)),
             by = c("tier_group", "metric", "value", "stop_codon_main_orf")) %>%
   left_join(sig_trend %>% mutate(metric = as.character(metric), value = as.character(value)), by = c("stop_codon_main_orf", "metric", "value")) %>%
@@ -375,15 +441,15 @@ panel_b_data <- nt_percent %>% mutate(metric = as.character(metric), value = as.
          border_col = colorspace::darken(fill_col, amount = 0.5))
 ```
 
-```{r B-plot, fig.width = 10, fig.height = 7}
-panel_b <- ggplot(panel_b_data, aes(x = tier_group, y = value)) + geom_tile(aes(fill = perc), width = 0.73, height = 0.73) +
-  geom_tile(data = subset(panel_b_data, sig_consensus), aes(color = border_col), fill = NA, width = 0.9, height = 0.9, linewidth = 0.35) + scale_color_identity() +
-  geom_tile(data = subset(panel_b_data, sig_trend), fill = NA, color = "black", width = 1, height = 1, linewidth = 0.5) +
+```{r C-plot, fig.width = 10, fig.height = 7}
+panel_c <- ggplot(panel_c_data, aes(x = tier_group, y = value)) + geom_tile(aes(fill = perc), width = 0.73, height = 0.73) +
+  geom_tile(data = subset(panel_c_data, sig_consensus), aes(color = border_col), fill = NA, width = 0.9, height = 0.9, linewidth = 0.35) + scale_color_identity() +
+  geom_tile(data = subset(panel_c_data, sig_trend), fill = NA, color = "black", width = 1, height = 1, linewidth = 0.5) +
   scale_fill_gradientn(colours = c("#4575b4", "#D9E9FA", "white", "#fee0d2", "#d73027"), values = scales::rescale(c(0, 15, 25, 35, 50)), limits = c(0, 50),
                        oob = scales::squish, name = "% genes") +
   facet_grid(stop_codon_main_orf ~ metric, switch = "y") + labs(x = "", y = "") + theme_classic(base_size = 12) +
   theme(strip.placement = "outside", axis.text.x = element_blank(), legend.position = "top")
-panel_b
+panel_c
 ```
 
 How to read it: columns of small panels = positions (-3 ... 6), rows = stop codon, inside each small panel the
@@ -392,10 +458,10 @@ x axis is tier 1 -> non-SCR (left to right) and the y axis the nucleotide. Red =
 
 ## Save and check
 
-```{r B-check}
-save_table(panel_b_data, "fig2B_data.tsv"); save_table(trend_glm, "fig2B_trend_glm.tsv"); save_table(consensus_bias, "fig2B_consensus_bias.tsv")
-save_panel(panel_b, "fig2_B", 10, 7)
-check_table("fig2B_data.tsv"); check_table("fig2B_trend_glm.tsv"); check_table("fig2B_consensus_bias.tsv")
+```{r C-check}
+save_table(panel_c_data, "fig2C_data.tsv"); save_table(trend_glm, "fig2C_trend_glm.tsv"); save_table(consensus_bias, "fig2C_consensus_bias.tsv")
+save_panel(panel_c, "fig2_C", 10, 7)
+check_table("fig2C_data.tsv"); check_table("fig2C_trend_glm.tsv"); check_table("fig2C_consensus_bias.tsv")
 ```
 
 ## Note: the legend and the code differ (reported, not changed)
@@ -404,7 +470,7 @@ The figure legend says the borders need "FDR < 0.05 for each stop codon ... **an
 FDR < 0.001". The code (original and this port) applies only the first condition. This chunk shows whether adding the
 second condition would remove any border:
 
-```{r B-legend-note}
+```{r C-legend-note}
 bordered <- consensus_bias %>% filter(n_stops == 3, consistent_direction %in% c("enriched", "depleted"), all_sig_each_stop)
 cat(nrow(bordered), "bordered combinations;", sum(bordered$FDR_combined >= 0.001), "of them have FDR_combined >= 0.001\n")
 ```
@@ -413,198 +479,9 @@ If the number after "of them" is 0, the two rules give the same figure and only 
 the case for our data (26 bordered combinations, all with FDR_combined < 0.001): the legend is **consistent** with
 the figure, although the code does not apply the second condition explicitly.
 
-# Panel C - Amino-acid composition
-
-**Biological question.** Are SCR extensions (the extra protein tails made by readthrough) different in amino-acid
-composition from normal proteins? Two comparisons:
-
-1. **Observed vs expected** (left two facets): the observed % of each amino acid (circles) is compared with what you
-   would expect from the nucleotide composition alone. The expectation comes from shuffling the nucleotides of each
-   group 20 times, translating, and counting (bars = mean, whiskers = SD of the 20 shuffles).
-2. **Extension vs CDS** (right column, "Log2FC"): log2 of (% in extension / % in CDS) for each tier. A bordered tile
-   = significant difference (Fisher's exact test, FDR < 0.01). A triangle = the log2FC changes steadily with tier.
-
-## Data: one row per amino acid of every protein
-
-```{r C-data}
-# add each gene's stop codon (from panel B) and remove the final "*" of the protein sequences
-protein_table <- merge(sequences_with_tier, context_long[!duplicated(context_long$gene_ID), c("gene_ID", "stop_codon_main_orf")], "gene_ID") %>%
-  mutate(protein_seq = sub("\\*$", "", protein_seq)) %>% as_tibble()
-protein_table$tier_group <- as.character(protein_table$tier_group)
-protein_table$aa_list <- strsplit(protein_table$protein_seq, split = "")
-aa_long <- protein_table %>% tidyr::unnest(cols = aa_list) %>% dplyr::rename(aa = aa_list)
-cat(format(nrow(aa_long), big.mark = ","), "amino acids in total\n")
-```
-
-## Calculation: observed % per group
-
-```{r C-observed}
-aa_percent <- aa_long %>% group_by(region, tier_group, aa) %>% summarise(n = n(), .groups = "drop") %>% group_by(region, tier_group) %>%
-  mutate(perc = 100 * n / sum(n)) %>% ungroup() %>% filter(aa != "X") %>%
-  mutate(region_mod = ifelse(region == "main_orf", "Canonical ORF", "SCR extension"))
-head(aa_percent)
-```
-
-## Statistics: extension vs CDS, amino acid by amino acid (Fisher's exact test)
-
-```{r C-fisher}
-aa_counts <- aa_long %>% group_by(tier_group, region, aa) %>% summarise(n = n(), .groups = "drop") %>%
-  left_join(aa_long %>% group_by(tier_group, region) %>% summarise(total = n(), .groups = "drop"), by = c("tier_group", "region"))
-fisher_results <- aa_counts %>% pivot_wider(names_from = region, values_from = c(n, total), values_fill = 0) %>% rowwise() %>%
-  mutate(fisher_p = fisher.test(matrix(c(n_main_orf, total_main_orf - n_main_orf, n_second_orf, total_second_orf - n_second_orf), nrow = 2))$p.value) %>%
-  ungroup() %>% mutate(FDR = p.adjust(fisher_p, "BH"), stars = ifelse(FDR < 0.01, "*", ""))
-fisher_results %>% filter(stars == "*") %>% dplyr::select(tier_group, aa, n_main_orf, n_second_orf, FDR)
-```
-
-## Calculation: expected % from shuffled sequences
-
-**Important for reproducibility:** shuffling is random. `set.seed(1)` fixes the random numbers so that everybody gets
-the same 20 shuffles as the paper. Run this chunk as a whole (the seed must be set immediately before the shuffles);
-if you run it twice you get the same result again.
-
-```{r C-shuffle}
-AMINO_ACIDS <- c("A", "V", "L", "I", "M", "F", "W", "P", "G", "S", "T", "C", "Y", "N", "Q", "K", "R", "H", "D", "E")
-N_SHUFFLES <- 20
-shuffle_nt <- function(seq) paste(sample(strsplit(seq, "")[[1]]), collapse = "")       # random order of the same nucleotides
-safe_translate <- function(nt) { L <- nchar(nt); nt <- substr(nt, 1, L - (L %% 3))       # whole codons only
-  gsub("\\*", "", suppressWarnings(as.character(translate(DNAString(nt), if.fuzzy.codon = "solve")))) }   # stops removed
-fast_aa_count <- function(a) { out <- setNames(integer(length(AMINO_ACIDS)), AMINO_ACIDS); out[] <- as.integer(table(factor(strsplit(a, "", fixed = TRUE)[[1]], levels = AMINO_ACIDS))); out }
-# all sequences of one tier and region are joined into one long sequence, which is shuffled
-nt_concat <- protein_table %>% group_by(tier_group, region) %>% summarise(nt_concat = paste0(rna_seq, collapse = ""), .groups = "drop")
-set.seed(1)
-shuffled <- nt_concat %>% tidyr::expand_grid(shuffle_id = seq_len(N_SHUFFLES)) %>%
-  mutate(nt_shuffled = map_chr(nt_concat, shuffle_nt), aa_shuffled = map_chr(nt_shuffled, safe_translate), aa_counts = purrr::map(aa_shuffled, fast_aa_count)) %>%
-  dplyr::select(tier_group, region, shuffle_id, aa_counts)
-shuffle_summary <- shuffled %>% unnest_wider(aa_counts) %>% pivot_longer(cols = all_of(AMINO_ACIDS), names_to = "aa", values_to = "n") %>%
-  group_by(shuffle_id, tier_group, region) %>% mutate(perc = 100 * n / sum(n)) %>% ungroup() %>%
-  group_by(tier_group, region, aa) %>% summarise(mean_perc = mean(perc), sd_perc = sd(perc), .groups = "drop")
-head(shuffle_summary)
-```
-
-```{r C-observed-vs-expected}
-# z = how many shuffle-SDs the observed % lies from the expected %; two-sided normal P value, FDR
-# composition: observed % of each amino acid next to the % expected from the shuffled sequences
-composition <- aa_percent %>% left_join(shuffle_summary, by = c("tier_group", "region", "aa")) %>%
-  mutate(z_shuffle = (perc - mean_perc) / sd_perc, p_shuffle = 2 * pnorm(-abs(z_shuffle))) %>% mutate(p_shuffle_FDR = p.adjust(p_shuffle, "BH"),
-  star = ifelse(p_shuffle_FDR < 0.01, "*", ""))
-```
-
-## Calculation: log2FC (extension / CDS), its trend across tiers, and the row order
-
-```{r C-log2fc}
-log2fc_table <- aa_percent %>% mutate(rm = ifelse(region == "main_orf", "canonical", "extension")) %>% dplyr::select(tier_group, aa, rm, perc) %>%
-  pivot_wider(names_from = rm, values_from = perc) %>% mutate(log2FC = log2((extension + 0.01) / (canonical + 0.01)), metric = "Log2FC") %>%
-  left_join(fisher_results %>% dplyr::select(tier_group, aa, stars), by = c("tier_group", "aa")) %>%
-  mutate(tier_group = factor(tier_group, levels = TIER_LEVELS), tier_num = as.numeric(tier_group))
-# trend: linear regression of log2FC on tier number (1 = tier1 ... 5 = non-SCR), per amino acid
-log2fc_trend <- log2fc_table %>% group_by(aa) %>% group_modify(function(d, k) { coefficients <- coef(summary(lm(log2FC ~ tier_num, data = d)))
-  tibble(estimate = coefficients["tier_num", 1], p.value = coefficients["tier_num", 4]) }) %>% ungroup() %>%
-  mutate(FDR = p.adjust(p.value, "BH"), trend_symbol = ifelse(FDR < 0.1 & estimate > 0, "up", ifelse(FDR < 0.1 & estimate < 0, "down", "")))
-log2fc_table <- log2fc_table %>% left_join(log2fc_trend %>% dplyr::select(aa, trend_star = trend_symbol), by = "aa")
-# row order: hierarchical clustering (complete linkage) of the fitted trend lines
-fitted_matrix <- log2fc_table %>% group_by(aa) %>% group_modify(function(d, k) { linear_fit <- lm(log2FC ~ tier_num, data = d); tier_numbers <- sort(unique(d$tier_num))
-  tibble(tier_num = tier_numbers, fitted = unname(predict(linear_fit, newdata = data.frame(tier_num = tier_numbers)))) }) %>% ungroup() %>%
-  mutate(col_id = paste("Log2FC", tier_num, sep = "__")) %>% dplyr::select(aa, col_id, fitted) %>% pivot_wider(names_from = col_id, values_from = fitted) %>% as.data.frame()
-rownames(fitted_matrix) <- fitted_matrix$aa; fitted_matrix$aa <- NULL
-clustering <- hclust(dist(fitted_matrix), method = "complete"); AA_ORDER <- rownames(fitted_matrix)[clustering$order]
-composition <- composition %>% mutate(aa = factor(aa, levels = AA_ORDER), tier_group = factor(tier_group, levels = rev(TIER_LEVELS)))   # rev: tier1 on top within a row
-log2fc_table <- log2fc_table %>% mutate(aa = factor(aa, levels = AA_ORDER))
-log2fc_trend %>% filter(trend_symbol != "") %>% arrange(estimate)
-```
-
-In the trend table, a **negative** slope means the log2FC is highest in tier 1 and falls towards non-SCR, i.e. the
-amino acid is **enriched in the extensions of top-tier genes** (drawn as an upward triangle on the page).
-
-**What the paper says:** "glutamine, glutamate, aspartate, glycine and alanine were enriched in the extensions of
-top tier genes, whereas leucine, lysine, asparagine, isoleucine and phenylalanine were depleted" (Q, E, D, G, A up;
-L, K, N, I, F down).
-
-```{r C-statement}
-paper_up   <- c("Q", "E", "D", "G", "A")      # named in the text as enriched in top-tier extensions
-paper_down <- c("L", "K", "N", "I", "F")      # named in the text as depleted
-code_up    <- sort(log2fc_trend$aa[log2fc_trend$trend_symbol == "down"])   # triangles drawn (code: FDR < 0.1)
-code_down  <- sort(log2fc_trend$aa[log2fc_trend$trend_symbol == "up"])
-list(enriched_triangles = code_up, depleted_triangles = code_down,
-     triangles_not_named_in_text = c(setdiff(code_up, paper_up), setdiff(code_down, paper_down)),
-     named_in_text_without_triangle = c(setdiff(paper_up, code_up), setdiff(paper_down, code_down)))
-```
-
-Note (reported, not changed): the legend says the triangles mark "FDR < 0.05"; the code, and therefore the published
-page, uses FDR < 0.1. This chunk shows which amino acids depend on that choice:
-
-```{r C-legend-note}
-log2fc_trend %>% filter(FDR >= 0.05, FDR < 0.1) %>% dplyr::select(aa, estimate, FDR)
-```
-
-The page shows 12 triangles (FDR < 0.1). With the legend's FDR < 0.05, G and Y would lose theirs.
-The text names 10 amino acids: it leaves out V and Y and includes G. So the text matches neither threshold exactly.
-Status: **Unresolved**, a wording or threshold question for the authors. Nothing is changed here.
-
-## Plots
-
-```{r C-plot-comp, fig.width = 10, fig.height = 13}
-x_star_by_region <- composition %>% group_by(region_mod) %>% summarise(x_star = max(perc, mean_perc, na.rm = TRUE) + 1, .groups = "drop")
-panel_c_composition <- ggplot(composition, aes(y = aa)) +
-  geom_col(aes(x = mean_perc, fill = tier_group), position = position_dodge(width = 0.8), colour = "grey40", width = 0.7, alpha = 0.5) +
-  geom_errorbarh(aes(xmin = mean_perc - sd_perc, xmax = mean_perc + sd_perc, color = tier_group), position = position_dodge(width = 0.8), height = 0.3) +
-  geom_point(aes(x = perc, fill = tier_group), size = 2.4, position = position_dodge(width = 0.8), shape = 21, color = "black", stroke = 0.6) +
-  facet_wrap(~region_mod, nrow = 1, scales = "free_x") + scale_color_manual(values = TIER_COLS) + scale_fill_manual(values = TIER_COLS) +
-  labs(x = "% amino acid", y = "") + theme_classic(base_size = 20) + theme(legend.position = "none") +
-  expand_limits(x = max(x_star_by_region$x_star) + 0.5)
-panel_c_composition
-```
-
-```{r C-plot-log2fc, fig.width = 5, fig.height = 11}
-panel_c_log2fc <- ggplot(log2fc_table, aes(x = tier_group, y = aa, fill = log2FC)) +
-  geom_tile(aes(color = stars != ""), linewidth = 0.3, width = 0.8, height = 0.8) +
-  scale_color_manual(values = c("FALSE" = NA, "TRUE" = "black"), guide = "none") +
-  scale_fill_gradientn(colours = c("#4575b4", "#D9E9FA", "white", "#fee0d2", "#d73027"), values = scales::rescale(c(-1, -0.25, 0, 0.25, 1)),
-                       limits = c(-1.14, 1), oob = scales::squish, name = "Log2FC") + theme_classic(base_size = 20) + labs(x = "", y = "")
-panel_c_log2fc
-```
-
-## Save and check
-
-```{r C-check}
-save_table(composition, "fig2C_composition_observed_vs_shuffled.tsv"); save_table(log2fc_table, "fig2C_log2FC.tsv"); save_table(log2fc_trend, "fig2C_log2FC_trend.tsv")
-save_table(fisher_results, "fig2C_fisher_canonical_vs_extension.tsv"); save_table(data.frame(order = seq_along(AA_ORDER), aa = AA_ORDER), "fig2C_aa_order.tsv")
-save_panel(panel_c_composition, "fig2_C_comp", 10, 13); save_panel(panel_c_log2fc, "fig2_C_log2fc", 5, 11)
-for (f in c("fig2C_composition_observed_vs_shuffled.tsv", "fig2C_log2FC.tsv", "fig2C_log2FC_trend.tsv",
-            "fig2C_fisher_canonical_vs_extension.tsv", "fig2C_aa_order.tsv")) check_table(f)
-```
-
-# Panel G - Overall deviation from the shuffled expectation
-
-**Biological question.** Panel C looks at amino acids one by one. Panel G summarises them: for each tier, how far is
-the whole observed composition from the shuffled expectation? The measure is the Euclidean distance
-sqrt( sum over the 20 amino acids of (observed % - expected %)^2 ). A larger bar = composition shaped more by
-protein-level selection and less by nucleotide composition alone. (It uses the tables of panel C.)
-
-```{r G-calc}
-panel_g_data <- composition %>% mutate(z = perc - mean_perc) %>% group_by(region_mod, tier_group) %>%
-  summarise(n_aa_used = sum(!is.na(z)), l2_znorm = sqrt(sum(z^2, na.rm = TRUE)), mean_abs_z = mean(abs(z), na.rm = TRUE), .groups = "drop") %>%
-  mutate(tier_group = factor(tier_group, levels = TIER_LEVELS))
-panel_g_data
-```
-
-(The column is called `l2_znorm` for historical reasons; it is the distance in percentage points, not a z-score.)
-
-```{r G-plot, fig.width = 8, fig.height = 5}
-panel_g <- ggplot(panel_g_data, aes(x = tier_group, y = l2_znorm, fill = tier_group)) + geom_col() + facet_wrap(~region_mod, nrow = 1) +
-  scale_fill_manual(values = TIER_COLS) + scale_x_discrete(expand = expansion(mult = c(0.02, 0.02))) +
-  labs(y = expression(sqrt(sum((expected[freq] - observed[freq])^2)))) + theme_classic(base_size = 20) +
-  theme(legend.position = "none", axis.title.x = element_blank(), panel.spacing.x = unit(0.4, "lines"))
-panel_g
-```
-
-```{r G-check}
-save_table(panel_g_data, "fig2G_data.tsv"); save_panel(panel_g, "fig2_G", 8, 5)
-check_table("fig2G_data.tsv")
-```
-
 # Panel D - Sequence logos around the stop
 
-**Biological question.** A visual summary of panel B over a wider window: the 15 nucleotides before the stop codon
+**Biological question.** A visual summary of panel C over a wider window: the 15 nucleotides before the stop codon
 (positions -15 to -1) and the first 15 after it (+4 to +18). Letter height = information content (bits): tall letters
 = positions where one nucleotide dominates in that group.
 
@@ -656,93 +533,27 @@ for (g in names(logos_after))  save_panel(logos_after[[g]],  paste0("fig2_D_afte
 check_table("fig2D_before_stop_seqs.tsv"); check_table("fig2D_after_stop_seqs.tsv")
 ```
 
-# Panel E - Length of the 3'UTR and of the SCR extension
-
-**Biological question.** Readthrough produces a longer protein only if the extension is translated up to the next
-stop. Genes with real readthrough are expected to have long 3'UTRs and long extensions. The paper: "the length of
-3'UTRs and SCR extensions ... was significantly larger in tiers 1-2 than in other genes".
-
-## Data
-
-```{r E-data}
-utr3_lengths <- read.table(input_file("3utrs_length"), quote = "\"", comment.char = ""); colnames(utr3_lengths) <- c("length_three_utr", "transcript_id")
-utr5_lengths <- read.table(input_file("5utrs_length"), quote = "\"", comment.char = ""); colnames(utr5_lengths) <- c("length_five_utr", "transcript_id")
-extension_lengths <- read.delim(input_file("extension_lengths.tsv")); colnames(extension_lengths) <- c("transcript_id", "second_orf_length")
-utr_ext_lengths <- merge(merge(utr5_lengths, utr3_lengths, "transcript_id", all = TRUE), extension_lengths, "transcript_id", all = TRUE)
-utr_ext_lengths$category <- ifelse(utr_ext_lengths$transcript_id %in% names(tier_of_transcript), tier_of_transcript[utr_ext_lengths$transcript_id], ifelse(utr_ext_lengths$transcript_id %in% ultrastop_ids, "Ultra\nstop", "non\nSCR"))
-cat(nrow(utr_ext_lengths), "transcripts with at least one length\n")
-```
-
-## Filtering
-
-```{r E-filter}
-utr_ext_lengths <- utr_ext_lengths[!is.na(utr_ext_lengths$second_orf_length), ]                                  # an extension length must exist
-utr_ext_lengths$distance_from_polya <- utr_ext_lengths$length_three_utr - utr_ext_lengths$second_orf_length
-utr_ext_lengths <- utr_ext_lengths[utr_ext_lengths$distance_from_polya > 0, ]                                    # the extension must end inside the 3'UTR
-transcript_genes <- read.delim(input_file("CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv"), header = FALSE)[, 1:3]
-colnames(transcript_genes) <- c("transcript_id", "gene_ID", "canonical_orf_length")
-utr_ext_lengths <- merge(utr_ext_lengths, transcript_genes, "transcript_id")                                 # keep transcripts of the annotation table
-panel_e_data <- utr_ext_lengths %>% pivot_longer(cols = c(length_three_utr, second_orf_length), names_to = "utr_type", values_to = "utr_length") %>%
-  mutate(group = ifelse(utr_type == "length_three_utr", "Canonical 3UTR", "SCR extension")) %>%
-  filter(!is.na(category), category != "Ultra\nstop") %>%                 # ultrastop controls are left out of E
-  mutate(category = factor(category, levels = TIER_LEVELS), group = factor(group, levels = c("Canonical 3UTR", "SCR extension"))) %>% filter(!is.na(category))
-panel_e_data %>% group_by(group, category) %>% summarise(n = n(), median_length = median(utr_length), .groups = "drop")
-```
-
-## Statistics: each tier vs non-SCR (Wilcoxon rank-sum test)
-
-The plot draws these tests itself (`geom_signif`); here they are computed explicitly so you can see the P values.
-On the plot: \*\*\* P < 0.001, \*\* P < 0.01, \* P < 0.05, NS. not significant (P values not corrected for the four tests,
-as in the original figure).
-
-```{r E-stats}
-wilcox_vs_nonscr <- function(d, value, group_col) {
-  do.call(rbind, lapply(split(d, d$group), function(facet_data) do.call(rbind, lapply(c("tier1", "tier2", "tier3", "tier4"), function(tier) {
-    data.frame(facet = as.character(facet_data$group[1]), tier = tier,
-               p_value = wilcox.test(facet_data[[value]][facet_data[[group_col]] == tier], facet_data[[value]][facet_data[[group_col]] == "non\nSCR"])$p.value) }))))
-}
-wilcox_vs_nonscr(panel_e_data, "utr_length", "category")
-```
-
-## Plot
-
-```{r E-plot, fig.width = 9, fig.height = 6}
-panel_e <- ggplot(panel_e_data, aes(x = category, y = utr_length, fill = category, color = category)) +
-  scale_fill_manual(values = TIER_COLS) + scale_color_manual(values = TIER_COLS) +
-  geom_violin(trim = FALSE, alpha = 0.6) +
-  geom_boxplot(aes(fill = category), width = 0.5, outlier.shape = NA, alpha = 0.9, linewidth = 0.8, color = "black") +
-  facet_wrap(~group, ncol = 3) + theme_classic(base_size = 20) + theme(legend.position = "none") + ylab("length (nt)") +
-  scale_y_log10(breaks = 10^(1:5), labels = function(x) parse(text = paste0("10^", log10(x)))) + xlab("") +
-  geom_signif(comparisons = comparisons, map_signif_level = TRUE, test = wilcox.test, tip_length = 0.01, colour = "black", textsize = 4, step = 0.1)
-panel_e
-```
-
-```{r E-check}
-save_table(panel_e_data[, c("transcript_id", "category", "group", "utr_length")], "fig2E_data.tsv"); save_panel(panel_e, "fig2_E", 9, 6)
-check_table("fig2E_data.tsv")
-```
-
-# Panel F - GC content
+# Panel E - GC content
 
 **Biological question.** Is the base composition of the CDS and of the extension different in readthrough genes?
 The paper: "tier 1-2 genes exhibit elevated GC content ... significant compositional differences when comparing
 overall regional GC content across tiers".
 
-```{r F-data}
+```{r E-data}
 sequence_metrics <- read.delim(input_file("info_about_metrics_background2.tsv")) %>% mutate(across(where(is.numeric), ~ signif(.x, 3)))
 gc_per_gene <- merge(sequence_metrics[, c("gene_ID", "gc_main", "gc_second", "transcript_id")], tiers[, c("tier_group", "gene_ID")], "gene_ID", all.x = TRUE) %>%
   mutate(tier_group = ifelse(is.na(tier_group), "non\nSCR", tier_group))
-panel_f_data <- gc_per_gene %>% pivot_longer(cols = c(gc_main, gc_second), names_to = "orf", values_to = "gc") %>%
+panel_e_data <- gc_per_gene %>% pivot_longer(cols = c(gc_main, gc_second), names_to = "orf", values_to = "gc") %>%
   mutate(group = ifelse(orf == "gc_main", "Canonical ORF", "SCR extension"), tier_group = factor(tier_group, levels = TIER_LEVELS))
-panel_f_data %>% group_by(group, tier_group) %>% summarise(n = sum(!is.na(gc)), median_GC = median(gc, na.rm = TRUE), .groups = "drop")
+panel_e_data %>% group_by(group, tier_group) %>% summarise(n = sum(!is.na(gc)), median_GC = median(gc, na.rm = TRUE), .groups = "drop")
 ```
 
-```{r F-stats}
-wilcox_vs_nonscr(panel_f_data, "gc", "tier_group")
+```{r E-stats}
+wilcox_vs_nonscr(panel_e_data, "gc", "tier_group")
 ```
 
-```{r F-plot, fig.width = 9, fig.height = 6}
-panel_f <- ggplot(panel_f_data, aes(x = tier_group, y = gc, fill = tier_group, color = tier_group)) +
+```{r E-plot, fig.width = 9, fig.height = 6}
+panel_e <- ggplot(panel_e_data, aes(x = tier_group, y = gc, fill = tier_group, color = tier_group)) +
   scale_fill_manual(values = TIER_COLS) + scale_color_manual(values = TIER_COLS) +
   geom_violin(trim = FALSE, alpha = 0.6) +
   geom_boxplot(aes(fill = tier_group), width = 0.5, outlier.shape = NA, alpha = 0.9, linewidth = 0.8, color = "black") +
@@ -750,65 +561,31 @@ panel_f <- ggplot(panel_f_data, aes(x = tier_group, y = gc, fill = tier_group, c
   theme(legend.position = "none", strip.text = element_text(size = 20), axis.text = element_text(size = 20), axis.title = element_text(size = 20)) +
   ylab("GC%") + xlab("") +
   geom_signif(comparisons = comparisons, map_signif_level = TRUE, test = wilcox.test, tip_length = 0.01, colour = "black", textsize = 4, step = 0.1)
-panel_f
+panel_e
 ```
 
-```{r F-check}
-save_table(panel_f_data[, c("gene_ID", "tier_group", "group", "gc")], "fig2F_data.tsv"); save_panel(panel_f, "fig2_F", 9, 6)
-check_table("fig2F_data.tsv")
+```{r E-check}
+save_table(panel_e_data[, c("gene_ID", "tier_group", "group", "gc")], "fig2E_data.tsv"); save_panel(panel_e, "fig2_E", 9, 6)
+check_table("fig2E_data.tsv")
 ```
 
-# Panel H - Predicted protein disorder
-
-**Biological question.** Are the extra protein tails made by readthrough intrinsically disordered (flexible, without a
-fixed 3D structure)? AIUPred gives each residue a disorder score from 0 (ordered) to 1 (disordered); the table holds,
-per gene, the median over the residues of the CDS (`main`) and of the extension (`second`). The paper: "extensions of
-top tier genes were indeed more disordered than non-SCR genes".
-
-```{r H-data}
-disorder <- read.delim(input_file("AiUPred_summary.tsv")); colnames(disorder)[1] <- "gene_ID"
-disorder <- merge(disorder, tiers[, c("gene_ID", "tier_group")], all.x = TRUE) %>%
-  mutate(final_score_group = factor(ifelse(is.na(tier_group), "non\nSCR", tier_group), levels = TIER_LEVELS),
-         ORF_Type = factor(ifelse(ORF_Type == "main", "Canonical ORF", ifelse(ORF_Type == "second", "SCR extension", ORF_Type)), levels = c("Canonical ORF", "SCR extension")))
-disorder %>% group_by(ORF_Type, final_score_group) %>% summarise(n = n(), median = median(median_disorder, na.rm = TRUE), .groups = "drop")
-```
-
-```{r H-stats}
-wilcox_vs_nonscr(transform(disorder, group = ORF_Type), "median_disorder", "final_score_group")
-```
-
-```{r H-plot, fig.width = 9, fig.height = 6}
-panel_h <- ggplot(disorder, aes(x = final_score_group, y = median_disorder, fill = final_score_group, color = final_score_group)) +
-  geom_violin(trim = FALSE, alpha = 0.6) +
-  geom_boxplot(fill = NA, width = 0.5, outlier.shape = NA, alpha = 0.9, linewidth = 0.8, position = position_dodge2(width = 0.3), color = "black") +
-  scale_fill_manual(values = TIER_COLS) + scale_color_manual(values = TIER_COLS) + facet_wrap(~ORF_Type, ncol = 2) + labs(x = NULL, y = "Median disorder score") +
-  geom_signif(comparisons = comparisons, map_signif_level = TRUE, test = wilcox.test, tip_length = 0.01, colour = "black", textsize = 4, step = 0.1) +
-  theme_classic(base_size = 20) + theme(legend.position = "none", strip.text = element_text(size = 20), axis.text = element_text(size = 20), axis.title = element_text(size = 20))
-panel_h
-```
-
-```{r H-check}
-save_table(disorder[, c("gene_ID", "final_score_group", "ORF_Type", "median_disorder")], "fig2H_data.tsv"); save_panel(panel_h, "fig2_H", 9, 6)
-check_table("fig2H_data.tsv")
-```
-
-# Panels I and J - Conservation around the stop codon
+# Panels F and G - Conservation around the stop codon
 
 **Biological question.** If the sequence around a readthrough stop matters (for example because the extension is a
 functional protein part, or because an RNA element drives readthrough), it should be conserved across species.
 For each gene and each position, the input tables give the **identity** across 23 *Drosophila* species of the
 whole-genome alignment (1 = the same in all species, 0 = different everywhere; alignment gaps count as mismatches).
-Panel I uses amino-acid identity (`aa_id_pos_...`, 30 codons on each side), panel J nucleotide identity
+Panel F uses amino-acid identity (`aa_id_pos_...`, 30 codons on each side), panel G nucleotide identity
 (`nt_id_pos_...`, 100 nt on each side). The plotted value is the **mean** over the genes of each group (the column is
 named `median_identity` for historical reasons, but it is a mean, as the legend says).
 
 The paper: tier 1-2 genes are more conserved "in the last ~25 nt of the canonical CDS peaking at the stop codon,
-with an even stronger trend in the ~75 nt downstream (Figure 2J)" and "the amino acid preceding the stop was more
-conserved in tier 1-2 genes (Figure 2I)".
+with an even stronger trend in the ~75 nt downstream (Figure 2G)" and "the amino acid preceding the stop was more
+conserved in tier 1-2 genes (Figure 2F)".
 
 ## Data
 
-```{r IJ-data}
+```{r FG-data}
 identity_cds <- read.delim(input_file("info_about_positions_main_with_gaps.tsv"), stringsAsFactors = FALSE)
 identity_extension <- read.delim(input_file("info_about_positions_second_with_gaps.tsv"), stringsAsFactors = FALSE)
 identity_utr3 <- read.delim(input_file("info_about_positions_3UTR_with_gaps.tsv"), stringsAsFactors = FALSE)
@@ -822,9 +599,9 @@ cat(nrow(conservation), "genes with conservation data\n"); table(conservation$ti
 
 ## Calculation: mean identity per position and group
 
-```{r IJ-calc}
+```{r FG-calc}
 # positions upstream of the stop (CDS) get negative numbers, downstream (3'UTR) positive ones.
-# For nucleotides (J) the downstream positions are shifted by +4 so that they read +4, +5, ... (the stop is +1..+3).
+# For nucleotides (G) the downstream positions are shifted by +4 so that they read +4, +5, ... (the stop is +1..+3).
 identity_profile <- function(prefix, shift_downstream) {
   read_positions <- function(suffix, region, sign) {
     cols <- grep(paste0("^", prefix, "_pos_\\.[0-9]+\\.", suffix, "$"), colnames(conservation), value = TRUE)
@@ -836,30 +613,253 @@ identity_profile <- function(prefix, shift_downstream) {
   d %>% group_by(tier_group, position, region) %>% summarise(median_identity = mean(v, na.rm = TRUE), .groups = "drop") %>%
     mutate(tier_group = factor(tier_group, levels = TIER_LEVELS), region = factor(region, levels = c("Canonical ORF", "Canonical 3UTR")))
 }
-panel_i_data <- identity_profile("aa_id", FALSE)
-panel_j_data <- identity_profile("nt_id", TRUE)
-panel_i_data %>% filter(position == -1)   # identity of the last amino acid before the stop, per group
+panel_f_data <- identity_profile("aa_id", FALSE)
+panel_g_data <- identity_profile("nt_id", TRUE)
+panel_f_data %>% filter(position == -1)   # identity of the last amino acid before the stop, per group
 ```
 
 ## Plots
 
-```{r IJ-plot, fig.width = 9, fig.height = 5}
+```{r FG-plot, fig.width = 9, fig.height = 5}
 line_panel <- function(d, ylab) ggplot(d, aes(x = position, y = median_identity, color = tier_group, group = interaction(tier_group, region))) +
   geom_line(linewidth = 1.5, alpha = 1) + facet_wrap(~region, scales = "free_x") + scale_color_manual(values = TIER_COLS) +
   theme_classic(base_size = 20) + labs(x = "Position relative to stop codon", y = ylab)
-panel_i <- line_panel(panel_i_data, "Mean protein identity")
-panel_j <- line_panel(panel_j_data, "Mean nucleotide identity")
+panel_f <- line_panel(panel_f_data, "Mean protein identity")
+panel_g <- line_panel(panel_g_data, "Mean nucleotide identity")
+panel_f
+panel_g
+```
+
+(The production script labels the y axis of F "Mean nucleotide identity"; on the published page the axis title
+"protein conservation" comes from the authors' layout. Only the label differs here; the data are the same.)
+
+```{r FG-check}
+save_table(panel_f_data, "fig2F_data.tsv"); save_table(panel_g_data, "fig2G_data.tsv")
+save_panel(panel_f, "fig2_F", 9, 5); save_panel(panel_g, "fig2_G", 9, 5)
+check_table("fig2F_data.tsv"); check_table("fig2G_data.tsv")
+```
+
+# Panel H - Amino-acid composition
+
+**Biological question.** Are SCR extensions (the extra protein tails made by readthrough) different in amino-acid
+composition from normal proteins? Two comparisons:
+
+1. **Observed vs expected** (left two facets): the observed % of each amino acid (circles) is compared with what you
+   would expect from the nucleotide composition alone. The expectation comes from shuffling the nucleotides of each
+   group 20 times, translating, and counting (bars = mean, whiskers = SD of the 20 shuffles).
+2. **Extension vs CDS** (right column, "Log2FC"): log2 of (% in extension / % in CDS) for each tier. A bordered tile
+   = significant difference (Fisher's exact test, FDR < 0.01). A triangle = the log2FC changes steadily with tier.
+
+## Data: one row per amino acid of every protein
+
+```{r H-data}
+# add each gene's stop codon (from panel C) and remove the final "*" of the protein sequences
+protein_table <- merge(sequences_with_tier, context_long[!duplicated(context_long$gene_ID), c("gene_ID", "stop_codon_main_orf")], "gene_ID") %>%
+  mutate(protein_seq = sub("\\*$", "", protein_seq)) %>% as_tibble()
+protein_table$tier_group <- as.character(protein_table$tier_group)
+protein_table$aa_list <- strsplit(protein_table$protein_seq, split = "")
+aa_long <- protein_table %>% tidyr::unnest(cols = aa_list) %>% dplyr::rename(aa = aa_list)
+cat(format(nrow(aa_long), big.mark = ","), "amino acids in total\n")
+```
+
+## Calculation: observed % per group
+
+```{r H-observed}
+aa_percent <- aa_long %>% group_by(region, tier_group, aa) %>% summarise(n = n(), .groups = "drop") %>% group_by(region, tier_group) %>%
+  mutate(perc = 100 * n / sum(n)) %>% ungroup() %>% filter(aa != "X") %>%
+  mutate(region_mod = ifelse(region == "main_orf", "Canonical ORF", "SCR extension"))
+head(aa_percent)
+```
+
+## Statistics: extension vs CDS, amino acid by amino acid (Fisher's exact test)
+
+```{r H-fisher}
+aa_counts <- aa_long %>% group_by(tier_group, region, aa) %>% summarise(n = n(), .groups = "drop") %>%
+  left_join(aa_long %>% group_by(tier_group, region) %>% summarise(total = n(), .groups = "drop"), by = c("tier_group", "region"))
+fisher_results <- aa_counts %>% pivot_wider(names_from = region, values_from = c(n, total), values_fill = 0) %>% rowwise() %>%
+  mutate(fisher_p = fisher.test(matrix(c(n_main_orf, total_main_orf - n_main_orf, n_second_orf, total_second_orf - n_second_orf), nrow = 2))$p.value) %>%
+  ungroup() %>% mutate(FDR = p.adjust(fisher_p, "BH"), stars = ifelse(FDR < 0.01, "*", ""))
+fisher_results %>% filter(stars == "*") %>% dplyr::select(tier_group, aa, n_main_orf, n_second_orf, FDR)
+```
+
+## Calculation: expected % from shuffled sequences
+
+**Important for reproducibility:** shuffling is random. `set.seed(1)` fixes the random numbers so that everybody gets
+the same 20 shuffles as the paper. Run this chunk as a whole (the seed must be set immediately before the shuffles);
+if you run it twice you get the same result again.
+
+```{r H-shuffle}
+AMINO_ACIDS <- c("A", "V", "L", "I", "M", "F", "W", "P", "G", "S", "T", "C", "Y", "N", "Q", "K", "R", "H", "D", "E")
+N_SHUFFLES <- 20
+shuffle_nt <- function(seq) paste(sample(strsplit(seq, "")[[1]]), collapse = "")       # random order of the same nucleotides
+safe_translate <- function(nt) { L <- nchar(nt); nt <- substr(nt, 1, L - (L %% 3))       # whole codons only
+  gsub("\\*", "", suppressWarnings(as.character(translate(DNAString(nt), if.fuzzy.codon = "solve")))) }   # stops removed
+fast_aa_count <- function(a) { out <- setNames(integer(length(AMINO_ACIDS)), AMINO_ACIDS); out[] <- as.integer(table(factor(strsplit(a, "", fixed = TRUE)[[1]], levels = AMINO_ACIDS))); out }
+# all sequences of one tier and region are joined into one long sequence, which is shuffled
+nt_concat <- protein_table %>% group_by(tier_group, region) %>% summarise(nt_concat = paste0(rna_seq, collapse = ""), .groups = "drop")
+set.seed(1)
+shuffled <- nt_concat %>% tidyr::expand_grid(shuffle_id = seq_len(N_SHUFFLES)) %>%
+  mutate(nt_shuffled = map_chr(nt_concat, shuffle_nt), aa_shuffled = map_chr(nt_shuffled, safe_translate), aa_counts = purrr::map(aa_shuffled, fast_aa_count)) %>%
+  dplyr::select(tier_group, region, shuffle_id, aa_counts)
+shuffle_summary <- shuffled %>% unnest_wider(aa_counts) %>% pivot_longer(cols = all_of(AMINO_ACIDS), names_to = "aa", values_to = "n") %>%
+  group_by(shuffle_id, tier_group, region) %>% mutate(perc = 100 * n / sum(n)) %>% ungroup() %>%
+  group_by(tier_group, region, aa) %>% summarise(mean_perc = mean(perc), sd_perc = sd(perc), .groups = "drop")
+head(shuffle_summary)
+```
+
+```{r H-observed-vs-expected}
+# z = how many shuffle-SDs the observed % lies from the expected %; two-sided normal P value, FDR
+# composition: observed % of each amino acid next to the % expected from the shuffled sequences
+composition <- aa_percent %>% left_join(shuffle_summary, by = c("tier_group", "region", "aa")) %>%
+  mutate(z_shuffle = (perc - mean_perc) / sd_perc, p_shuffle = 2 * pnorm(-abs(z_shuffle))) %>% mutate(p_shuffle_FDR = p.adjust(p_shuffle, "BH"),
+  star = ifelse(p_shuffle_FDR < 0.01, "*", ""))
+```
+
+## Calculation: log2FC (extension / CDS), its trend across tiers, and the row order
+
+```{r H-log2fc}
+log2fc_table <- aa_percent %>% mutate(rm = ifelse(region == "main_orf", "canonical", "extension")) %>% dplyr::select(tier_group, aa, rm, perc) %>%
+  pivot_wider(names_from = rm, values_from = perc) %>% mutate(log2FC = log2((extension + 0.01) / (canonical + 0.01)), metric = "Log2FC") %>%
+  left_join(fisher_results %>% dplyr::select(tier_group, aa, stars), by = c("tier_group", "aa")) %>%
+  mutate(tier_group = factor(tier_group, levels = TIER_LEVELS), tier_num = as.numeric(tier_group))
+# trend: linear regression of log2FC on tier number (1 = tier1 ... 5 = non-SCR), per amino acid
+log2fc_trend <- log2fc_table %>% group_by(aa) %>% group_modify(function(d, k) { coefficients <- coef(summary(lm(log2FC ~ tier_num, data = d)))
+  tibble(estimate = coefficients["tier_num", 1], p.value = coefficients["tier_num", 4]) }) %>% ungroup() %>%
+  mutate(FDR = p.adjust(p.value, "BH"), trend_symbol = ifelse(FDR < 0.1 & estimate > 0, "up", ifelse(FDR < 0.1 & estimate < 0, "down", "")))
+log2fc_table <- log2fc_table %>% left_join(log2fc_trend %>% dplyr::select(aa, trend_star = trend_symbol), by = "aa")
+# row order: hierarchical clustering (complete linkage) of the fitted trend lines
+fitted_matrix <- log2fc_table %>% group_by(aa) %>% group_modify(function(d, k) { linear_fit <- lm(log2FC ~ tier_num, data = d); tier_numbers <- sort(unique(d$tier_num))
+  tibble(tier_num = tier_numbers, fitted = unname(predict(linear_fit, newdata = data.frame(tier_num = tier_numbers)))) }) %>% ungroup() %>%
+  mutate(col_id = paste("Log2FC", tier_num, sep = "__")) %>% dplyr::select(aa, col_id, fitted) %>% pivot_wider(names_from = col_id, values_from = fitted) %>% as.data.frame()
+rownames(fitted_matrix) <- fitted_matrix$aa; fitted_matrix$aa <- NULL
+clustering <- hclust(dist(fitted_matrix), method = "complete"); AA_ORDER <- rownames(fitted_matrix)[clustering$order]
+composition <- composition %>% mutate(aa = factor(aa, levels = AA_ORDER), tier_group = factor(tier_group, levels = rev(TIER_LEVELS)))   # rev: tier1 on top within a row
+log2fc_table <- log2fc_table %>% mutate(aa = factor(aa, levels = AA_ORDER))
+log2fc_trend %>% filter(trend_symbol != "") %>% arrange(estimate)
+```
+
+In the trend table, a **negative** slope means the log2FC is highest in tier 1 and falls towards non-SCR, i.e. the
+amino acid is **enriched in the extensions of top-tier genes** (drawn as an upward triangle on the page).
+
+**What the paper says:** "glutamine, glutamate, aspartate, glycine and alanine were enriched in the extensions of
+top tier genes, whereas leucine, lysine, asparagine, isoleucine and phenylalanine were depleted" (Q, E, D, G, A up;
+L, K, N, I, F down).
+
+```{r H-statement}
+paper_up   <- c("Q", "E", "D", "G", "A")      # named in the text as enriched in top-tier extensions
+paper_down <- c("L", "K", "N", "I", "F")      # named in the text as depleted
+code_up    <- sort(log2fc_trend$aa[log2fc_trend$trend_symbol == "down"])   # triangles drawn (code: FDR < 0.1)
+code_down  <- sort(log2fc_trend$aa[log2fc_trend$trend_symbol == "up"])
+list(enriched_triangles = code_up, depleted_triangles = code_down,
+     triangles_not_named_in_text = c(setdiff(code_up, paper_up), setdiff(code_down, paper_down)),
+     named_in_text_without_triangle = c(setdiff(paper_up, code_up), setdiff(paper_down, code_down)))
+```
+
+Note (reported, not changed): the legend says the triangles mark "FDR < 0.05"; the code, and therefore the published
+page, uses FDR < 0.1. This chunk shows which amino acids depend on that choice:
+
+```{r H-legend-note}
+log2fc_trend %>% filter(FDR >= 0.05, FDR < 0.1) %>% dplyr::select(aa, estimate, FDR)
+```
+
+The page shows 12 triangles (FDR < 0.1). With the legend's FDR < 0.05, G and Y would lose theirs.
+The text names 10 amino acids: it leaves out V and Y and includes G. So the text matches neither threshold exactly.
+Status: **Unresolved**, a wording or threshold question for the authors. Nothing is changed here.
+
+## Plots
+
+```{r H-plot-comp, fig.width = 10, fig.height = 13}
+x_star_by_region <- composition %>% group_by(region_mod) %>% summarise(x_star = max(perc, mean_perc, na.rm = TRUE) + 1, .groups = "drop")
+panel_h_composition <- ggplot(composition, aes(y = aa)) +
+  geom_col(aes(x = mean_perc, fill = tier_group), position = position_dodge(width = 0.8), colour = "grey40", width = 0.7, alpha = 0.5) +
+  geom_errorbarh(aes(xmin = mean_perc - sd_perc, xmax = mean_perc + sd_perc, color = tier_group), position = position_dodge(width = 0.8), height = 0.3) +
+  geom_point(aes(x = perc, fill = tier_group), size = 2.4, position = position_dodge(width = 0.8), shape = 21, color = "black", stroke = 0.6) +
+  facet_wrap(~region_mod, nrow = 1, scales = "free_x") + scale_color_manual(values = TIER_COLS) + scale_fill_manual(values = TIER_COLS) +
+  labs(x = "% amino acid", y = "") + theme_classic(base_size = 20) + theme(legend.position = "none") +
+  expand_limits(x = max(x_star_by_region$x_star) + 0.5)
+panel_h_composition
+```
+
+```{r H-plot-log2fc, fig.width = 5, fig.height = 11}
+panel_h_log2fc <- ggplot(log2fc_table, aes(x = tier_group, y = aa, fill = log2FC)) +
+  geom_tile(aes(color = stars != ""), linewidth = 0.3, width = 0.8, height = 0.8) +
+  scale_color_manual(values = c("FALSE" = NA, "TRUE" = "black"), guide = "none") +
+  scale_fill_gradientn(colours = c("#4575b4", "#D9E9FA", "white", "#fee0d2", "#d73027"), values = scales::rescale(c(-1, -0.25, 0, 0.25, 1)),
+                       limits = c(-1.14, 1), oob = scales::squish, name = "Log2FC") + theme_classic(base_size = 20) + labs(x = "", y = "")
+panel_h_log2fc
+```
+
+## Save and check
+
+```{r H-check}
+save_table(composition, "fig2H_composition_observed_vs_shuffled.tsv"); save_table(log2fc_table, "fig2H_log2FC.tsv"); save_table(log2fc_trend, "fig2H_log2FC_trend.tsv")
+save_table(fisher_results, "fig2H_fisher_canonical_vs_extension.tsv"); save_table(data.frame(order = seq_along(AA_ORDER), aa = AA_ORDER), "fig2H_aa_order.tsv")
+save_panel(panel_h_composition, "fig2_H_comp", 10, 13); save_panel(panel_h_log2fc, "fig2_H_log2fc", 5, 11)
+for (f in c("fig2H_composition_observed_vs_shuffled.tsv", "fig2H_log2FC.tsv", "fig2H_log2FC_trend.tsv",
+            "fig2H_fisher_canonical_vs_extension.tsv", "fig2H_aa_order.tsv")) check_table(f)
+```
+
+# Panel I - Overall deviation from the shuffled expectation
+
+**Biological question.** Panel H looks at amino acids one by one. Panel I summarises them: for each tier, how far is
+the whole observed composition from the shuffled expectation? The measure is the Euclidean distance
+sqrt( sum over the 20 amino acids of (observed % - expected %)^2 ). A larger bar = composition shaped more by
+protein-level selection and less by nucleotide composition alone. (It uses the tables of panel H.)
+
+```{r I-calc}
+panel_i_data <- composition %>% mutate(z = perc - mean_perc) %>% group_by(region_mod, tier_group) %>%
+  summarise(n_aa_used = sum(!is.na(z)), l2_znorm = sqrt(sum(z^2, na.rm = TRUE)), mean_abs_z = mean(abs(z), na.rm = TRUE), .groups = "drop") %>%
+  mutate(tier_group = factor(tier_group, levels = TIER_LEVELS))
+panel_i_data
+```
+
+(The column is called `l2_znorm` for historical reasons; it is the distance in percentage points, not a z-score.)
+
+```{r I-plot, fig.width = 8, fig.height = 5}
+panel_i <- ggplot(panel_i_data, aes(x = tier_group, y = l2_znorm, fill = tier_group)) + geom_col() + facet_wrap(~region_mod, nrow = 1) +
+  scale_fill_manual(values = TIER_COLS) + scale_x_discrete(expand = expansion(mult = c(0.02, 0.02))) +
+  labs(y = expression(sqrt(sum((expected[freq] - observed[freq])^2)))) + theme_classic(base_size = 20) +
+  theme(legend.position = "none", axis.title.x = element_blank(), panel.spacing.x = unit(0.4, "lines"))
 panel_i
+```
+
+```{r I-check}
+save_table(panel_i_data, "fig2I_data.tsv"); save_panel(panel_i, "fig2_I", 8, 5)
+check_table("fig2I_data.tsv")
+```
+
+# Panel J - Predicted protein disorder
+
+**Biological question.** Are the extra protein tails made by readthrough intrinsically disordered (flexible, without a
+fixed 3D structure)? AIUPred gives each residue a disorder score from 0 (ordered) to 1 (disordered); the table holds,
+per gene, the median over the residues of the CDS (`main`) and of the extension (`second`). The paper: "extensions of
+top tier genes were indeed more disordered than non-SCR genes".
+
+```{r J-data}
+disorder <- read.delim(input_file("AiUPred_summary.tsv")); colnames(disorder)[1] <- "gene_ID"
+disorder <- merge(disorder, tiers[, c("gene_ID", "tier_group")], all.x = TRUE) %>%
+  mutate(final_score_group = factor(ifelse(is.na(tier_group), "non\nSCR", tier_group), levels = TIER_LEVELS),
+         ORF_Type = factor(ifelse(ORF_Type == "main", "Canonical ORF", ifelse(ORF_Type == "second", "SCR extension", ORF_Type)), levels = c("Canonical ORF", "SCR extension")))
+disorder %>% group_by(ORF_Type, final_score_group) %>% summarise(n = n(), median = median(median_disorder, na.rm = TRUE), .groups = "drop")
+```
+
+```{r J-stats}
+wilcox_vs_nonscr(transform(disorder, group = ORF_Type), "median_disorder", "final_score_group")
+```
+
+```{r J-plot, fig.width = 9, fig.height = 6}
+panel_j <- ggplot(disorder, aes(x = final_score_group, y = median_disorder, fill = final_score_group, color = final_score_group)) +
+  geom_violin(trim = FALSE, alpha = 0.6) +
+  geom_boxplot(fill = NA, width = 0.5, outlier.shape = NA, alpha = 0.9, linewidth = 0.8, position = position_dodge2(width = 0.3), color = "black") +
+  scale_fill_manual(values = TIER_COLS) + scale_color_manual(values = TIER_COLS) + facet_wrap(~ORF_Type, ncol = 2) + labs(x = NULL, y = "Median disorder score") +
+  geom_signif(comparisons = comparisons, map_signif_level = TRUE, test = wilcox.test, tip_length = 0.01, colour = "black", textsize = 4, step = 0.1) +
+  theme_classic(base_size = 20) + theme(legend.position = "none", strip.text = element_text(size = 20), axis.text = element_text(size = 20), axis.title = element_text(size = 20))
 panel_j
 ```
 
-(The production script labels the y axis of I "Mean nucleotide identity"; on the published page the axis title
-"protein conservation" comes from the authors' layout. Only the label differs here; the data are the same.)
-
-```{r IJ-check}
-save_table(panel_i_data, "fig2I_data.tsv"); save_table(panel_j_data, "fig2J_data.tsv")
-save_panel(panel_i, "fig2_I", 9, 5); save_panel(panel_j, "fig2_J", 9, 5)
-check_table("fig2I_data.tsv"); check_table("fig2J_data.tsv")
+```{r J-check}
+save_table(disorder[, c("gene_ID", "final_score_group", "ORF_Type", "median_disorder")], "fig2J_data.tsv"); save_panel(panel_j, "fig2_J", 9, 6)
+check_table("fig2J_data.tsv")
 ```
 
 # Panel K - Genes with a conserved RNA structure
@@ -1023,7 +1023,7 @@ write.table(summary_tbl, file.path(OUT, "CHECKS_Figure2.tsv"), sep = "\t", quote
 
 # The published page (for visual comparison)
 
-This is the Figure 2 page of the paper , as assembled from the computed data and the authors'
+This is the Figure 2 page of the paper, as assembled from the computed data and the authors'
 layout. Compare each panel with yours: the data should match; fonts, sizes and decorations differ.
 
 ```{r published-page, out.width = "100%"}
@@ -1033,12 +1033,12 @@ knitr::include_graphics("static/Figure2/Figure2_published_layout_V06.png")
 # Level 1 example: redraw a panel from the paper's numbers only
 
 If you only want to restyle a panel (colours, sizes) without recomputing it, start from the expected table. Example
-for panel A:
+for panel B:
 
 ```{r level1-example, fig.width = 7, fig.height = 6}
-panel_a_paper <- read.delim(expected_file("Figure2", "fig2A_data.tsv"))
-panel_a_paper$tier_group <- factor(sub("non SCR", "non\nSCR", panel_a_paper$tier_group), levels = TIER_LEVELS)
-ggplot(panel_a_paper, aes(x = tier_group, y = perc, fill = category)) +
+panel_b_paper <- read.delim(expected_file("Figure2", "fig2B_data.tsv"))
+panel_b_paper$tier_group <- factor(sub("non SCR", "non\nSCR", panel_b_paper$tier_group), levels = TIER_LEVELS)
+ggplot(panel_b_paper, aes(x = tier_group, y = perc, fill = category)) +
   geom_col(position = "dodge", color = "black") + facet_grid(rows = vars(orf)) +
   scale_fill_manual(values = c("TAA" = "white", "TAG" = "grey", "TGA" = "black")) + labs(x = "", y = "% genes") + theme_classic(base_size = 18)
 ```

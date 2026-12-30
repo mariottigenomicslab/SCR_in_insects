@@ -79,8 +79,8 @@ The reports go to `output/reports/`. The file `output/RENDER_SUMMARY.tsv` lists 
 - R 4.5 (tested with 4.5.1 on Linux), RStudio with its built-in pandoc; the R packages listed in
   `00_setup.Rmd` plus their dependencies (exact versions in `renv.lock`; some come from Bioconductor).
 - Memory: about 3.5 GB of RAM at peak, so a computer with 8 GB or more is recommended.
-- Time: about 3 minutes for the whole Figure 2 notebook (the longest chunks are panel B, the 20 sequence shuffles of
-  panel C and panel L).
+- Time: about 3 minutes for the whole Figure 2 notebook (the longest chunks are panel C, the 20 sequence shuffles of
+  panel H and panel L).
 - Disk: the folder is about 170 MB; the outputs of all notebooks add more (0.4 GB in total).
 
 ## If a check fails
@@ -91,7 +91,7 @@ anyway, run `Sys.setenv(SCR_KEEP_REPORT = "1")` first: the error becomes a warni
 - `equal (tolerance)` is fine: the numbers agree to at least 6 significant digits (this can happen with other R or
   package versions). The fitted P values of Figure 3 may differ a little more (relative
   difference up to 5 x 10^-5; up to 10^-3 for the form that is not used in the paper, `refit`).
-- `DIFFERENT` for **panel C of Figure 2** only: run the Figure 2 notebook again from the top.
+- `DIFFERENT` for **panel H of Figure 2** only: run the Figure 2 notebook again from the top.
 - `DIFFERENT` everywhere: run `00_setup.Rmd` again (are the data files intact? are you in the project folder?).
 - Otherwise note the table name and the printed difference, and send them to the authors with the file
   `output/<Figure>/sessionInfo_<Figure>.txt`.

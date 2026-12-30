@@ -69,7 +69,8 @@ mutations found in the 48 samples and gives the numbers of the paper. The comple
 - **NumPy and SciPy versions.** With newer versions than 1.22.3 and 1.8.0 the neural network changes slightly (accuracy
   and precision by less than 0.5 percentage points). The genes, scores and tiers stayed the same.
 - **Fonts.** Without Arial another font is used. The data do not change.
-- **Panel letters of Figure 2.** The release output uses an earlier order. `PAPER_MAP.tsv` translates the letters.
+- **Panel letters of Figure 2.** The notebook `Figure2.Rmd` uses the letters of the paper. The output of route B uses an earlier order;
+  `PAPER_MAP.tsv` translates the letters.
 - **Table T5.** 54 p or FDR values differ from the paper's table in the fifth significant figure or later.
 
 ## Check your own run
