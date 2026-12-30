@@ -42,7 +42,7 @@ files, not the workbook.
 4. `final_score` was merged from the 2024 machine-learning table `three_models_joint_Jungreis_with_col_names_version2.tsv`.
 
 The reads are public (ENA, PRJEB132931), and the DiMSum script, design table and insert list are in
-`0_upstream_processing/screen_library/`. The RData file is not part of this release. The counts of the sample `ultralow01` were
+`0_upstream_processing/screen_library/`. The RData file is not part of this release. The counts of all 10 samples were
 reproduced exactly from the public reads. Bowtie2 alignment scripts also exist among the authors' scripts; the
 analysis script reads the DiMSum table, not their output.
 

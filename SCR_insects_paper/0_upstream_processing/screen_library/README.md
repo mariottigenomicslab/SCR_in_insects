@@ -99,10 +99,11 @@ done
 These reads still contain the adapters, so the script starts at stage 1 of DiMSum; stage 2 removes the adapters. If your reads
 are already trimmed by DiMSum, write `START_STAGE=3` before the command.
 
-**What was tested:** with the settings of the script and the versions above, the complete sample `ultralow01` gives the published
-count for every insert (the trimming and joining commands of DiMSum, run directly). DiMSum itself was run on all 10 samples with
-cutadapt 2.4 and a newer VSEARCH; it finished, with the lower counts shown in the table. **Not tested:** installing the environment
-with cutadapt 2.8.
+**What was tested:** with the settings of the script and the versions above, all 10 samples give the published count for every one
+of the 9,937 inserts in the table of counts (the trimming and joining commands of DiMSum, run directly on the complete public read
+files). DiMSum itself was run on all 10 samples with cutadapt 2.4 and a newer VSEARCH; it finished, with the lower counts shown in the
+table. For the environment, conda finds a compatible set of programs, and `pip` replaces cutadapt 2.4 by 2.8. **Not tested:** the full
+installation of this environment, and a complete DiMSum run with the versions above.
 
 **The two other input files are in this folder:**
 
