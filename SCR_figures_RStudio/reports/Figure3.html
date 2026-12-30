@@ -3133,7 +3133,7 @@ check_table &lt;- function(name, figure = FIGURE, out_dir = OUT, tolerance = 1e-
       }
       if (length(bad)) { status &lt;- &quot;DIFFERENT&quot;; detail &lt;- paste(bad, collapse = &quot;; &quot;) }
       else { status &lt;- &quot;equal (tolerance)&quot;; detail &lt;- sprintf(&quot;%d rows; numbers agree within %g&quot;, nrow(a), tolerance)
-        if (length(column_tolerance)) detail &lt;- paste0(detail, sprintf(&quot; (%s: %g)&quot;, paste(names(column_tolerance), collapse = &quot;, &quot;), max(column_tolerance)))
+        if (length(column_tolerance)) detail &lt;- paste0(detail, &quot; (&quot;, paste(sprintf(&quot;%s: %g&quot;, names(column_tolerance), column_tolerance), collapse = &quot;, &quot;), &quot;)&quot;)
         if (length(not_compared)) detail &lt;- paste0(detail, &quot;; not compared: &quot;, paste(not_compared, collapse = &quot;, &quot;)) }
     }
   }
@@ -3387,11 +3387,12 @@ P values (shown below); it is the one used for the hits.</p>
 <pre class="r"><code>start_time &lt;- Sys.time()
 asrun &lt;- bind_rows(fit_replicate(1), fit_replicate(2))
 cat(&quot;fits done in&quot;, round(difftime(Sys.time(), start_time, units = &quot;secs&quot;)), &quot;s;&quot;, nrow(asrun), &quot;rows\n&quot;)</code></pre>
-<pre><code>fits done in 136 s; 6915 rows</code></pre>
+<pre><code>fits done in 131 s; 6915 rows</code></pre>
 <pre class="r"><code>save_table(asrun, &quot;codon_rt_analysis_asrun.tsv&quot;, raw = TRUE)
-# P values of an iterative fit differ slightly between computers: same tolerance (5e-5) as for the T9 table in step 3
+# P values of an iterative fit differ slightly between computers: same tolerance (5e-5) as for the T9 table in step 3.
+# The &quot;refit&quot; form is estimated twice and varies more (three significant digits); it is not used for the hits of the paper.
 check_table(&quot;codon_rt_analysis_asrun.tsv&quot;,
-            column_tolerance = c(p_theta_fixed = 5e-5, p_theta_refit = 5e-5, fdr_theta_fixed = 5e-5, fdr_theta_refit = 5e-5))</code></pre>
+            column_tolerance = c(p_theta_fixed = 5e-5, fdr_theta_fixed = 5e-5, p_theta_refit = 1e-3, fdr_theta_refit = 1e-3))</code></pre>
 <pre><code>✔ codon_rt_analysis_asrun.tsv : identical - 6915 rows </code></pre>
 <pre class="r"><code>head(asrun)</code></pre>
 <div data-pagedtable="false">

@@ -105,7 +105,7 @@ check_table <- function(name, figure = FIGURE, out_dir = OUT, tolerance = 1e-6, 
       }
       if (length(bad)) { status <- "DIFFERENT"; detail <- paste(bad, collapse = "; ") }
       else { status <- "equal (tolerance)"; detail <- sprintf("%d rows; numbers agree within %g", nrow(a), tolerance)
-        if (length(column_tolerance)) detail <- paste0(detail, sprintf(" (%s: %g)", paste(names(column_tolerance), collapse = ", "), max(column_tolerance)))
+        if (length(column_tolerance)) detail <- paste0(detail, " (", paste(sprintf("%s: %g", names(column_tolerance), column_tolerance), collapse = ", "), ")")
         if (length(not_compared)) detail <- paste0(detail, "; not compared: ", paste(not_compared, collapse = ", ")) }
     }
   }

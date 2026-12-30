@@ -89,7 +89,8 @@ A notebook with a table that is `DIFFERENT` stops with an error in its last chun
 anyway, run `Sys.setenv(SCR_KEEP_REPORT = "1")` first: the error becomes a warning.
 
 - `equal (tolerance)` is fine: the numbers agree to at least 6 significant digits (this can happen with other R or
-  package versions). The fitted P values of Figure 3 may differ a little more (relative difference up to 5 x 10^-5).
+  package versions). The fitted P values of Figure 3 may differ a little more (relative
+  difference up to 5 x 10^-5; up to 10^-3 for the form that is not used in the paper, `refit`).
 - `DIFFERENT` for **panel C of Figure 2** only: run the Figure 2 notebook again from the top.
 - `DIFFERENT` everywhere: run `00_setup.Rmd` again (are the data files intact? are you in the project folder?).
 - Otherwise note the table name and the printed difference, and send them to the authors with the file
