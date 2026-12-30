@@ -1,0 +1,12 @@
+# Programs for the search of stop codon mutations. Versions as in the paper.
+name: stop_codon_mutations
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.11
+  - star=2.7.11b
+  - samtools>=1.20
+  - bcftools=1.24
+  - bedtools
+  - pysam
+  - pandas
+  - numpy

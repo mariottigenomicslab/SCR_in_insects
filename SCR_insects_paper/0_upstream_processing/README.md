@@ -1,6 +1,6 @@
 # Step 0 – Before the pipeline (optional)
 
-Eight topics that `run_all.sh` does not run. **You do not need them to reproduce the results of the paper**: the downloaded data
+Nine topics that `run_all.sh` does not run. **You do not need them to reproduce the results of the paper**: the downloaded data
 already contain what they produce. They are here so that you can see, and repeat, how those inputs were made.
 
 **Try it first:** `bash test_step0.sh` takes four real genes through three of the topics (alignments, conservation, RNA structures) and
@@ -16,7 +16,7 @@ compares the results with the published values. It needs about 1 minute and no d
 | [`conservation/`](conservation/README.md) | How conserved is each gene across 23 fly species? | the files of `alignments/` |
 | [`rna_structures/`](rna_structures/README.md) | Which RNA structures near the stop codon are conserved? | the files of `alignments/` |
 | [`proteomics_database/`](proteomics_database/README.md) | How was the protein database of the peptide search built (Figure 4), and how is the error rate of the search measured (entrapment)? | files in this repository |
+| [`stop_codon_mutations/`](stop_codon_mutations/README.md) | Is the stop codon of a gene mutated in the flies? | public data: 48 RNA-seq samples and DEST (downloaded by the script) |
 | [`screen_library/`](screen_library/README.md) | How was the reporter library designed, and how were its reads counted? | a record of what was done: its input files are not in this release |
 
-Not included here: the peptide search itself, its tables of accepted peptides, and the search for
-stop codon variants in 48 RNA-seq samples. See [`DATA_AVAILABILITY.md`](../../DATA_AVAILABILITY.md).
+Not included here: the peptide search itself and its tables of accepted peptides. See [`DATA_AVAILABILITY.md`](../../DATA_AVAILABILITY.md).

@@ -58,6 +58,9 @@ TRAP-seq: `trap_library`). The column `note` says how a library was used:
 
 **Proteomics.** 124 ProteomeXchange datasets (rows `proteomics_dataset`; Supplementary Table T8).
 
+**Stop codon mutations.** 48 RNA-seq samples (GEO GSE122190) and the genomes of wild flies of [DEST](https://dest.bio) (version of 24 August 2024). The
+script in `SCR_insects_paper/0_upstream_processing/stop_codon_mutations/` downloads them, with the fly genome Release 6 (NCBI GCF_000001215.4).
+
 **Genome.** FlyBase release 5.57. **Alignments.** UCSC multiz27way (dm6).
 
 ## 4. Data that are not available here
@@ -68,7 +71,6 @@ TRAP-seq: `trap_library`). The column `note` says how a library was used:
 | Sequencing reads of the reporter screen: ENA study PRJEB132931 (not public yet, December 2026) | the screen analysis starts from the counts per insert |
 | Full table of the peptide search | Figure 4 starts from an extract of it. The script and the proteins for building the search database are in `SCR_insects_paper/0_upstream_processing/proteomics_database/` |
 | Tables of accepted peptides of the entrapment test | the script is in `SCR_insects_paper/0_upstream_processing/proteomics_database/`, but without these tables the false discovery proportions **cannot be regenerated**; the values are given only in the paper |
-| Scripts and variant calls of the search for stop codon variants (48 RNA-seq samples and DEST) | this result **cannot be regenerated** from this release; it is given only in the paper |
 
 `score_components.tar.gz` contains another, separate list of stop codon variants, found in the Ribo-seq reads. The list
 and its script are in the release; the variant calls it starts from are not.

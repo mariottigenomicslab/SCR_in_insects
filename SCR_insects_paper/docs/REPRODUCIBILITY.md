@@ -53,9 +53,11 @@ earlier version of the code. The current version was run twice, and the two runs
 | Result in the paper | Why |
 |---|---|
 | False discovery proportions of the readthrough peptides from entrapment sequences | the script is available (`0_upstream_processing/proteomics_database/entrapment_fdp.py`), but the tables of accepted peptides are not included |
-| Search for stop codon variants in 48 RNA-seq samples and in DEST | the scripts and variant calls are not included |
 
-These two results are given only in the paper (the first one also in Supplementary Table T16). This is final, not a pending item.
+This result is given only in the paper (also in Supplementary Table T16). This is final, not a pending item.
+
+The search for stop codon mutations (`0_upstream_processing/stop_codon_mutations/`) starts from public data. Its last step (the tables) was checked with the
+mutations found in the 48 samples and gives the numbers of the paper. The complete run with all 48 samples was not repeated with this script.
 
 ## Known small differences
 
