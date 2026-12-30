@@ -134,7 +134,7 @@ bash run_all.sh 4
 
 **What was tested.** The analysis was run from the public files on the authors' server. The R and Python installations of points B and C
 were tested there into an empty folder. The analysis was also run on a second computer (Ubuntu 26.04, 16 cores, 30 GB of memory): it gave the same
-numbers of figures, genes and genes per tier. There the programs were installed without administrator rights, so the `apt` command of point B
+tables as the paper, and all figure notebooks of route A passed their checks. There the programs were installed without administrator rights, so the `apt` command of point B
 itself has not been tested on a new computer.
 
 ## Where is what?
