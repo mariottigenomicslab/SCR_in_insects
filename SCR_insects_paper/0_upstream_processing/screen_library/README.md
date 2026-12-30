@@ -39,8 +39,24 @@ FASTQ_DIR=<reads> DESIGN=<design table> BARCODES=<insert sequences> bash run_dim
 counts them, per sample. The settings of the paper are in the script: the two adapters, a minimum length of 90 nucleotides, an
 overlap of at least 10 nucleotides and a minimum base quality of 10.
 
-**The sequencing reads are not included yet.** They will be in the European Nucleotide Archive, study PRJEB132931. The design
-table and the list of insert sequences are not part of this release either.
+The counting and the analysis of the screen follow the approach of
+[Toledano et al. 2024](https://doi.org/10.1038/s41588-024-01878-5).
+
+**The sequencing reads** are in the European Nucleotide Archive, study
+[PRJEB132931](https://www.ebi.ac.uk/ena/browser/view/PRJEB132931) (19 GB). Unpack them before you run the script (`gunzip`).
+
+| Fraction | Replicate 1 | Replicate 2 |
+|---|---|---|
+| ultralow | ERR18399508 | ERR18399512 |
+| low | ERR18399509 | ERR18399513 |
+| medium | ERR18399510 | ERR18399514 |
+| high | ERR18399511 | ERR18399515 |
+| unsorted | ERR18399516 | ERR18399517 |
+
+These reads still contain the adapters, so the script starts at stage 1 of DiMSum; stage 2 removes the adapters. If your reads
+are already trimmed by DiMSum, write `START_STAGE=3` before the command.
+
+**Not in this release:** the design table and the list of insert sequences. Without them the script cannot run.
 
 ## What happens next
 

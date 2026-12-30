@@ -58,6 +58,9 @@ TRAP-seq: `trap_library`). The column `note` says how a library was used:
 
 **Proteomics.** 124 ProteomeXchange datasets (rows `proteomics_dataset`; Supplementary Table T8).
 
+**Reporter screen.** Sequencing reads: European Nucleotide Archive, study
+[PRJEB132931](https://www.ebi.ac.uk/ena/browser/view/PRJEB132931) (10 samples, 19 GB).
+
 **Stop codon mutations.** 48 RNA-seq samples (GEO GSE122190) and the genomes of wild flies of [DEST](https://dest.bio) (version of 24 August 2024). The
 script in `SCR_insects_paper/0_upstream_processing/stop_codon_mutations/` downloads them, with the fly genome Release 6 (NCBI GCF_000001215.4).
 
@@ -68,7 +71,7 @@ script in `SCR_insects_paper/0_upstream_processing/stop_codon_mutations/` downlo
 | Data | Consequence |
 |---|---|
 | Aligned reads (BAM files) | step 2 starts from the counts per library. To start from reads you must download and align them yourself; that part has not been tested outside the authors' server |
-| Sequencing reads of the reporter screen: ENA study PRJEB132931 (not public yet, December 2026) | the screen analysis starts from the counts per insert |
+| Design table and list of insert sequences for DiMSum | the counts of the reporter screen cannot be remade from the reads; the screen analysis starts from the counts per insert, which are included |
 | Full table of the peptide search | Figure 4 starts from an extract of it. The script and the proteins for building the search database are in `SCR_insects_paper/0_upstream_processing/proteomics_database/` |
 | Tables of accepted peptides of the entrapment test | the script is in `SCR_insects_paper/0_upstream_processing/proteomics_database/`, but without these tables the false discovery proportions **cannot be regenerated**; the values are given only in the paper |
 

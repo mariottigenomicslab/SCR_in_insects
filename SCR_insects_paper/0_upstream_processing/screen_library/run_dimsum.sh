@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Count the reads of the reporter screen with DiMSum 1.3 (stages 3 to 5: merging the read pairs, finding each insert,
-# counting). The authors' settings, with the folders as variables. Original name: dimsum_my_screen.sh
+# Count the reads of the reporter screen with DiMSum 1.3 (quality check, removing the adapters, merging the read pairs,
+# finding each insert, counting). The authors' settings, with the folders as variables.
+# Approach: Toledano et al. 2024, https://doi.org/10.1038/s41588-024-01878-5
 #
 #   FASTQ_DIR=<reads> DESIGN=<design table> BARCODES=<insert sequences> bash run_dimsum.sh
 #
@@ -23,7 +24,7 @@ projectName="dimsum_diseasePTC"
 wildtypeSequence="AGCATGCACGAGGAGGCCAAGCGGTTCGAGAAAGACTCAGATCATCCGGACTACTTCATGCCATAACAACATCACCAGCAACAGCAGCAGCAGCATCAGCAGCATCTCAACACGGTGGCAGCCGCTGTG"
 barcodeIdentityPath="${BARCODES:?set BARCODES to the table of insert sequences}"
 sequenceType="noncoding"
-startStage=3
+startStage="${START_STAGE:-1}"   # 1 = reads with adapters (as in ENA); 3 = reads already trimmed by DiMSum
 stopStage=5
 vsearchMinovlen=10
 numCores=12
