@@ -4,3 +4,5 @@ SCR_insects_paper/config/local.env
 SCR_insects_paper/R_library/
 # output of the RNAz test
 rnaz_smoke_test/
+# output of the test of step 0
+step0_test/

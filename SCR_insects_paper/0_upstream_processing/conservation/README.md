@@ -15,20 +15,25 @@ complete codon there.
 
 ## How to run it
 
-**You need** Python 3 with numpy, pandas, biopython and [pyaln](https://github.com/marco-mariotti/pyaln), and one folder of
-alignments per region (one FASTA file per gene, named after the gene).
+**1. Get the alignments.** Follow [`alignments/`](../alignments/README.md): it installs the programs, downloads the alignment from UCSC and
+cuts out one file per gene. The small test there includes this step.
+
+**2. Compute the conservation.** Type this in the folder `0_upstream_processing/`:
 
 ```bash
-python3 -I conservation_from_alignments.py \
-  --main-dir <alignments of the canonical CDS> \
-  --second-dir <alignments of the readthrough extension> \
-  --out-dir my_conservation --regions main,second --workers 8
+python3 conservation/conservation_from_alignments.py \
+  --main-dir my_alignments/main --second-dir my_alignments/extension \
+  --out-dir my_conservation --summary-gaps n --workers 4
 ```
 
-`python3 conservation_from_alignments.py --help` shows all options, among them `--utr3-dir` for the 3'UTR (used in Figure 2).
+`--summary-gaps n` gives the tables of the readthrough score. `--summary-gaps y` gives those of Figure 2I and J: there, a gap counts as a
+difference. For all genes, one run took the authors about 50 minutes with 5 processor cores; chromosome 4 takes less than a minute.
 
-## What you also need
+**Did it work?** `my_conservation/` contains `info_about_positions_main.tsv` and `info_about_positions_second.tsv`, with one line per gene.
 
-**The alignments are not included.** They were cut out of the whole-genome alignment of 27 species
-([UCSC multiz27way, dm6](https://hgdownload.soe.ucsc.edu/goldenPath/dm6/multiz27way/)), one file per gene and region. The script
-that cuts them is not available, so this step cannot be repeated from the release alone.
+`--help` shows all options, among them `--utr3-dir` for the 3'UTR (used in Figure 2). `get_alignments.py` does not cut out the 3'UTR.
+
+## What was tested
+
+From the authors' own alignments, the published tables are reproduced exactly for all genes. From the UCSC download, they are
+reproduced for chromosome 4: see [`alignments/`](../alignments/README.md#what-was-tested).

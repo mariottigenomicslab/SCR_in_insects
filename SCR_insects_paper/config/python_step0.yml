@@ -1,0 +1,13 @@
+# Programs for step 0: conservation (alignments of fly species) and RNA structures. Not needed for route A or B.
+name: scr_step0
+channels: [conda-forge, bioconda]
+dependencies:
+  - python=3.9
+  - numpy<2
+  - pandas
+  - biopython
+  - rnaz=2.1.1
+  - viennarna
+  - pip
+  - pip:
+      - pyaln

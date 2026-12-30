@@ -13,23 +13,21 @@ you do not need to run this step.
 
 ## How to run it
 
-**You need** the [RNAz 2.x](https://www.tbi.univie.ac.at/~wash/RNAz/) programs and ViennaRNA, and one alignment file per gene.
-The authors used RNAz 2.1.1 and ViennaRNA 2.5.1. It takes about 45 seconds of processor time per gene (about 7 hours for all
-13,000 genes with 24 jobs at a time).
+**1. Get the alignments.** Follow [`alignments/`](../alignments/README.md): it installs the programs (RNAz 2.1.1 and ViennaRNA), downloads
+the alignment from UCSC and cuts out one file per gene.
+
+**2. Run the screen.** Type this in the folder `0_upstream_processing/`:
 
 ```bash
-bash rnaz_screen.sh --maf-dir <alignments> --out my_screen --jobs 4
-python3 -I rnaz_summary.py --mode windows --rnaz-dir my_screen/rnaz \
-  --transcript-gtf <transcripts.gtf> --out-prefix my_screen/windows
+bash rna_structures/rnaz_screen.sh --maf-dir my_alignments/mrna_maf --out my_screen --jobs 4
+python3 rna_structures/rnaz_summary.py --mode windows --rnaz-dir my_screen/rnaz \
+  --transcript-gtf my_alignments/mrna_dm6.gtf --out-prefix my_screen/windows
 ```
 
-**To test that the programs work**, without any data of this project (a few seconds):
+It takes about 45 seconds of processor time per gene (about 7 hours for all 13,000 genes with 24 jobs at a time). Add `--limit 10` to
+the first command to try ten genes. The result is `my_screen/windows.gtf`.
 
-```bash
-bash smoke_test.sh
-```
-
-It builds a small artificial alignment with a known hairpin and checks that RNAz finds it.
+**To test it on real genes**, type `bash test_step0.sh`. `smoke_test.sh` is a second test, with an artificial hairpin.
 
 ## Two things to know
 
@@ -46,10 +44,8 @@ It builds a small artificial alignment with a known hairpin and checks that RNAz
 | `rnaz_screen.sh` | the screen; `--help` shows all options |
 | `rnaz_summary.py` | turns the output into one table of windows or loci |
 | `rnaalifold_window.py` | the consensus structure of a single window (RNAalifold) |
-| `smoke_test.sh` | the test described above |
+| `smoke_test.sh` | the test with an artificial hairpin |
 
-## What you also need
+## Difference from the published screen
 
-**The alignments are not included.** They come from the whole-genome alignment of 27 species
-([UCSC multiz27way, dm6](https://hgdownload.soe.ucsc.edu/goldenPath/dm6/multiz27way/)), cut per gene. Preparing them included
-steps done by hand (a few genes were repaired or left out), so this part is not scripted.
+The authors repaired or left out a few genes by hand. That part is not scripted, so these genes can differ.
