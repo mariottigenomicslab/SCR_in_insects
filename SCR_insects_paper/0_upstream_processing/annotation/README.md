@@ -38,9 +38,16 @@ python3 -I build_annotation.py --gff dmel-all-r5.57.gff.gz \
 
 `--ref-dir` is only used to compare the result with the published files.
 
-**3. Choose one transcript per gene.** This step reads three tables from `inputs/`. Two are there. The third,
-`appris_transcripts_data_Dmel.txt`, comes from the [APPRIS](https://appris.bioinfo.cnio.es) project and is not included: ask the
-authors for it and put it in the same folder.
+**3. Choose one transcript per gene.** This step reads three tables from `inputs/`. Two are there. Download the third, the
+principal isoforms of [APPRIS](https://appris.bioinfo.cnio.es) (1.4 MB):
+
+```bash
+curl -o inputs/appris_transcripts_data_Dmel.txt \
+  https://apprisws.bioinfo.cnio.es/pub/releases/2019_09.v29/datafiles/drosophila_melanogaster/e96v29/appris_data.principal.txt
+md5sum inputs/appris_transcripts_data_Dmel.txt      # a847eb740bc84d5f598f1c33f65bfc44
+```
+
+Use this release: newer ones give another table. Then choose the transcripts:
 
 ```bash
 Rscript --vanilla select_one_transcript.R inputs my_annotation/derived \
