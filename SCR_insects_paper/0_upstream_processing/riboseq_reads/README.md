@@ -156,7 +156,10 @@ in `featurecounts_annotation/`:
 
     bash 0_upstream_processing/riboseq_reads/riboseq_upstream.sh featurecounts "$P" "$S"
 
-For GSE99920 (Chen2017), the authors counted the reads aligned **without** the `revcomp` step (strand option `-s 2`).
+**GSE99920 (Chen2017) does not need `revcomp` here.** Its reads have the opposite orientation to the mRNA. `featureCounts`
+can be told so with the strand option `-s 2`, which the script sets, so the authors counted the reads aligned without
+`revcomp` (in `BAM_files_v2/`). For the P-site counts with Plastid (point 6), the reads must be turned with `revcomp`
+before the alignment (`BAM_files_v2_reverse/`).
 
 ## What was tested
 
