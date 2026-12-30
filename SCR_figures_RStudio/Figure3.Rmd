@@ -247,7 +247,10 @@ port computes the same likelihood-ratio test without the `car` package, in two f
 start_time <- Sys.time()
 asrun <- bind_rows(fit_replicate(1), fit_replicate(2))
 cat("fits done in", round(difftime(Sys.time(), start_time, units = "secs")), "s;", nrow(asrun), "rows\n")
-save_table(asrun, "codon_rt_analysis_asrun.tsv", raw = TRUE); check_table("codon_rt_analysis_asrun.tsv")
+save_table(asrun, "codon_rt_analysis_asrun.tsv", raw = TRUE)
+# P values of an iterative fit differ slightly between computers: same tolerance (5e-5) as for the T9 table in step 3
+check_table("codon_rt_analysis_asrun.tsv",
+            column_tolerance = c(p_theta_fixed = 5e-5, p_theta_refit = 5e-5, fdr_theta_fixed = 5e-5, fdr_theta_refit = 5e-5))
 head(asrun)
 ```
 
@@ -275,13 +278,19 @@ match_summary <- comparison %>% group_by(comp, rep) %>% summarise(
   .groups = "drop")
 match_summary <- bind_rows(match_summary, tibble(comp = "structures (as-run, any comp)",
   rep = NA, n_published = n_distinct(published_long$structure_id), log2mfc_mean_match_1e6 = n_distinct(asrun$structure_id)))
-save_table(match_summary, "screen_asrun_vs_published.tsv", raw = TRUE); check_table("screen_asrun_vs_published.tsv")
+save_table(match_summary, "screen_asrun_vs_published.tsv", raw = TRUE)
+check_table("screen_asrun_vs_published.tsv",
+            not_compared = c("p_fixed_match_1e6", "p_refit_match_1e6", "fdr_fixed_match_1e6", "fdr_refit_match_1e6"))
 match_summary
 ```
 
 How to read it: for each comparison and replicate, `n_published` elements have published statistics; the `_match`
 columns count how many of them are reproduced (relative difference < 10^-6). `log2mfc_median` and `p_fixed` match the
 published values; `log2mfc_mean` and `p_refit` (the other forms) do not, which is how the published forms were identified.
+
+The counts of P and FDR values that match within 10^-6 can change by a few on another computer, because the last digits of the
+model fit change. One P value can also move many FDR values. These counts are therefore shown but not compared with ours. The P and
+FDR values themselves are compared above, and the hits below must be the same.
 
 ## Comparison with the original output
 
@@ -298,7 +307,8 @@ original_match <- joined %>% group_by(center, comp, rep) %>% summarise(
   p_na_mismatch = sum(is.na(p_theta_fixed) != is.na(p)), .groups = "drop") %>%
   mutate(n_port = sapply(seq_len(n()), function(i) sum(asrun$comp == comp[i] & asrun$rep == rep[i])),
          n_dgm_total = sapply(seq_len(n()), function(i) sum(original_output$center == center[i] & original_output$comp == comp[i] & original_output$rep == rep[i])))
-save_table(original_match, "screen_asrun_vs_DGM_table.tsv", raw = TRUE); check_table("screen_asrun_vs_DGM_table.tsv")
+save_table(original_match, "screen_asrun_vs_DGM_table.tsv", raw = TRUE)
+check_table("screen_asrun_vs_DGM_table.tsv", not_compared = c("p_match", "fdr_match"))   # same reason as above
 original_match
 ```
 
@@ -337,8 +347,8 @@ for (comp in c("mediumVSlow2", "highVSlow2")) for (r in 1:2) {
 }
 save_table(T9, "T9_screen.tsv", raw = TRUE)
 # Compared with the PUBLISHED T9 (see the text below): equal within a relative difference of 5e-5, not byte-identical.
-# check_table() would count "-Inf vs -Inf" (log fold changes of inserts with zero reads) as a difference, so this one
-# comparison is written out here: identical values (including equal infinities and NAs) count as equal.
+# The comparison is written out here to show the largest difference: identical values (including equal infinities and NAs)
+# count as equal.
 compare_tolerant <- function(name, tolerance) {
   mine <- read.delim(file.path(OUT, name), check.names = FALSE, quote = "")
   expected <- read.delim(expected_file(FIGURE, name), check.names = FALSE, quote = "")

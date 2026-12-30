@@ -17,7 +17,10 @@ one <- function(n) {
   cat(sprintf("%-22s %s  %d s%s\n", n, r$result, r$seconds, if (st) paste0("  (see ", log, ")") else "")); r
 }
 res <- if (jobs == 1 || .Platform$OS.type == "windows") lapply(nb, one) else {
-  first <- lapply(nb[nb == "00_setup"], one); c(first, parallel::mclapply(nb[nb != "00_setup"], one, mc.cores = jobs, mc.preschedule = FALSE)) }
+  # other notebooks read the results of these four, so they must be finished first
+  first <- c("Figure1", "Figure3", "Figure5", "FigureS04")
+  run <- function(x) parallel::mclapply(x, one, mc.cores = jobs, mc.preschedule = FALSE)
+  c(lapply(nb[nb == "00_setup"], one), run(nb[nb %in% first]), run(nb[!nb %in% c("00_setup", first)])) }
 res <- do.call(rbind, res)
 write.table(res, "output/RENDER_SUMMARY.tsv", sep = "\t", quote = FALSE, row.names = FALSE)
 cat(sum(res$result == "PASS"), "of", nrow(res), "notebooks PASS\n"); if (any(res$result != "PASS")) quit(status = 1)

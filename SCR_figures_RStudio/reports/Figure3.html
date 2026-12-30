@@ -2841,8 +2841,7 @@ that stimulate readthrough</h1>
 <h3 class="subtitle">Reporter screen (panels D-G) and dual-luciferase
 assays (panels H-J), recomputed from raw read counts and plate-reader
 values</h3>
-<h4 class="date">Notebook version 1 (2026-12-09) - final analysis
-V06_unique_without_Chen</h4>
+<h4 class="date">Notebook version 1 (2026-12-09)</h4>
 
 </div>
 
@@ -2947,15 +2946,14 @@ record (T7)</td>
 </tr>
 </tbody>
 </table>
-<p>The code here is the same, split into
-smaller chunks.</p>
-<p><strong>Not computed:</strong> the schemes of the reporter,
-the library and the workflow (panels A, B and D of the paper) are drawings. The published page is the
-authors’ own page (they drew D-J from the same numbers); the production
-pipeline only re-stamps the tier digits of panel I on it. The panels
-below are drawn by the reconstructed panel code of
-<code>6_figure3_panels.R</code> (the original plotting code of the
-screen panels was not available; the luciferase panels follow the
+<p>The code here is the same, split into smaller chunks.</p>
+<p><strong>Not computed:</strong> the schemes of the reporter, the
+library and the workflow (panels A, B and D of the paper) are drawings.
+The published page is the authors’ own page (they drew D-J from the same
+numbers); the production pipeline only re-stamps the tier digits of
+panel I on it. The panels below are drawn by the reconstructed panel
+code of <code>6_figure3_panels.R</code> (the original plotting code of
+the screen panels was not available; the luciferase panels follow the
 authors’ script). Their numbers are those of the page; their look is
 close to, not identical with, the page.</p>
 </div>
@@ -3089,12 +3087,25 @@ save_panel &lt;- function(p, name, width = 6, height = 5, out_dir = OUT) {
 #   &quot;equal (tolerance)&quot; same rows, same columns, same text, numbers equal within a relative difference of 1e-6
 #                       (tiny last-digit differences can appear between computers or R versions; they are harmless);
 #   &quot;DIFFERENT&quot;         something really differs: the first differences are printed so you can investigate.
+# column_tolerance = c(column = 5e-5): a wider relative tolerance for columns that come from an iterative model fit.
+# not_compared = c(&quot;column&quot;, ...): columns that are shown but not compared; the message names them.
 # Every result is also stored, so check_summary() at the end of the notebook can list them all.
 # ---------------------------------------------------------------------------------------------------------------
 .check_log &lt;- new.env()
 .check_log$rows &lt;- list()
 
-check_table &lt;- function(name, figure = FIGURE, out_dir = OUT, tolerance = 1e-6) {
+# Read a saved table; a record that a line break inside a label has split over several lines is joined again.
+read_saved_table &lt;- function(lines) {
+  tabs &lt;- nchar(gsub(&quot;[^\t]&quot;, &quot;&quot;, lines)); joined &lt;- character(length(lines)); n &lt;- 0; i &lt;- 1
+  while (i &lt;= length(lines)) {
+    record &lt;- lines[i]; found &lt;- tabs[i]
+    while (found &lt; tabs[1] &amp;&amp; i &lt; length(lines)) { i &lt;- i + 1; record &lt;- paste(record, lines[i]); found &lt;- found + tabs[i] }
+    n &lt;- n + 1; joined[n] &lt;- record; i &lt;- i + 1
+  }
+  read.delim(text = joined[seq_len(n)], check.names = FALSE, stringsAsFactors = FALSE, na.strings = c(&quot;NA&quot;, &quot;&quot;))
+}
+
+check_table &lt;- function(name, figure = FIGURE, out_dir = OUT, tolerance = 1e-6, column_tolerance = NULL, not_compared = NULL) {
   mine_file &lt;- file.path(out_dir, name)
   exp_file  &lt;- expected_file(figure, name)
   if (!file.exists(exp_file)) stop(&quot;No expected file for &quot;, name)
@@ -3103,24 +3114,27 @@ check_table &lt;- function(name, figure = FIGURE, out_dir = OUT, tolerance = 1e-
   if (identical(mine_lines, exp_lines)) {
     status &lt;- &quot;identical&quot;; detail &lt;- paste(length(mine_lines) - 1, &quot;rows&quot;)
   } else {
-    a &lt;- read.delim(mine_file, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c(&quot;NA&quot;, &quot;&quot;))
-    b &lt;- read.delim(gzfile(exp_file), check.names = FALSE, stringsAsFactors = FALSE, na.strings = c(&quot;NA&quot;, &quot;&quot;))
+    a &lt;- read_saved_table(mine_lines); b &lt;- read_saved_table(exp_lines)
+    stopifnot(all(c(names(column_tolerance), not_compared) %in% names(b)))
     if (!identical(dim(a), dim(b)) || !identical(names(a), names(b))) {
       status &lt;- &quot;DIFFERENT&quot;
       detail &lt;- sprintf(&quot;size or columns differ: yours %d x %d, expected %d x %d&quot;, nrow(a), ncol(a), nrow(b), ncol(b))
     } else {
       bad &lt;- character(0)
-      for (cn in names(a)) {
+      for (cn in setdiff(names(a), not_compared)) {
         x &lt;- a[[cn]]; y &lt;- b[[cn]]
         if (is.numeric(x) &amp;&amp; is.numeric(y)) {
-          same &lt;- (is.na(x) &amp; is.na(y)) | (!is.na(x) &amp; !is.na(y) &amp; abs(x - y) &lt;= tolerance * pmax(1, abs(y)))
+          same &lt;- (is.na(x) &amp; is.na(y)) | (!is.na(x) &amp; !is.na(y) &amp; (x == y | (is.finite(x) &amp; is.finite(y) &amp; abs(x - y) &lt;= tolerance * pmax(1, abs(y)))))   # Inf equals only Inf
+          if (cn %in% names(column_tolerance)) same &lt;- same | (is.finite(x) &amp; is.finite(y) &amp; abs(x - y) &lt;= column_tolerance[[cn]] * abs(y))
         } else same &lt;- (is.na(x) &amp; is.na(y)) | (!is.na(x) &amp; !is.na(y) &amp; as.character(x) == as.character(y))
         same[is.na(same)] &lt;- FALSE
         if (!all(same)) bad &lt;- c(bad, sprintf(&quot;column &#39;%s&#39;: %d of %d values differ (first at row %d: yours %s, expected %s)&quot;,
                                                cn, sum(!same), length(same), which(!same)[1], x[which(!same)[1]], y[which(!same)[1]]))
       }
       if (length(bad)) { status &lt;- &quot;DIFFERENT&quot;; detail &lt;- paste(bad, collapse = &quot;; &quot;) }
-      else { status &lt;- &quot;equal (tolerance)&quot;; detail &lt;- sprintf(&quot;%d rows; numbers agree within %g&quot;, nrow(a), tolerance) }
+      else { status &lt;- &quot;equal (tolerance)&quot;; detail &lt;- sprintf(&quot;%d rows; numbers agree within %g&quot;, nrow(a), tolerance)
+        if (length(column_tolerance)) detail &lt;- paste0(detail, sprintf(&quot; (%s: %g)&quot;, paste(names(column_tolerance), collapse = &quot;, &quot;), max(column_tolerance)))
+        if (length(not_compared)) detail &lt;- paste0(detail, &quot;; not compared: &quot;, paste(not_compared, collapse = &quot;, &quot;)) }
     }
   }
   .check_log$rows[[name]] &lt;- data.frame(table = name, result = status, detail = detail)
@@ -3201,8 +3215,7 @@ only)</td>
 </tr>
 <tr class="even">
 <td><code>screen_asrun_DGM_codon_rt_analysis.tsv</code></td>
-<td>the original output of the statistics (for
-comparison only)</td>
+<td>the original output of the statistics (for comparison only)</td>
 <td>original analysis</td>
 </tr>
 <tr class="odd">
@@ -3374,8 +3387,11 @@ P values (shown below); it is the one used for the hits.</p>
 <pre class="r"><code>start_time &lt;- Sys.time()
 asrun &lt;- bind_rows(fit_replicate(1), fit_replicate(2))
 cat(&quot;fits done in&quot;, round(difftime(Sys.time(), start_time, units = &quot;secs&quot;)), &quot;s;&quot;, nrow(asrun), &quot;rows\n&quot;)</code></pre>
-<pre><code>fits done in 99 s; 6915 rows</code></pre>
-<pre class="r"><code>save_table(asrun, &quot;codon_rt_analysis_asrun.tsv&quot;, raw = TRUE); check_table(&quot;codon_rt_analysis_asrun.tsv&quot;)</code></pre>
+<pre><code>fits done in 136 s; 6915 rows</code></pre>
+<pre class="r"><code>save_table(asrun, &quot;codon_rt_analysis_asrun.tsv&quot;, raw = TRUE)
+# P values of an iterative fit differ slightly between computers: same tolerance (5e-5) as for the T9 table in step 3
+check_table(&quot;codon_rt_analysis_asrun.tsv&quot;,
+            column_tolerance = c(p_theta_fixed = 5e-5, p_theta_refit = 5e-5, fdr_theta_fixed = 5e-5, fdr_theta_refit = 5e-5))</code></pre>
 <pre><code>✔ codon_rt_analysis_asrun.tsv : identical - 6915 rows </code></pre>
 <pre class="r"><code>head(asrun)</code></pre>
 <div data-pagedtable="false">
@@ -3408,7 +3424,9 @@ match_summary &lt;- comparison %&gt;% group_by(comp, rep) %&gt;% summarise(
   .groups = &quot;drop&quot;)
 match_summary &lt;- bind_rows(match_summary, tibble(comp = &quot;structures (as-run, any comp)&quot;,
   rep = NA, n_published = n_distinct(published_long$structure_id), log2mfc_mean_match_1e6 = n_distinct(asrun$structure_id)))
-save_table(match_summary, &quot;screen_asrun_vs_published.tsv&quot;, raw = TRUE); check_table(&quot;screen_asrun_vs_published.tsv&quot;)</code></pre>
+save_table(match_summary, &quot;screen_asrun_vs_published.tsv&quot;, raw = TRUE)
+check_table(&quot;screen_asrun_vs_published.tsv&quot;,
+            not_compared = c(&quot;p_fixed_match_1e6&quot;, &quot;p_refit_match_1e6&quot;, &quot;fdr_fixed_match_1e6&quot;, &quot;fdr_refit_match_1e6&quot;))</code></pre>
 <pre><code>✔ screen_asrun_vs_published.tsv : identical - 5 rows </code></pre>
 <pre class="r"><code>match_summary</code></pre>
 <div data-pagedtable="false">
@@ -3423,6 +3441,11 @@ save_table(match_summary, &quot;screen_asrun_vs_published.tsv&quot;, raw = TRUE)
 <code>p_fixed</code> match the published values;
 <code>log2mfc_mean</code> and <code>p_refit</code> (the other forms) do
 not, which is how the published forms were identified.</p>
+<p>The counts of P and FDR values that match within 10^-6 can change by
+a few on another computer, because the last digits of the model fit
+change. One P value can also move many FDR values. These counts are
+therefore shown but not compared with ours. The P and FDR values
+themselves are compared above, and the hits below must be the same.</p>
 </div>
 <div id="comparison-with-the-original-output" class="section level2" number="5.4">
 <h2><span class="header-section-number">5.4</span> Comparison with the
@@ -3439,7 +3462,8 @@ original_match &lt;- joined %&gt;% group_by(center, comp, rep) %&gt;% summarise(
   p_na_mismatch = sum(is.na(p_theta_fixed) != is.na(p)), .groups = &quot;drop&quot;) %&gt;%
   mutate(n_port = sapply(seq_len(n()), function(i) sum(asrun$comp == comp[i] &amp; asrun$rep == rep[i])),
          n_dgm_total = sapply(seq_len(n()), function(i) sum(original_output$center == center[i] &amp; original_output$comp == comp[i] &amp; original_output$rep == rep[i])))
-save_table(original_match, &quot;screen_asrun_vs_DGM_table.tsv&quot;, raw = TRUE); check_table(&quot;screen_asrun_vs_DGM_table.tsv&quot;)</code></pre>
+save_table(original_match, &quot;screen_asrun_vs_DGM_table.tsv&quot;, raw = TRUE)
+check_table(&quot;screen_asrun_vs_DGM_table.tsv&quot;, not_compared = c(&quot;p_match&quot;, &quot;fdr_match&quot;))   # same reason as above</code></pre>
 <pre><code>✔ screen_asrun_vs_DGM_table.tsv : identical - 12 rows </code></pre>
 <pre class="r"><code>original_match</code></pre>
 <div data-pagedtable="false">
@@ -3490,8 +3514,8 @@ for (comp in c(&quot;mediumVSlow2&quot;, &quot;highVSlow2&quot;)) for (r in 1:2)
 }
 save_table(T9, &quot;T9_screen.tsv&quot;, raw = TRUE)
 # Compared with the PUBLISHED T9 (see the text below): equal within a relative difference of 5e-5, not byte-identical.
-# check_table() would count &quot;-Inf vs -Inf&quot; (log fold changes of inserts with zero reads) as a difference, so this one
-# comparison is written out here: identical values (including equal infinities and NAs) count as equal.
+# The comparison is written out here to show the largest difference: identical values (including equal infinities and NAs)
+# count as equal.
 compare_tolerant &lt;- function(name, tolerance) {
   mine &lt;- read.delim(file.path(OUT, name), check.names = FALSE, quote = &quot;&quot;)
   expected &lt;- read.delim(expected_file(FIGURE, name), check.names = FALSE, quote = &quot;&quot;)
@@ -3533,17 +3557,16 @@ precision (relative difference ~10^-14);</li>
 comparison and replicate (see the table
 <code>screen_asrun_vs_published</code> above: e.g. 1,147 of 1,151),
 which differ by at most 3.1 x 10^-5 (relative). The published values
-come from the original run; tiny differences in the
-iterative model fit explain them. Because every FDR depends on all P
-values of its comparison, many FDR values move by the same tiny
-amount;</li>
+come from the original run; tiny differences in the iterative model fit
+explain them. Because every FDR depends on all P values of its
+comparison, many FDR values move by the same tiny amount;</li>
 <li>the hits (27 elements, 21 genes) are identical.</li>
 </ul>
 <p><strong>Conclusion (Confirmed):</strong> the recomputation reproduces
 the published statistics to within 3.1 x 10^-5 (relative); no hit, no
 label and no visible value changes. It is not byte-identical, so the
 check above uses a stated tolerance of 5e-5.</p>
-<p>The accepted V06 panels D-G (and Supplementary Figures S35, S36, S40,
+<p>Panels D-G of the paper (and Supplementary Figures S35, S36, S40,
 S41) were drawn from the <strong>published</strong> T9. To reproduce
 them exactly, the next steps read the published T9 by default. Set
 <code>T9_FOR_PANELS &lt;- &quot;recomputed&quot;</code> to draw them from your
@@ -3901,11 +3924,11 @@ panel_h; save_panel_mm(panel_h, &quot;Fig3H&quot;, 75, 55)</code></pre>
 <div id="panel-i-with-the-tier-digits-of-the-final-catalogue" class="section level2" number="9.6">
 <h2><span class="header-section-number">9.6</span> Panel I, with the
 tier digits of the final catalogue</h2>
-<p>The digit under each gene is its tier in the readthrough catalogue
-(V06); the symbol before it is the insert type (* around the stop, # RNA
+<p>The digit under each gene is its tier in the readthrough catalogue;
+the symbol before it is the insert type (* around the stop, # RNA
 structure in CDS &amp; 3’UTR, &amp; RNA structure in 3’UTR). A dagger
-(†) marks genes that have no tier in V06 (Lcp65Ag2 and Reb), with the
-tier of the published library design.</p>
+(†) marks genes that have no tier in the final catalogue (Lcp65Ag2 and
+Reb), with the tier of the published library design.</p>
 <pre class="r"><code>constructs &lt;- read.delim(input_file(&quot;luciferase_constructs.tsv&quot;), stringsAsFactors = FALSE)
 catalogue_tiers &lt;- read.delim(input_file(&quot;scored_candidates_T3.tsv&quot;), stringsAsFactors = FALSE)[, c(&quot;symbol&quot;, &quot;tier_group&quot;)] %&gt;%
   mutate(symbol_key = toupper(symbol), tier_version = sub(&quot;tier&quot;, &quot;&quot;, tier_group))

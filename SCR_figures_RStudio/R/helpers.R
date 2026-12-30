@@ -59,12 +59,25 @@ save_panel <- function(p, name, width = 6, height = 5, out_dir = OUT) {
 #   "equal (tolerance)" same rows, same columns, same text, numbers equal within a relative difference of 1e-6
 #                       (tiny last-digit differences can appear between computers or R versions; they are harmless);
 #   "DIFFERENT"         something really differs: the first differences are printed so you can investigate.
+# column_tolerance = c(column = 5e-5): a wider relative tolerance for columns that come from an iterative model fit.
+# not_compared = c("column", ...): columns that are shown but not compared; the message names them.
 # Every result is also stored, so check_summary() at the end of the notebook can list them all.
 # ---------------------------------------------------------------------------------------------------------------
 .check_log <- new.env()
 .check_log$rows <- list()
 
-check_table <- function(name, figure = FIGURE, out_dir = OUT, tolerance = 1e-6) {
+# Read a saved table; a record that a line break inside a label has split over several lines is joined again.
+read_saved_table <- function(lines) {
+  tabs <- nchar(gsub("[^\t]", "", lines)); joined <- character(length(lines)); n <- 0; i <- 1
+  while (i <= length(lines)) {
+    record <- lines[i]; found <- tabs[i]
+    while (found < tabs[1] && i < length(lines)) { i <- i + 1; record <- paste(record, lines[i]); found <- found + tabs[i] }
+    n <- n + 1; joined[n] <- record; i <- i + 1
+  }
+  read.delim(text = joined[seq_len(n)], check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("NA", ""))
+}
+
+check_table <- function(name, figure = FIGURE, out_dir = OUT, tolerance = 1e-6, column_tolerance = NULL, not_compared = NULL) {
   mine_file <- file.path(out_dir, name)
   exp_file  <- expected_file(figure, name)
   if (!file.exists(exp_file)) stop("No expected file for ", name)
@@ -73,24 +86,27 @@ check_table <- function(name, figure = FIGURE, out_dir = OUT, tolerance = 1e-6) 
   if (identical(mine_lines, exp_lines)) {
     status <- "identical"; detail <- paste(length(mine_lines) - 1, "rows")
   } else {
-    a <- read.delim(mine_file, check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("NA", ""))
-    b <- read.delim(gzfile(exp_file), check.names = FALSE, stringsAsFactors = FALSE, na.strings = c("NA", ""))
+    a <- read_saved_table(mine_lines); b <- read_saved_table(exp_lines)
+    stopifnot(all(c(names(column_tolerance), not_compared) %in% names(b)))
     if (!identical(dim(a), dim(b)) || !identical(names(a), names(b))) {
       status <- "DIFFERENT"
       detail <- sprintf("size or columns differ: yours %d x %d, expected %d x %d", nrow(a), ncol(a), nrow(b), ncol(b))
     } else {
       bad <- character(0)
-      for (cn in names(a)) {
+      for (cn in setdiff(names(a), not_compared)) {
         x <- a[[cn]]; y <- b[[cn]]
         if (is.numeric(x) && is.numeric(y)) {
-          same <- (is.na(x) & is.na(y)) | (!is.na(x) & !is.na(y) & abs(x - y) <= tolerance * pmax(1, abs(y)))
+          same <- (is.na(x) & is.na(y)) | (!is.na(x) & !is.na(y) & (x == y | (is.finite(x) & is.finite(y) & abs(x - y) <= tolerance * pmax(1, abs(y)))))   # Inf equals only Inf
+          if (cn %in% names(column_tolerance)) same <- same | (is.finite(x) & is.finite(y) & abs(x - y) <= column_tolerance[[cn]] * abs(y))
         } else same <- (is.na(x) & is.na(y)) | (!is.na(x) & !is.na(y) & as.character(x) == as.character(y))
         same[is.na(same)] <- FALSE
         if (!all(same)) bad <- c(bad, sprintf("column '%s': %d of %d values differ (first at row %d: yours %s, expected %s)",
                                                cn, sum(!same), length(same), which(!same)[1], x[which(!same)[1]], y[which(!same)[1]]))
       }
       if (length(bad)) { status <- "DIFFERENT"; detail <- paste(bad, collapse = "; ") }
-      else { status <- "equal (tolerance)"; detail <- sprintf("%d rows; numbers agree within %g", nrow(a), tolerance) }
+      else { status <- "equal (tolerance)"; detail <- sprintf("%d rows; numbers agree within %g", nrow(a), tolerance)
+        if (length(column_tolerance)) detail <- paste0(detail, sprintf(" (%s: %g)", paste(names(column_tolerance), collapse = ", "), max(column_tolerance)))
+        if (length(not_compared)) detail <- paste0(detail, "; not compared: ", paste(not_compared, collapse = ", ")) }
     }
   }
   .check_log$rows[[name]] <- data.frame(table = name, result = status, detail = detail)
