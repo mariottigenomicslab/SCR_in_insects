@@ -20,8 +20,7 @@ To make one group of figures (from `SCR_insects_paper/`):
 For Figures 1, 2 and 4, each panel is also saved alone as a PDF, with the numbers it shows (`.tsv`), in
 `results/7_figures/main/individual_panels/`.
 
-**How it was checked:** the figures were compared with those of the paper (`../../verification/verification_main_figures_V06.tsv` and
-`verification_step7_*.tsv`). Some of these files use older figure numbers.
+**How it was checked:** the figures were compared with those of the paper.
 
 ## Supplementary figures: what each shows and what to check
 

@@ -46,8 +46,8 @@ if (ANALYSIS == "V05") {   # the V05 step-2 tables are not part of the release; 
     INPUTS[[n]] <- sub(paste0("^", WP), V5, INPUTS[[n]])
 }
 if (ANALYSIS == "V06") {
-  # Step-2 outputs: from this release's step 2 when it has been run (results/2_riboseq_processing; verified identical,
-  # ../verification/verification_step2_V06.tsv), otherwise from the shipped copy in 1_input_data/source (identical).
+  # Step-2 outputs: from this release's step 2 when it has been run (results/2_riboseq_processing),
+  # otherwise from the shipped copy in 1_input_data/source (identical).
   S2 <- file.path(Sys.getenv("SCR_RESULTS", "results"), "2_riboseq_processing")
   if (dir.exists(S2) && !file.exists(file.path(S2, "c08", "SCR_supported_reads_all_genes.tsv")))
     stop("step 2 was started but not finished in ", S2, ": rename or remove that folder, then run step 2 again")

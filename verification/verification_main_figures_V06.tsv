@@ -1,8 +1,0 @@
-item	release	reference (used by paper r15)	status
-Figure 1 page (150 dpi)	results/7_figures/main/Figure1.png	results/figures/reference_layout/previews/Figure1_V06_unique_without_Chen_r2.png	IDENTICAL pixels
-Figure 2 page (150 dpi)	results/7_figures/main/Figure2.png	results/figures/reference_layout/previews/Figure2_V06_unique_without_Chen.png	IDENTICAL pixels
-Figure 4 page (150 dpi)	results/7_figures/main/Figure4.png	results/figures/reference_layout/previews/Figure4_V06_unique_without_Chen.png	IDENTICAL pixels
-Figure 1 panel data	8 tsv	results/versions/V06_unique_without_Chen_r2/figures/individual_panels/Figure1	IDENTICAL 8/8
-Figure 2 panel data	20 tsv	same, Figure2	IDENTICAL 20/20
-Figure 4 panel data	11 tsv	same, Figure4	IDENTICAL 11/11
-settings	FIG_REVISION_FIXES=0	-	r15 figures were built WITHOUT the later text-size fixes (Confirmed by identity)

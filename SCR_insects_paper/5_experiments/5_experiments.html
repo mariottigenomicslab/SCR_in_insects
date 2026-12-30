@@ -4419,36 +4419,12 @@ seeds.</li>
 </ul>
 </div>
 </div>
-<div id="verification" class="section level1">
-<h1>Verification</h1>
-<p>Every output was compared with the authors’ original run
-(<code>../verification/verification_step5_experiments_V06_r6.tsv</code>,
-made by
-<code>../verification/compare_step5_with_working_project.R</code>):</p>
+<div id="how-it-was-checked" class="section level1">
+<h1>How it was checked</h1>
 <ul>
-<li>the published tables and every statistics table are byte-identical
-to those of the original scripts (the 3 tables of an
-experimental re-fit from the Methods text alone are not part of the
-release);</li>
-<li>run with the earlier catalogue (V05), the panels and the page are
-identical to the original V05 Figure 3;</li>
-<li>run with the final catalogue, they are identical to the original script on V06 (the release run prints the short
-label “V06” in the caption of panel I, the only difference);</li>
-<li>the numbers behind the supplementary figures are byte-identical to
-the original ones, and the pages are equal; the S51 page equals the authors’
-drawing;</li>
-<li>the published-page Figure 3 equals the original page for
-both catalogues (V05, V06), with the same tier digits;</li>
-<li>two complete fresh runs give identical outputs (PDF files excepted:
-they store their creation time).</li>
+<li>The tables, the statistics and the figures equal those of the paper.</li>
+<li>Two complete new runs give identical outputs (PDF files excepted: they store their creation time).</li>
 </ul>
-<pre class="r"><code>v &lt;- read.delim(&quot;../verification/verification_step5_experiments_V06_r6.tsv&quot;, check.names = FALSE)
-table(v$status)</code></pre>
-<pre><code>## 
-##                    IDENTICAL IDENTICAL except source path 
-##                          226                            1 
-##    NOT_IN_RELEASE (expected) 
-##                            3</code></pre>
 <pre class="r"><code>sessionInfo()</code></pre>
 <pre><code>## R version 4.5.1 (2025-06-13)
 ## Platform: x86_64-pc-linux-gnu

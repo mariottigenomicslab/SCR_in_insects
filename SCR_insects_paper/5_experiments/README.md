@@ -29,5 +29,4 @@ selected hits (`T7_curation.tsv`). File names keep the table numbers of the prep
 `T7` is T6. The RT-qPCR values of Figure 6 come with the downloaded data
 (`1_input_data/source/data/inputs/rtqpcr/`).
 
-**How it was checked:** the numbers and tables equal those of the paper
-(`../../verification/verification_step5_experiments_V06_r6.tsv`, 230 comparisons).
+**How it was checked:** the numbers and tables equal those of the paper.

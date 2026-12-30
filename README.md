@@ -143,7 +143,6 @@ were tested there into an empty folder. The installation on a different computer
 | `DATA_AVAILABILITY.md`, `data_manifest.tsv` | where all data come from |
 | `REPRODUCIBILITY.md` | what can be reproduced, what was tested, what cannot be reproduced |
 | `THIRD_PARTY.md` | data and images of others |
-| `verification/` | the authors' own comparisons |
 
 Scripts and output folders use the figure numbers of the paper. Some data files keep earlier numbers in their names.
 

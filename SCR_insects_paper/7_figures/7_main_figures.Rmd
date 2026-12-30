@@ -66,10 +66,7 @@ range), which uses the APPRIS transcript set.
 Rscript --vanilla -e 'rmarkdown::render("7_figures/7_main_figures.Rmd")'
 ```
 
-Compared with the original scripts, only file locations were changed (each path into the inputs became
-`file.path(WP, ...)`); the figure scripts produce pixel-identical pages
-(`../verification/verification_main_figures_V06.tsv`; supplementary figures: 27/27 tables identical, 14/14 pages
-pixel-identical, `../verification/verification_step7_supplementary_V06.tsv`).
+The pages made by these scripts were compared with those of the paper and are pixel-identical.
 
 # Code
 

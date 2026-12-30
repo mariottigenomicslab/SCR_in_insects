@@ -36,4 +36,4 @@ The second command needs the aligned reads (BAM files) of all libraries. They ar
 - Four libraries that had been deposited twice are left out.
 - The nine libraries of GSE99920 (RNase T1) are left out. This leaves 67 libraries from 8 datasets.
 
-**How it was checked:** the results equal those of the paper (`../../verification/verification_step2_V06.tsv`).
+**How it was checked:** the results equal those of the paper.
