@@ -2,7 +2,8 @@
 
 **Short version.** From the shipped data you can recompute the gene list, the scores, the tiers and most figures.
 The step from raw reads was tested for one library only, and two results cannot be regenerated.
-**All tests so far were done on the authors' own server. Nobody has yet reproduced the results on another computer.**
+**The detailed comparisons were done on the authors' own server. On a second computer the whole pipeline ran to the end and gave the same numbers
+of figures, genes and genes per tier; the tables were not compared there cell by cell.**
 
 ## Five levels
 
@@ -19,13 +20,14 @@ check for each figure, table and main number.
 
 ## What was tested
 
-All tests were done in December 2026 on the authors' server (Linux, R 4.5.1). The tables and figure pages were compared with the paper using an
+Unless the table says otherwise, the tests were done in December 2026 on the authors' server (Linux, R 4.5.1). The tables and figure pages were compared with the paper using an
 earlier version of the code. The current version was run twice, and the two runs were compared with each other.
 
 | Test | Result |
 |---|---|
 | Whole pipeline as an outside reader: code from GitHub, data from Zenodo, `run_all.sh 4` | finished without error in 100 min; 2,377 genes; tiers 295, 704, 946 and 432; all 58 figures |
-| The same run compared with the run of the day before | same numbers. Of 57 page images, 48 are identical and 9 differ only in the font |
+| Whole pipeline on a second computer (30 December; Ubuntu 26.04, 16 cores, 30 GB of memory, R 4.5.1 from conda-forge), `run_all.sh 8` | finished in about 1 hour, plus about 20 min of installation, after missing programs were added (GLPK, pdftk, inkscape); 58 figures; 2,377 genes; tiers 295, 704, 946 and 432. Only these counts were compared |
+| The run on the authors' server compared with the run of the day before | same numbers. Of 57 page images, 48 are identical and 9 differ only in the font |
 | The seven step notebooks of `SCR_insects_paper/` | all 7 run |
 | One Ribo-seq library from raw reads to P-site counts (`0_upstream_processing/riboseq_reads/`) | 27,474 + 2,247 regions identical at every nucleotide |
 | All 24 figure notebooks | 24 of 24 agree with the paper's numbers |
@@ -43,8 +45,9 @@ earlier version of the code. The current version was run twice, and the two runs
 
 ## What was not tested
 
-- any computer other than the authors' server;
-- the complete installation on a new computer: the package lists of route B were installed into an empty library and work (see below), but not on another machine;
+- the values in the tables and figures on a computer other than the authors' server: only the counts above were compared;
+- the `apt` command of the README on a new computer: on the second computer the programs were installed in another way, without administrator rights;
+- route A (the figure notebooks in RStudio) on another computer;
 - Windows and macOS;
 - starting from raw or aligned reads (BAM files) for all libraries: only one library was tested.
 

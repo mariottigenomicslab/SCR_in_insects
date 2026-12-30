@@ -10,6 +10,17 @@ set -euo pipefail
 cd "$(dirname "$0")"
 CORES=${1:-4}; [[ $CORES =~ ^[1-9][0-9]*$ ]] || { echo "STOP: cores must be a positive number, not '$CORES'" >&2; exit 1; }
 [ ! -f config/local.env ] || . config/local.env
+# Check all programs now, not after half an hour of work
+missing=0
+need() { command -v "$1" >/dev/null 2>&1 || { echo "MISSING: $1 ($2)" >&2; missing=1; }; }
+need Rscript                 "install R 4.5, https://cran.r-project.org"
+need "${PYTHON:-python3}"    "type: conda activate scr"
+need "${RNAFOLD:-RNAfold}"   "type: conda activate scr"
+need gs                      "Ubuntu package ghostscript"
+need pdftk                   "Ubuntu package pdftk"
+need inkscape                "Ubuntu package inkscape"
+for p in pdftoppm pdftocairo pdfinfo; do need $p "Ubuntu package poppler-utils"; done
+[ $missing = 0 ] || { echo "STOP: install the programs listed above (README.md, route B, point B), then start again" >&2; exit 1; }
 . config/results_folder.sh
 mkdir -p "$RES/logs"; export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 step4() { local s l

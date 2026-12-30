@@ -68,10 +68,12 @@ cd SCR_in_insects
 sudo apt install git curl ghostscript pdftk poppler-utils inkscape pandoc \
   build-essential gfortran cmake libcurl4-openssl-dev libssl-dev libxml2-dev \
   libicu-dev libfontconfig1-dev libfreetype6-dev libharfbuzz-dev libfribidi-dev \
-  libpng-dev libtiff-dev libjpeg-dev zlib1g-dev libblas-dev liblapack-dev
+  libpng-dev libtiff-dev libjpeg-dev zlib1g-dev libblas-dev liblapack-dev libglpk-dev
 conda env create -f SCR_insects_paper/config/python_route_b.yml
 conda activate scr
 ```
+
+If you use micromamba instead of conda, type `micromamba` in place of `conda` in all commands.
 
 **C. Install the R packages.** They go into their own folder and do not change your other R packages. This can take an hour.
 
@@ -121,7 +123,9 @@ bash run_all.sh 4
 | What you see | What to do |
 |---|---|
 | The run was interrupted | Start it again, as shown above for a new terminal. Finished steps are skipped. |
-| `STOP: step ... is not complete` | The step was cut short. Rename the folder named in the message, then start again. |
+| `STOP: step ... is not complete` | The step was cut short. Rename the folder named in the message, then start again. The whole step is repeated (up to 30 minutes); the other finished steps are skipped. |
+| `MISSING: ...` and `STOP: install the programs listed above` | Install the programs in the list (point B), then start again. |
+| `libglpk.so.40: cannot open shared object file` (in point C) | Type `sudo apt install libglpk-dev`, then repeat point C. |
 | `STOP: ... computed_unpacked exists but was not checked completely` | Delete the folder `SCR_insects_paper/1_input_data/computed_unpacked`, then start again. |
 | `FAILED: see ... .log` | Open that file. The last lines tell what is missing. |
 | `there is no package called ...` (in a `.log` file) | Start again as shown above for a new terminal. If it does not help, repeat point C. |
@@ -129,7 +133,9 @@ bash run_all.sh 4
 | The text in the figures looks a little different | The font Arial is not installed. The data are the same. |
 
 **What was tested.** The analysis was run from the public files on the authors' server. The R and Python installations of points B and C
-were tested there into an empty folder. The installation on a different computer has not been tested yet.
+were tested there into an empty folder. The analysis was also run on a second computer (Ubuntu 26.04, 16 cores, 30 GB of memory): it gave the same
+numbers of figures, genes and genes per tier. There the programs were installed without administrator rights, so the `apt` command of point B
+itself has not been tested on a new computer.
 
 ## Where is what?
 
