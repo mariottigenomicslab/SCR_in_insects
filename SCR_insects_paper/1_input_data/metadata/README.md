@@ -36,9 +36,8 @@ files, not the workbook.
 
 1. Reads were processed with DiMSum 1.3, stages 3-5 (`dimsum_my_screen.sh`): vsearch read merging (min overlap 10,
    min quality 10), variant = full insert sequence. Adapters: 5' `GAAGAAAACCCCGGTCCGGATATC`, 3' `GCGGCCGCAGAGGGCAGAGGAAGTCT`.
-2. The merged table `dimsum_diseasePTC_variant_data_merge.RData` is loaded by `myscreening_toledano_approach.R`
-   (authors), upper-cased, and matched by exact sequence to the library design. DiMSum sample names:
-   TAAA = ultra-low fraction, Low, Medium, TTC = high fraction, Untreated = unsorted; suffix 01/02 = replicate.
+2. The merged table of DiMSum (`..._variant_data_merge.RData`) is loaded by `myscreening_toledano_approach.R`
+   (authors), upper-cased, and matched by exact sequence to the library design. In the sample names, 01 and 02 are the replicates.
 3. `plasmid` counts come from the sequencing provider's table `U103WRZZG0-2NGS_result.csv`, matched by sequence.
 4. `final_score` was merged from the 2024 machine-learning table `three_models_joint_Jungreis_with_col_names_version2.tsv`.
 

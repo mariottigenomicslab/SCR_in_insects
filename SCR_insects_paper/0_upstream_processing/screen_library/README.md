@@ -55,21 +55,23 @@ for run in $(seq 18399508 18399517); do
 done
 ```
 
-| Fraction | Replicate 1 | Replicate 2 | Name in DiMSum |
-|---|---|---|---|
-| ultralow | ERR18399508 | ERR18399512 | `TAAA` |
-| low | ERR18399509 | ERR18399513 | `Low` |
-| medium | ERR18399510 | ERR18399514 | `Medium` |
-| high | ERR18399511 | ERR18399515 | `TTC` |
-| unsorted | ERR18399516 | ERR18399517 | `Untreated` |
+| Fraction | Replicate 1 | Replicate 2 |
+|---|---|---|
+| ultralow | ERR18399508 | ERR18399512 |
+| low | ERR18399509 | ERR18399513 |
+| medium | ERR18399510 | ERR18399514 |
+| high | ERR18399511 | ERR18399515 |
+| unsorted | ERR18399516 | ERR18399517 |
 
 These reads still contain the adapters, so the script starts at stage 1 of DiMSum; stage 2 removes the adapters. If your reads
 are already trimmed by DiMSum, write `START_STAGE=3` before the command.
 
 **The two other input files are in this folder:**
 
-- `design_table.tsv`: which read files belong to which sample;
-- `insert_sequences.tsv.gz`: the 10,027 different insert sequences that DiMSum looks for.
+- `design_table.tsv`: which read files belong to which sample. The samples have the same names as in the table of counts
+  (`ultralow01` = fraction ultralow, replicate 1);
+- `insert_sequences.tsv.gz`: the 10,027 insert sequences that DiMSum looks for. The library has 10,029 inserts; two of them contain
+  unknown bases (N), so they cannot be counted.
 
 ## What happens next
 
