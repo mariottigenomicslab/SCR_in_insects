@@ -2666,7 +2666,7 @@ wt(bind_rows(lapply(names(s37c), function(p) { s &lt;- s37c[[p]]; x &lt;- rw[[s[
   k &lt;- ok(x, y) &amp; !(as.logical(s[3]) &amp; nach)
   cor_row(x[k], y[k], ifelse(as.logical(s[3]), &quot;excl. nAChRalpha1&quot;, &quot;all&quot;), paste0(&quot;panel &quot;, p, &quot;: &quot;, s[1], &quot; vs &quot;, s[2]))
 })), &quot;S49_correlations.tsv&quot;)
-# panel B (S57, user 2026-12-23): three cell lines, tested as Fig. 6A. Wells / mean sense Rluc; per experiment, wells of a
+# panel B (S57): three cell lines, tested as Fig. 6A. Wells / mean sense Rluc; per experiment, wells of a
 # variant are averaged on log2 and stop is compared with FS; experiments lacking either are dropped; contrasts are averaged
 # per construct pair (symbol x ATG_mutated); paired Wilcoxon signed-rank test on one value per pair. HEK293 / S2 wells are
 # those of Fig. 6A (panelA_wells.tsv); C2C12 (one experiment, not in Fig. 6A) excludes nAChRalpha1, as before.

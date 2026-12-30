@@ -107,7 +107,7 @@ panel_B <- function() {
     if (blocked(base)) rect_pt(right - wdt - 0.8, base - 5.0, wdt + 1.2, 6.0, fill = "white", alpha = 0.85)   # no free row: label box
     text_pt(lbl, right, base, 6, hjust = 1)
   }
-  if (US) {                                        # legend redrawn as one row of three keys (user 2026-12-16), Arial 6 (minimum
+  if (US) {                                        # legend redrawn as one row of three keys, Arial 6 (minimum
     mask(357.5, 447.5, 79.3, 88.3)                 # allowed); the base layer's 2-key legend (x 360-445, baseline 86.4) is masked
     em <- c("Conserved SCR" = 7.224, "Other" = 2.501, "Ultrastop" = 4.001)   # Arial advance widths (em)
     fs <- 6; bx <- 4.2; gb <- 0.9; gi <- 2.8; bl <- 86.4

@@ -105,7 +105,7 @@ draw_fig <- function() {
   bar <- function(t, v, lo, hi, fill) { f <- pmin(pmax((v - lo) / (hi - lo), 0), 1); ok <- which(!is.na(f) & f > 0); grid.rect(u(rep(t[1], length(ok))), u(y_top[ok]), u(f[ok] * t[2]), u(RH * .92), just = c("left", "top"), gp = gpar(fill = if (length(fill) > 1) fill[ok] else fill, col = NA)) }
   for (t in trk) for (k in 1:NK) rect(t[1], K0[k], t[2], K1[k] - K0[k], "#FBFBFB", "grey75", .25)
   i <- which(gg$conserved); grid.rect(u(rep(trk$cons[1], length(i))), u(y_top[i]), u(trk$cons[2]), u(RH), just = c("left", "top"), gp = gpar(fill = "darkgreen", col = NA))
-  i <- which(three); grid.rect(u(rep(trk$three[1], length(i))), u(y_top[i]), u(trk$three[2]), u(RH), just = c("left", "top"), gp = gpar(fill = "#93251E", col = NA))   # same dark red as the header (user 2026-12-17; v1 was black)
+  i <- which(three); grid.rect(u(rep(trk$three[1], length(i))), u(y_top[i]), u(trk$three[2]), u(RH), just = c("left", "top"), gp = gpar(fill = "#93251E", col = NA))   # same dark red as the header (v1 was black)
   sc <- c("#D0D0D0", "#333333", "#0066FF"); i <- which(!is.na(scr_st)); grid.rect(u(rep(trk$scr[1], length(i))), u(y_top[i]), u(trk$scr[2]), u(RH), just = c("left", "top"), gp = gpar(fill = sc[scr_st[i]], col = NA))
   llen <- log10(len + .01); lmax <- max(llen, na.rm = TRUE)
   bar(trk$score, score, 8, 15, ifelse(score >= 12, "#5E3C99", "#B2ABD2"));   # v1 style: dark purple = tier 1 (>= 12), light = tier 2

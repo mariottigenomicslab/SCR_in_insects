@@ -21,7 +21,7 @@
 # Usage: Rscript --vanilla workflow/figures/suppl/s19_s20_feature_distributions_page.R <run_dir> <ultrastop_features.tsv> <S03_importance_sorted.tsv> <out_dir> <tag>
 # Outputs (never overwritten): S19_<tag>.pdf/.png, S20_<tag>.pdf/.png, S19_S20_group_sizes.tsv, S19_S20_medians.tsv
 # =============================================================================
-# Text >= 8 pt at print size (user requirement 2026-12-03): print width 6.7 in, canvas 10 in -> minimum 11.9 pt on the canvas.
+# Text >= 8 pt at print size: print width 6.7 in, canvas 10 in -> minimum 11.9 pt on the canvas.
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(stringr) })
 args <- commandArgs(TRUE); stopifnot(length(args) == 5)
 run <- args[1]; us_file <- args[2]; imp_file <- args[3]; out <- args[4]; tag <- args[5]

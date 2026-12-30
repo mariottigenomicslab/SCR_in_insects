@@ -6,7 +6,7 @@
 #   - genes of interest at their heatmap rows: gene list of the original code (fig5_upstream_clustering.R l.1432/1456),
 #     colour and screening markers (o validated, x dismissed) from output/fig5_screening_status.tsv
 #   - GO enrichment per cluster: the version's own enrichGO result (fig5_upstream_clustering.R: BP, universe = expressed
-#     genes, p/q < 0.05, terms with identical gene sets collapsed), the TOP N terms by adjusted p (user 2026-12-03: top 3;
+#     genes, p/q < 0.05, terms with identical gene sets collapsed), the TOP N terms by adjusted p (top 3;
 #     the published figure shows 3 terms hand-picked from 6), bracket to the cluster band
 # NOT generated: the red "Cluster interpretation" inset (an interpretation of the v1 clusters, to be written by the authors).
 # Row order = the heatmap's (same recovery as fig5_annotation_tracks.R: hclust ward.D2 + ComplexHeatmap row_split = 8);

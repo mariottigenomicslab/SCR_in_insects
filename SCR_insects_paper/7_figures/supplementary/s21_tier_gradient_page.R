@@ -23,7 +23,7 @@
 # Outputs (never overwritten: the script stops if <out_dir>/S21_<tag>.pdf exists):
 #   S21_<tag>.pdf/.png page; S21_AD.pdf, S21_EH.pdf notebook-size parts; S21_*_data.tsv plotted data; S21_numbers.tsv
 # =============================================================================
-# Text >= 8 pt at print size (user requirement 2026-12-03): print width 6.7 in, canvas 17 in -> minimum 20.3 pt on the canvas.
+# Text >= 8 pt at print size: print width 6.7 in, canvas 17 in -> minimum 20.3 pt on the canvas.
 suppressPackageStartupMessages({
   library(dplyr); library(tidyr); library(ggplot2); library(ggsignif); library(ggnewscale)
   library(patchwork); library(gridExtra); library(grid)
@@ -107,12 +107,12 @@ make_violin <- function(dat, y, ylab, panel, cap = NA) {
     geom_boxplot(fill = NA, width = 0.5, outlier.shape = NA, linewidth = 0.8, color = "black") +
     scale_fill_manual(values = tier_cols, guide = "none") + scale_color_manual(values = tier_cols, guide = "none") + labs(x = NULL, y = ylab) + ct +
     theme(legend.position = "none")
-  # brackets sit above the data, widely spaced; the axis is extended so that no label is cut off (user 2026-12-07)
+  # brackets sit above the data, widely spaced; the axis is extended so that no label is cut off
   r <- range(dtrim[[y]], na.rm = TRUE); if (!is.na(cap)) { r[2] <- cap   # violin tails above cap are masked (view only)
     bp <- bp + annotate("rect", xmin = -Inf, xmax = Inf, ymin = cap, ymax = Inf, fill = "white") }
   span <- diff(r); ypos <- r[2] + span * (0.12 + 0.14 * (seq_along(comps) - 1))
   # asterisks sit high in their text box: lowered so they sit just above their own bracket without touching it
-  # (vjust 0.45, user 2026-12-09; was 0.1, which left them touching the next bracket up); "NS" letters stay just above it
+  # (vjust 0.45; was 0.1, which left them touching the next bracket up); "NS" letters stay just above it
   ns <- sapply(comps, function(cp) wilcox.test(dtrim[[y]][dtrim$final_score_group == cp[1]], dtrim[[y]][dtrim$final_score_group == cp[2]])$p.value >= 0.05)
   for (k in list(list(i = which(!ns), vj = 0.45), list(i = which(ns), vj = -0.15))) if (length(k$i))
     bp <- bp + geom_signif(comparisons = comps[k$i], map_signif_level = stars, y_position = ypos[k$i], test = wilcox.test, tip_length = 0.008,

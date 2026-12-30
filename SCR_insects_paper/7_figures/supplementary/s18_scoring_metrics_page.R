@@ -16,7 +16,7 @@
 # Usage: Rscript --vanilla workflow/figures/suppl/s18_scoring_metrics_page.R <run_dir> <out_dir> <tag>
 # Outputs (never overwritten): S18_<tag>.pdf/.png, S18_data.tsv, S18_medians.tsv, S18_numbers.tsv, S18_sessionInfo.txt
 # =============================================================================
-# Text >= 8 pt at print size (user requirement 2026-12-03): print width 6.7 in, canvas 12 in -> minimum 14.3 pt on the canvas.
+# Text >= 8 pt at print size: print width 6.7 in, canvas 12 in -> minimum 14.3 pt on the canvas.
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(ggsignif); library(ggnewscale); library(gridExtra) })
 pdf(NULL)   # ggplotGrob/arrangeGrob need a device; without this R writes a stray Rplots.pdf
 args <- commandArgs(TRUE); stopifnot(length(args) == 3); run <- args[1]; out <- args[2]; tag <- args[3]

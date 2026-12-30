@@ -16,7 +16,7 @@
 # Usage: Rscript --vanilla workflow/figures/suppl/s04_feature_importance_page.R <models.rds> <out_dir> <tag> <model_set_label> [A|B]
 # Outputs (never overwritten): S04A_<tag>.pdf/.png, S04_importance_sorted.tsv (ranking for S6/S7), S04_sessionInfo.txt
 # =============================================================================
-# Text >= 8 pt at print size (user requirement 2026-12-03): print width 3.35 in, canvas 5.2 in -> minimum 12.4 pt (feature labels 12.5 pt = 8.1 pt) on the canvas.
+# Text >= 8 pt at print size: print width 3.35 in, canvas 5.2 in -> minimum 12.4 pt (feature labels 12.5 pt = 8.1 pt) on the canvas.
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(stringr); library(caret); library(gbm); library(nnet) })
 args <- commandArgs(TRUE); stopifnot(length(args) %in% 4:5); mf <- args[1]; out <- args[2]; tag <- args[3]; mlab <- args[4]
 PANEL <- if (length(args) == 5) args[5] else "A"   # "B" = imputation-indicator sensitivity models (S3B)

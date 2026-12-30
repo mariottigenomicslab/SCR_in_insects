@@ -39,7 +39,7 @@ ultra_tids <- unique(us_tab$transcript_id)
 if (ULTRA_RULE == "v1_nonzero" && "SCR_status" %in% names(us_tab)) ultra_tids <- setdiff(ultra_tids, us_tab$transcript_id[us_tab$SCR_status == "YES"])
 prec <- read.delim(file.path(run, "c06_scoring/tier_precision_T5.tsv"), stringsAsFactors = FALSE)
 
-# Score scale: published 15-point score (tiers >= 12 / 8 / 4) or the revised R2 score (decision S13; 3 + number of
+# Score scale: published 15-point score (tiers >= 12 / 8 / 4) or the revised R2 score (3 + number of
 # evidence axes, tiers taken from the scored table). Tier boundaries are derived from the table so both work.
 revised <- "score_max" %in% names(scored) || any(grepl("^ax_.*_score$", names(scored)))   # R2 / R3 (S13, S14)
 SCORE_MAX <- if ("score_max" %in% names(scored)) scored$score_max[1] else if (revised) 3 + sum(grepl("^ax_.*_score$", names(scored))) else 15

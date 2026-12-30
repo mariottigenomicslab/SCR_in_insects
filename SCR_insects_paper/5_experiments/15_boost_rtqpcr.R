@@ -3,7 +3,7 @@
 # the project library) and input/output paths. Input: data/inputs/rtqpcr/HEK_vs_S2_per_replicate.csv
 # Output: <out_dir>.
 # Usage: Rscript --vanilla 15_boost_rtqpcr.R <HEK_vs_S2_per_replicate.csv> <rtqpcr_original/SCR_boost_luc_vs_mRNA_paired.R> <out_dir>
-# Methodological change (author decision 2026-12-11): mRNA = 2^(Cq_GFP - Cq_Rluc), normalised to the co-transfected
+# Methodological change: mRNA = 2^(Cq_GFP - Cq_Rluc), normalised to the co-transfected
 # GFP transfection control only (script as found also divided by the reference genes).
 suppressPackageStartupMessages({library(dplyr); library(tidyr); library(stringr); library(ggplot2); library(tibble); library(patchwork)})
 read_csv  <- function(f, col_types = NULL) read.csv(f, colClasses = c(construct = "character"))

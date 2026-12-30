@@ -18,7 +18,7 @@
 # Usage: [S08_UNIVERSE=all|catalogue] Rscript --vanilla workflow/figures/suppl/s08_venn_page.R <run_dir> <out_dir> <tag>
 # Outputs (never overwritten): S08_<tag>.pdf/.png, S08_numbers.tsv, S08_sessionInfo.txt
 # =============================================================================
-# Text >= 8 pt at print size (user requirement 2026-12-03): print width 5.5 in, canvas 10 in -> minimum 14.5 pt on the canvas.
+# Text >= 8 pt at print size: print width 5.5 in, canvas 10 in -> minimum 14.5 pt on the canvas.
 WP <- Sys.getenv("SCR_WP", "1_input_data/source")   # input mirror (see config/paths.sh)
 suppressPackageStartupMessages({ library(dplyr); library(ggplot2); library(ggvenn); library(patchwork) })
 args <- commandArgs(TRUE); stopifnot(length(args) == 3); run <- args[1]; out <- args[2]; tag <- args[3]
@@ -41,7 +41,7 @@ bg <- unique(read.delim(file.path(WP, "data/inputs/curated_repo/tables/CDS_trans
 # Dunn et al.); only the Fisher tests are done within the genes that could enter the catalogue, i.e. genes of the ML matrix that pass the
 # catalogue rule of the paper (mean canonical-CDS Ribo-Seq density >= 1e-3; conserved SCR genes exempt, conserved =
 # the pipeline label Jungreis_detected_Ribo_detected == YES of the ML matrix). C-D deliberately draw the PUBLISHED lists
-# (Jungreis 2016: 327 genes; Dunn), since they compare papers; the pipeline conserved set was updated later (user 2026-12-16). The Jungreis and
+# (Jungreis 2016: 327 genes; Dunn), since they compare papers; the pipeline conserved set was updated later. The Jungreis and
 # Dunn lists are intersected with it inside fisher_ov() only, and the Fisher background is the universe; the current-study sets lie inside it.
 UNIV <- Sys.getenv("S08_UNIVERSE", "all"); stopifnot(UNIV %in% c("all", "catalogue"))
 if (UNIV == "catalogue") {

@@ -12,7 +12,7 @@
 #   MIN_CODONS env S31_MIN_CODONS, default 30 = the published figure (faithful reproduction). The notebook code and the
 #            v1 Methods say 20, but only 30 reproduces the published S31: frame-0 medians (non SCR -455 vs ~-450
 #            published; 20 gives -355) and all 45 readable stars (20 gives 7 mismatches, e.g. frame 0 tier 3 *** vs *).
-#            User decision 2026-12-04: keep 30 (= published) and correct the Methods text. S31_MIN_CODONS=20 gives the
+#            The paper uses 30. S31_MIN_CODONS=20 gives the
 #            notebook's final-code variant.
 #   groups   T3 rows with >= 1 model: conserved = Jungreis_predicted TRUE, otherwise tier (published 15-point score
 #            12/8/4, or the T3 tier_group when the table carries score_max); transcripts not in T3 = non SCR.

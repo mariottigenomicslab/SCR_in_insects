@@ -121,7 +121,7 @@ p14 <- (schem / (sc14("5'UTR", 0.022) / (sc14("CDS", 0.022) + labs(y = "local wi
   plot_layout(heights = c(0.11, 1)) + plot_annotation(tag_levels = list(c("A", "B")), caption = "whole region (median density)",
   theme = theme(plot.caption = element_text(hjust = 0.5, size = 14))) & theme(plot.tag = element_text(size = 18, face = "bold"))
 # taller canvas (9 x 12.5 in, was 9 x 9; schematic share 0.11, was 0.16, so A keeps its size): taller scatter panels
-# (user 2026-12-09, layout only); 12.5 in prints at 9.3 in for a 6.7 in width, within the A4 text area
+# (layout only); 12.5 in prints at 9.3 in for a 6.7 in width, within the A4 text area
 ggsave(pages[2], p14, width = 9, height = 12.5, device = cairo_pdf)
 ggsave(sub("\\.pdf$", ".png", pages[2]), p14, width = 9, height = 12.5, dpi = 150)
 

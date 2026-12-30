@@ -33,7 +33,7 @@ on the read length and the library. We then count P-sites at every nucleotide of
 **control region** after that second stop. If ribosomes read through, the extension carries footprints and the control
 region does not.
 
-**Choices of the final analysis** (Methods; decisions S5, S24):
+**Choices of the final analysis** (Methods):
 
 - only **uniquely mapped reads** (a read that maps equally well to several places in the genome is not used), and
   "reads per million" are computed from uniquely mapped reads as well;

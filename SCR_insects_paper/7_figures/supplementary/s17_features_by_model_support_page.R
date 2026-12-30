@@ -20,7 +20,7 @@
 #   V05 S17 shows the raw CDS Gini, consistent with the model)
 # Outputs (never overwritten): S17_<tag>.pdf/.png, S17_data.tsv, S17_numbers.tsv, S17_sessionInfo.txt
 # =============================================================================
-# Text >= 8 pt at print size (user requirement 2026-12-03): print width 6.7 in, canvas 10 in -> minimum 11.9 pt on the canvas.
+# Text >= 8 pt at print size: print width 6.7 in, canvas 10 in -> minimum 11.9 pt on the canvas.
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(patchwork) })
 args <- commandArgs(TRUE); stopifnot(length(args) %in% 3:4); run <- args[1]; out <- args[2]; tag <- args[3]
 CDS_GINI <- if (length(args) == 4) args[4] else "table"; stopifnot(CDS_GINI %in% c("table", "raw"))

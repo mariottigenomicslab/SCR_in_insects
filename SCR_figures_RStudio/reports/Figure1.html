@@ -3274,7 +3274,7 @@ and the list of conserved SCR genes</h3>
 <pre class="r"><code>extension_gtf &lt;- read.table(input_file(&quot;extension_lengths_annotation.gtf&quot;), quote = &quot;\&quot;&quot;, comment.char = &quot;&quot;, stringsAsFactors = FALSE)
 colnames(extension_gtf)[16] &lt;- &quot;second_orf_length&quot;; colnames(extension_gtf)[13] &lt;- &quot;cds_id&quot;
 extension_gtf &lt;- extension_gtf %&gt;% separate(cds_id, c(&quot;transcript_id&quot;, &quot;trash1&quot;, &quot;trash2&quot;), sep = &quot;_&quot;)
-# annotated length after trimming + the 6 nt trimmed at the ends, summed over the pieces of each transcript (decision S16)
+# annotated length after trimming + the 6 nt trimmed at the ends, summed over the pieces of each transcript
 extension_lengths &lt;- extension_gtf %&gt;% group_by(transcript_id) %&gt;% summarise(length = sum(second_orf_length) + 6)
 save_table(extension_lengths, &quot;extension_lengths.tsv&quot;, raw = TRUE); check_table(&quot;extension_lengths.tsv&quot;)</code></pre>
 <pre><code>✔ extension_lengths.tsv : identical - 12832 rows </code></pre>

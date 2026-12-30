@@ -112,7 +112,7 @@ dotrow <- function(pos) {
     facet_grid(. ~ metric) + theme_void() +
     theme(strip.text = element_blank(), panel.spacing = unit(0.15, "lines"), plot.margin = margin(0, 5.5, 0, 22))
 }
-# interpretive labels under the columns, carried over from the published page (user annotations; NOT re-derived here;
+# interpretive labels under the columns, carried over from the published page (authors' annotations; NOT re-derived here;
 # check them against S30_consensus_bias.tsv / S30_trend_glm.tsv). Keys = position numbers.
 # The labels are the authors' own annotation of changes associated with tier 1 (keep the original
 # labels; a relabelling derived from the all-group bias/gradient tests was rejected).

@@ -82,7 +82,7 @@ number_rows <- list(); record_number <- function(panel, item, value) number_rows
 - `CDS_transcriptID_geneID_gene_symbol_length_Jungreis2016.tsv`: all annotated transcripts (column 2 = gene).
 - `ml_matrix.tsv`: the machine-learning matrix (one row per gene); used only to define the background of the Fisher
   tests: the genes that could enter the catalogue, i.e. mean canonical-CDS Ribo-Seq density (`mean_coverage_main`)
-  >= 1e-3, or conserved SCR (`Jungreis_detected_Ribo_detected` = YES), the catalogue rule (authors' decision 2026-12-16).
+  >= 1e-3, or conserved SCR (`Jungreis_detected_Ribo_detected` = YES), the catalogue rule.
   The Venn diagrams still draw the full published lists; only the Fisher tests are restricted to this background.
 
 ```{r data}

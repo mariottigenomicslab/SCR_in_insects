@@ -36,7 +36,7 @@ fwrite(desc, file.path(OUT, "tables", "k2k6_cluster_summary.tsv"), sep = "\t")
 ro <- unlist(lapply(names(ids), function(b) ids[[b]][order.dendrogram(as.dendrogram(hcr[[b]]))]))
 fwrite(data.table(row = seq_along(ro), gene_ID = ro, symbol = gg$symbol[match(ro, gg$gene_ID)], block = ifelse(ro %in% ids$broad, "broad", "restricted"), cluster = paste0("C", all_cl[ro])), file.path(OUT, "tables", "k2k6_gene_clusters.tsv"), sep = "\t")
 
-# ---- GO biological process, background = genes of the V06 Fig. 5 expression table (5,750; user 2026-12-11, was the V05-era table, 5,835) (enrichGO, p and q < 0.05; one term per gene list; top 3 shown) ----
+# ---- GO biological process, background = genes of the V06 Fig. 5 expression table (5,750; was the V05-era table, 5,835) (enrichGO, p and q < 0.05; one term per gene list; top 3 shown) ----
 suppressMessages({library(clusterProfiler); library(org.Dm.eg.db)})
 universe <- unique(read.csv(file.path(a[3], "slenoproteins_featurecounts_gene_counts_one_transcript_per_gene_appis_ribo_FPKM_with_filtering.tsv"), sep = "")$gene_ID)
 GO <- rbindlist(lapply(1:sum(K), function(k) { r <- as.data.frame(enrichGO(gene = names(all_cl)[all_cl == k], universe = as.character(universe), OrgDb = org.Dm.eg.db, keyType = "ENSEMBL", readable = TRUE, ont = "BP", pvalueCutoff = 0.05, qvalueCutoff = 0.05))

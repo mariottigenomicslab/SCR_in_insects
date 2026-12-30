@@ -9,7 +9,7 @@
 # (6) clusters_rev (plot order only); (7) conserved annotation = updated SCR set (see below); (8) chunk-3 re-read of the
 # plastid table disabled. Changes 7-8 reproduce the published state. Run via workflow/figures/run_fig5_v1.sh.
 FIG5_TB <- as.numeric(strsplit(Sys.getenv("FIG5_TIER_BOUNDARIES", "12,8,4"), ",")[[1]]); stopifnot(length(FIG5_TB) == 3)   # tier boundaries (default = published 12/8/4; V05: 12,9,6)
-# number of gene clusters (heatmap rows) and sample groups (columns); defaults = published 8 and 5 (user 2026-12-04: option 7 / 4)
+# number of gene clusters (heatmap rows) and sample groups (columns); defaults = published 8 and 5 (option 7 / 4)
 FIG5_K_GENES <- as.integer(Sys.getenv("FIG5_K_GENES", "8")); FIG5_K_SAMPLES <- as.integer(Sys.getenv("FIG5_K_SAMPLES", "5"))
 args <- commandArgs(trailingOnly = TRUE)
 UP_DIR  <- if (length(args) >= 1) args[1] else "../../../../data/inputs/fig5_upstream"

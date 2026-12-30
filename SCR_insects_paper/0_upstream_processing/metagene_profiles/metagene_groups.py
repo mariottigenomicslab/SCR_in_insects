@@ -8,7 +8,7 @@ a group, transcripts with any missing position in the window dropped), separatel
 
 Nuclease per project (Supplementary Table T1, docs/manuscript/media-2.xlsx): MNase = Dunn2013, Luo2018, Zhang2018,
 Jang2021; RNase I = Patraquim2020, Pamudurti2017, Eichhorn2016, Kronja2014; RNase T1 = Chen2017 (the only RNase T1 study;
-kept here as in the published S9/S11 - decision S9 concerns main Fig. 1F only).
+kept here as in the published S9/S11 - main Fig. 1F differs).
 Groups
   tier_pairs Tier 1,2 / Tier 3,4 / ultra stop / non SCR = the four Fig. 1F groups (published S11 legend)
   tiers      tier1..tier4 from the scored table (T3 tier_group; for the published 15-point table without score_max the

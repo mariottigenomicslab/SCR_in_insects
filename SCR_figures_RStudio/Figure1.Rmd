@@ -137,7 +137,7 @@ the file paths differ and the steps are split into smaller chunks. Source of eac
 extension_gtf <- read.table(input_file("extension_lengths_annotation.gtf"), quote = "\"", comment.char = "", stringsAsFactors = FALSE)
 colnames(extension_gtf)[16] <- "second_orf_length"; colnames(extension_gtf)[13] <- "cds_id"
 extension_gtf <- extension_gtf %>% separate(cds_id, c("transcript_id", "trash1", "trash2"), sep = "_")
-# annotated length after trimming + the 6 nt trimmed at the ends, summed over the pieces of each transcript (decision S16)
+# annotated length after trimming + the 6 nt trimmed at the ends, summed over the pieces of each transcript
 extension_lengths <- extension_gtf %>% group_by(transcript_id) %>% summarise(length = sum(second_orf_length) + 6)
 save_table(extension_lengths, "extension_lengths.tsv", raw = TRUE); check_table("extension_lengths.tsv")
 conserved_ids <- read.delim(input_file("flybase_scr_genes_converted_to_old_version.tsv"))$primary_old

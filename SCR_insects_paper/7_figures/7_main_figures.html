@@ -1822,7 +1822,7 @@ ultra_tids &lt;- unique(us_tab$transcript_id)
 if (ULTRA_RULE == &quot;v1_nonzero&quot; &amp;&amp; &quot;SCR_status&quot; %in% names(us_tab)) ultra_tids &lt;- setdiff(ultra_tids, us_tab$transcript_id[us_tab$SCR_status == &quot;YES&quot;])
 prec &lt;- read.delim(file.path(run, &quot;c06_scoring/tier_precision_T5.tsv&quot;), stringsAsFactors = FALSE)
 
-# Score scale: published 15-point score (tiers &gt;= 12 / 8 / 4) or the revised R2 score (decision S13; 3 + number of
+# Score scale: published 15-point score (tiers &gt;= 12 / 8 / 4) or the revised R2 score (3 + number of
 # evidence axes, tiers taken from the scored table). Tier boundaries are derived from the table so both work.
 revised &lt;- &quot;score_max&quot; %in% names(scored) || any(grepl(&quot;^ax_.*_score$&quot;, names(scored)))   # R2 / R3 (S13, S14)
 SCORE_MAX &lt;- if (&quot;score_max&quot; %in% names(scored)) scored$score_max[1] else if (revised) 3 + sum(grepl(&quot;^ax_.*_score$&quot;, names(scored))) else 15
@@ -2717,7 +2717,7 @@ panel_B &lt;- function() {
     if (blocked(base)) rect_pt(right - wdt - 0.8, base - 5.0, wdt + 1.2, 6.0, fill = &quot;white&quot;, alpha = 0.85)   # no free row: label box
     text_pt(lbl, right, base, 6, hjust = 1)
   }
-  if (US) {                                        # legend redrawn as one row of three keys (user 2026-12-16), Arial 6 (minimum
+  if (US) {                                        # legend redrawn as one row of three keys, Arial 6 (minimum
     mask(357.5, 447.5, 79.3, 88.3)                 # allowed); the base layer&#39;s 2-key legend (x 360-445, baseline 86.4) is masked
     em &lt;- c(&quot;Conserved SCR&quot; = 7.224, &quot;Other&quot; = 2.501, &quot;Ultrastop&quot; = 4.001)   # Arial advance widths (em)
     fs &lt;- 6; bx &lt;- 4.2; gb &lt;- 0.9; gi &lt;- 2.8; bl &lt;- 86.4
@@ -3493,7 +3493,7 @@ finish_step 7_supplementary_figures</code></pre>
 #   V05 S17 shows the raw CDS Gini, consistent with the model)
 # Outputs (never overwritten): S17_&lt;tag&gt;.pdf/.png, S17_data.tsv, S17_numbers.tsv, S17_sessionInfo.txt
 # =============================================================================
-# Text &gt;= 8 pt at print size (user requirement 2026-12-03): print width 6.7 in, canvas 10 in -&gt; minimum 11.9 pt on the canvas.
+# Text &gt;= 8 pt at print size: print width 6.7 in, canvas 10 in -&gt; minimum 11.9 pt on the canvas.
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(patchwork) })
 args &lt;- commandArgs(TRUE); stopifnot(length(args) %in% 3:4); run &lt;- args[1]; out &lt;- args[2]; tag &lt;- args[3]
 CDS_GINI &lt;- if (length(args) == 4) args[4] else &quot;table&quot;; stopifnot(CDS_GINI %in% c(&quot;table&quot;, &quot;raw&quot;))
@@ -3563,7 +3563,7 @@ message(&quot;S2 written to &quot;, out)</code></pre>
 # Usage: Rscript --vanilla workflow/figures/suppl/s04_feature_importance_page.R &lt;models.rds&gt; &lt;out_dir&gt; &lt;tag&gt; &lt;model_set_label&gt; [A|B]
 # Outputs (never overwritten): S04A_&lt;tag&gt;.pdf/.png, S04_importance_sorted.tsv (ranking for S6/S7), S04_sessionInfo.txt
 # =============================================================================
-# Text &gt;= 8 pt at print size (user requirement 2026-12-03): print width 3.35 in, canvas 5.2 in -&gt; minimum 12.4 pt (feature labels 12.5 pt = 8.1 pt) on the canvas.
+# Text &gt;= 8 pt at print size: print width 3.35 in, canvas 5.2 in -&gt; minimum 12.4 pt (feature labels 12.5 pt = 8.1 pt) on the canvas.
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(stringr); library(caret); library(gbm); library(nnet) })
 args &lt;- commandArgs(TRUE); stopifnot(length(args) %in% 4:5); mf &lt;- args[1]; out &lt;- args[2]; tag &lt;- args[3]; mlab &lt;- args[4]
 PANEL &lt;- if (length(args) == 5) args[5] else &quot;A&quot;   # &quot;B&quot; = imputation-indicator sensitivity models (S3B)
@@ -3621,7 +3621,7 @@ message(&quot;S04&quot;, PANEL, &quot; written to &quot;, out)</code></pre>
 # Usage: [S08_UNIVERSE=all|catalogue] Rscript --vanilla workflow/figures/suppl/s08_venn_page.R &lt;run_dir&gt; &lt;out_dir&gt; &lt;tag&gt;
 # Outputs (never overwritten): S08_&lt;tag&gt;.pdf/.png, S08_numbers.tsv, S08_sessionInfo.txt
 # =============================================================================
-# Text &gt;= 8 pt at print size (user requirement 2026-12-03): print width 5.5 in, canvas 10 in -&gt; minimum 14.5 pt on the canvas.
+# Text &gt;= 8 pt at print size: print width 5.5 in, canvas 10 in -&gt; minimum 14.5 pt on the canvas.
 WP &lt;- Sys.getenv(&quot;SCR_WP&quot;, &quot;1_input_data/source&quot;)   # input mirror (see config/paths.sh)
 suppressPackageStartupMessages({ library(dplyr); library(ggplot2); library(ggvenn); library(patchwork) })
 args &lt;- commandArgs(TRUE); stopifnot(length(args) == 3); run &lt;- args[1]; out &lt;- args[2]; tag &lt;- args[3]
@@ -3644,7 +3644,7 @@ bg &lt;- unique(read.delim(file.path(WP, &quot;data/inputs/curated_repo/tables/C
 # Dunn et al.); only the Fisher tests are done within the genes that could enter the catalogue, i.e. genes of the ML matrix that pass the
 # catalogue rule of the paper (mean canonical-CDS Ribo-Seq density &gt;= 1e-3; conserved SCR genes exempt, conserved =
 # the pipeline label Jungreis_detected_Ribo_detected == YES of the ML matrix). C-D deliberately draw the PUBLISHED lists
-# (Jungreis 2016: 327 genes; Dunn), since they compare papers; the pipeline conserved set was updated later (user 2026-12-16). The Jungreis and
+# (Jungreis 2016: 327 genes; Dunn), since they compare papers; the pipeline conserved set was updated later. The Jungreis and
 # Dunn lists are intersected with it inside fisher_ov() only, and the Fisher background is the universe; the current-study sets lie inside it.
 UNIV &lt;- Sys.getenv(&quot;S08_UNIVERSE&quot;, &quot;all&quot;); stopifnot(UNIV %in% c(&quot;all&quot;, &quot;catalogue&quot;))
 if (UNIV == &quot;catalogue&quot;) {
@@ -3732,7 +3732,7 @@ message(&quot;S4 written to &quot;, out)</code></pre>
 # Usage: Rscript --vanilla workflow/figures/suppl/s18_scoring_metrics_page.R &lt;run_dir&gt; &lt;out_dir&gt; &lt;tag&gt;
 # Outputs (never overwritten): S18_&lt;tag&gt;.pdf/.png, S18_data.tsv, S18_medians.tsv, S18_numbers.tsv, S18_sessionInfo.txt
 # =============================================================================
-# Text &gt;= 8 pt at print size (user requirement 2026-12-03): print width 6.7 in, canvas 12 in -&gt; minimum 14.3 pt on the canvas.
+# Text &gt;= 8 pt at print size: print width 6.7 in, canvas 12 in -&gt; minimum 14.3 pt on the canvas.
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(ggsignif); library(ggnewscale); library(gridExtra) })
 pdf(NULL)   # ggplotGrob/arrangeGrob need a device; without this R writes a stray Rplots.pdf
 args &lt;- commandArgs(TRUE); stopifnot(length(args) == 3); run &lt;- args[1]; out &lt;- args[2]; tag &lt;- args[3]
@@ -3833,7 +3833,7 @@ message(&quot;S5 written to &quot;, out)</code></pre>
 # Usage: Rscript --vanilla workflow/figures/suppl/s19_s20_feature_distributions_page.R &lt;run_dir&gt; &lt;ultrastop_features.tsv&gt; &lt;S03_importance_sorted.tsv&gt; &lt;out_dir&gt; &lt;tag&gt;
 # Outputs (never overwritten): S19_&lt;tag&gt;.pdf/.png, S20_&lt;tag&gt;.pdf/.png, S19_S20_group_sizes.tsv, S19_S20_medians.tsv
 # =============================================================================
-# Text &gt;= 8 pt at print size (user requirement 2026-12-03): print width 6.7 in, canvas 10 in -&gt; minimum 11.9 pt on the canvas.
+# Text &gt;= 8 pt at print size: print width 6.7 in, canvas 10 in -&gt; minimum 11.9 pt on the canvas.
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(stringr) })
 args &lt;- commandArgs(TRUE); stopifnot(length(args) == 5)
 run &lt;- args[1]; us_file &lt;- args[2]; imp_file &lt;- args[3]; out &lt;- args[4]; tag &lt;- args[5]
@@ -3923,7 +3923,7 @@ message(&quot;S6/S7 written to &quot;, out)</code></pre>
 # Outputs (never overwritten: the script stops if &lt;out_dir&gt;/S21_&lt;tag&gt;.pdf exists):
 #   S21_&lt;tag&gt;.pdf/.png page; S21_AD.pdf, S21_EH.pdf notebook-size parts; S21_*_data.tsv plotted data; S21_numbers.tsv
 # =============================================================================
-# Text &gt;= 8 pt at print size (user requirement 2026-12-03): print width 6.7 in, canvas 17 in -&gt; minimum 20.3 pt on the canvas.
+# Text &gt;= 8 pt at print size: print width 6.7 in, canvas 17 in -&gt; minimum 20.3 pt on the canvas.
 suppressPackageStartupMessages({
   library(dplyr); library(tidyr); library(ggplot2); library(ggsignif); library(ggnewscale)
   library(patchwork); library(gridExtra); library(grid)
@@ -4007,12 +4007,12 @@ make_violin &lt;- function(dat, y, ylab, panel, cap = NA) {
     geom_boxplot(fill = NA, width = 0.5, outlier.shape = NA, linewidth = 0.8, color = &quot;black&quot;) +
     scale_fill_manual(values = tier_cols, guide = &quot;none&quot;) + scale_color_manual(values = tier_cols, guide = &quot;none&quot;) + labs(x = NULL, y = ylab) + ct +
     theme(legend.position = &quot;none&quot;)
-  # brackets sit above the data, widely spaced; the axis is extended so that no label is cut off (user 2026-12-07)
+  # brackets sit above the data, widely spaced; the axis is extended so that no label is cut off
   r &lt;- range(dtrim[[y]], na.rm = TRUE); if (!is.na(cap)) { r[2] &lt;- cap   # violin tails above cap are masked (view only)
     bp &lt;- bp + annotate(&quot;rect&quot;, xmin = -Inf, xmax = Inf, ymin = cap, ymax = Inf, fill = &quot;white&quot;) }
   span &lt;- diff(r); ypos &lt;- r[2] + span * (0.12 + 0.14 * (seq_along(comps) - 1))
   # asterisks sit high in their text box: lowered so they sit just above their own bracket without touching it
-  # (vjust 0.45, user 2026-12-09; was 0.1, which left them touching the next bracket up); &quot;NS&quot; letters stay just above it
+  # (vjust 0.45; was 0.1, which left them touching the next bracket up); &quot;NS&quot; letters stay just above it
   ns &lt;- sapply(comps, function(cp) wilcox.test(dtrim[[y]][dtrim$final_score_group == cp[1]], dtrim[[y]][dtrim$final_score_group == cp[2]])$p.value &gt;= 0.05)
   for (k in list(list(i = which(!ns), vj = 0.45), list(i = which(ns), vj = -0.15))) if (length(k$i))
     bp &lt;- bp + geom_signif(comparisons = comps[k$i], map_signif_level = stars, y_position = ypos[k$i], test = wilcox.test, tip_length = 0.008,
@@ -4083,7 +4083,7 @@ message(&quot;S8 written to &quot;, out)</code></pre>
 #            kept only if the extension length is known and shorter than the annotated 3&#39;UTR (notebook utr_lengths rule);
 #            extension lengths = &lt;run&gt;/c05_ml/extension_lengths.tsv (v1: the GTF lengths; revision: S16-corrected)
 #   universe genes of the Ribo-seq FPKM table used in v1 (data/inputs/fig5_upstream/slenoproteins_..._FPKM_with_filtering.tsv,
-#            8,338 genes) - the ORIGINAL universe is reused for every version (user instruction 2026-12-03)
+#            8,338 genes) - the ORIGINAL universe is reused for every version
 #   test     clusterProfiler::enrichGO(keyType &quot;ENSEMBL&quot; = FlyBase IDs, ont BP, pvalueCutoff 0.05, qvalueCutoff 0.05,
 #            readable TRUE); simplify(cutoff 0.65, by p.adjust, select_fun min); pairwise_termsim; emapplot(showCategory 30)
 #   keep     (presentation change) terms in KEEP_TERMS that are significant in the
@@ -4281,7 +4281,7 @@ dotrow &lt;- function(pos) {
     facet_grid(. ~ metric) + theme_void() +
     theme(strip.text = element_blank(), panel.spacing = unit(0.15, &quot;lines&quot;), plot.margin = margin(0, 5.5, 0, 22))
 }
-# interpretive labels under the columns, carried over from the published page (user annotations; NOT re-derived here;
+# interpretive labels under the columns, carried over from the published page (authors' annotations; NOT re-derived here;
 # check them against S30_consensus_bias.tsv / S30_trend_glm.tsv). Keys = position numbers.
 # The labels are the authors&#39; own annotation of changes associated with tier 1 (keep the original
 # labels; a relabelling derived from the all-group bias/gradient tests was rejected).
@@ -4332,7 +4332,7 @@ message(&quot;S30 written to &quot;, out)</code></pre>
 #   MIN_CODONS env S31_MIN_CODONS, default 30 = the published figure (faithful reproduction). The notebook code and the
 #            v1 Methods say 20, but only 30 reproduces the published S31: frame-0 medians (non SCR -455 vs ~-450
 #            published; 20 gives -355) and all 45 readable stars (20 gives 7 mismatches, e.g. frame 0 tier 3 *** vs *).
-#            User decision 2026-12-04: keep 30 (= published) and correct the Methods text. S31_MIN_CODONS=20 gives the
+#            The paper uses 30. S31_MIN_CODONS=20 gives the
 #            notebook&#39;s final-code variant.
 #   groups   T3 rows with &gt;= 1 model: conserved = Jungreis_predicted TRUE, otherwise tier (published 15-point score
 #            12/8/4, or the T3 tier_group when the table carries score_max); transcripts not in T3 = non SCR.

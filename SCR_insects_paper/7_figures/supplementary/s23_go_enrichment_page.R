@@ -9,7 +9,7 @@
 #            kept only if the extension length is known and shorter than the annotated 3'UTR (notebook utr_lengths rule);
 #            extension lengths = <run>/c05_ml/extension_lengths.tsv (v1: the GTF lengths; revision: S16-corrected)
 #   universe genes of the Ribo-seq FPKM table used in v1 (data/inputs/fig5_upstream/slenoproteins_..._FPKM_with_filtering.tsv,
-#            8,338 genes) - the ORIGINAL universe is reused for every version (user instruction 2026-12-03)
+#            8,338 genes) - the ORIGINAL universe is reused for every version
 #   test     clusterProfiler::enrichGO(keyType "ENSEMBL" = FlyBase IDs, ont BP, pvalueCutoff 0.05, qvalueCutoff 0.05,
 #            readable TRUE); simplify(cutoff 0.65, by p.adjust, select_fun min); pairwise_termsim; emapplot(showCategory 30)
 #   keep     (presentation change) terms in KEEP_TERMS that are significant in the

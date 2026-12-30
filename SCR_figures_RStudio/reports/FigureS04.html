@@ -3094,7 +3094,7 @@ paper’s (expected <code>Figure1/feature_table.tsv</code>).</p>
 extension_gtf &lt;- read.table(input_file(&quot;extension_lengths_annotation.gtf&quot;), quote = &quot;\&quot;&quot;, comment.char = &quot;&quot;, stringsAsFactors = FALSE)
 colnames(extension_gtf)[16] &lt;- &quot;second_orf_length&quot;; colnames(extension_gtf)[13] &lt;- &quot;cds_id&quot;
 extension_gtf &lt;- extension_gtf %&gt;% separate(cds_id, c(&quot;transcript_id&quot;, &quot;trash1&quot;, &quot;trash2&quot;), sep = &quot;_&quot;)
-# annotated length after trimming + the 6 nt trimmed at the ends, summed over the pieces of each transcript (decision S16)
+# annotated length after trimming + the 6 nt trimmed at the ends, summed over the pieces of each transcript
 extension_lengths &lt;- extension_gtf %&gt;% group_by(transcript_id) %&gt;% summarise(length = sum(second_orf_length) + 6)
 conserved_ids &lt;- read.delim(input_file(&quot;flybase_scr_genes_converted_to_old_version.tsv&quot;))$primary_old
 cat(length(conserved_ids), &quot;conserved SCR genes in the published list\n&quot;)</code></pre>
