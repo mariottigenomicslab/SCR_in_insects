@@ -49,7 +49,7 @@ Ignore the column `used_in_features_v1`: it refers to the preprint.
 The example is one small library, `Patraquim2020/early_polysome_T` (199 MB of raw reads; about 6 minutes with 4 cores
 after the downloads). Run everything from the folder `SCR_insects_paper/`, in one terminal.
 
-**1. Install the tools and choose a data folder.** The second environment (Plastid) is needed only for point 6.
+**1. Install the tools and choose a data folder.** The second environment (Plastid) is needed only for point 6 and `psite`.
 
     conda env create -f 0_upstream_processing/riboseq_reads/upstream_tools.yml
     conda env create -f config/python_plastid.yml
@@ -76,27 +76,7 @@ continues where it stopped. Then compare the checksum.
       http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR114/092/SRR11431992/SRR11431992.fastq.gz
     md5sum "$DATA_ROOT/$P/fastq_links/$S.fastq.gz"                        # 18f1e7e397a3910c67a24e71958ca961
 
-**Four libraries need another download command: Pamudurti2017.** SRA stores part of the reads of these single-end
-libraries as "read 2". The paper used only the "read 1" reads. The ENA file contains both groups, so it gives slightly
-different counts.
-
-| Library | Run | Reads used in the paper (read 1) | All reads (ENA file) |
-|---|---|---|---|
-| `ribo_lowdet_1` | SRR3297802 | 105,691,638 | 120,585,645 |
-| `ribo_lowdet_2` | SRR3297803 | 104,979,873 | 119,701,379 |
-| `ribo_highdet_1` | SRR3297804 | 207,199,464 | 261,354,244 |
-| `ribo_highdet_2` | SRR3297805 | 218,467,718 | 281,582,245 |
-
-For these four, use `fastq-dump` from the [SRA Toolkit](https://github.com/ncbi/sra-tools) (not in the conda environments
-above) with the option `--split-files`. It writes two files, `<run>_1.fastq.gz` and `<run>_2.fastq.gz`. Keep only the
-file that ends in `_1`:
-
-    P=Pamudurti2017 S=ribo_lowdet_2 RUN=SRR3297803
-    mkdir -p "$DATA_ROOT/$P/fastq_links"
-    fastq-dump --split-files --gzip -O "$DATA_ROOT/$P" "$RUN"
-    mv "$DATA_ROOT/$P/${RUN}_1.fastq.gz" "$DATA_ROOT/$P/fastq_links/$S.fastq.gz"
-
-All other libraries have only one group of reads: use the ENA file as shown above.
+Pamudurti2017 needs another download command: see "Two data sets that need extra care".
 
 **3. Download the genome (FlyBase r5.57) and build the STAR index**, with the authors' settings. The files take 3.4 GB
 unpacked.
@@ -122,10 +102,7 @@ STAR warns that `--genomeSAindexNbases 14` is large for this genome. The test be
     bash 0_upstream_processing/riboseq_reads/riboseq_upstream.sh trim  "$P" "$S"
     bash 0_upstream_processing/riboseq_reads/riboseq_upstream.sh align "$P" "$S"
 
-For GSE99920 (Chen2017) Ribo-seq libraries, run `revcomp` between the two.
-
-**5. Link and index the alignment file.** The next steps look for `BAM_files_v2/<sample>.bam` (GSE99920:
-`BAM_files_v2_reverse/<sample>.bam`).
+**5. Link and index the alignment file.** The next steps look for `BAM_files_v2/<sample>.bam`.
 
     D="$DATA_ROOT/$P/fastq_links"
     mkdir -p "$D/BAM_files_v2"
@@ -151,30 +128,53 @@ The published counts of the same library are in `1_input_data/computed_unpacked/
 **All libraries.** Repeat points 2, 4 and 5 for each library, set `BAM_ROOT` to your data folder and run
 `bash 2_riboseq_processing/run_step2.sh --from-bams 4`. It reads the BAM files of all 76 libraries, GSE99920 included.
 
-**Optional steps.** `psite` and `featurecounts` find the files they need in this folder:
+**Optional steps.** The paper's results do not need them again: the P-site offsets are in `p_offsets/`, and the gene counts are in
+the downloaded data. The files these steps read are in this folder.
 
     conda run -n scr_plastid bash 0_upstream_processing/riboseq_reads/riboseq_upstream.sh psite "$P" "$S"
     bash 0_upstream_processing/riboseq_reads/riboseq_upstream.sh featurecounts "$P" "$S"
 
-**GSE99920 (Chen2017) does not need `revcomp` here.** Its reads have the opposite orientation to the mRNA. `featureCounts`
-can be told so with the strand option `-s 2`, which the script sets, so the authors counted the reads aligned without
-`revcomp` (in `BAM_files_v2/`). For the P-site counts with Plastid (point 6), the reads must be turned with `revcomp`
-before the alignment (`BAM_files_v2_reverse/`).
+## Two data sets that need extra care
+
+**Pamudurti2017: use only part of the reads.** SRA labels some reads of these four single-end libraries as "read 2". The paper
+used only "read 1". The ENA file holds both, so it gives slightly different counts.
+
+| Library | Run | Reads used, of all reads |
+|---|---|---|
+| `ribo_lowdet_1` | SRR3297802 | 105,691,638 of 120,585,645 |
+| `ribo_lowdet_2` | SRR3297803 | 104,979,873 of 119,701,379 |
+| `ribo_highdet_1` | SRR3297804 | 207,199,464 of 261,354,244 |
+| `ribo_highdet_2` | SRR3297805 | 218,467,718 of 281,582,245 |
+
+In point 2, download them with `fastq-dump --split-files` ([SRA Toolkit](https://github.com/ncbi/sra-tools), installed
+separately). It writes one file per label. Use only the file that ends in `_1`:
+
+    P=Pamudurti2017 S=ribo_lowdet_2 RUN=SRR3297803
+    mkdir -p "$DATA_ROOT/$P/fastq_links"
+    fastq-dump --split-files --gzip -O "$DATA_ROOT/$P" "$RUN"
+    mv "$DATA_ROOT/$P/${RUN}_1.fastq.gz" "$DATA_ROOT/$P/fastq_links/$S.fastq.gz"
+
+**GSE99920 (Chen2017): the reads have the opposite orientation to the mRNA.** What to do depends on the counting tool:
+
+| To count with | Turn the reads? | Alignment file |
+|---|---|---|
+| Plastid (point 6) | yes: run `revcomp` between `trim` and `align` | link it in `BAM_files_v2_reverse/` instead of `BAM_files_v2/` |
+| `featurecounts` | no: the script sets the strand option `-s 2` | link it in `BAM_files_v2/` |
+
+For this data set, the step `align` always takes the turned reads. To use `featurecounts`, run its STAR command by hand on the
+reads in `fastq_trimmed/`.
 
 ## What was tested
 
-- One library (`Patraquim2020/early_polysome_T`) was rebuilt from the public raw reads with the commands above. Its counts are **identical
-  to the published ones at every nucleotide**.
-- For a second library (`Dunn2013/ribo_s2_150_rep1`), the alignments, P-site offsets and gene counts are identical to the authors' files.
-- For `Pamudurti2017/ribo_lowdet_2`, the counts are identical to the published ones when only the "read 1" reads are used.
-  These were taken from the ENA file; `fastq-dump --split-files` was tested on a small part of the reads.
-- `psite`: for `Jang2021/WT1_RP_S1`, `Patraquim2020/S2_polysome` and `Eichhorn2016/0-2_h_wisp_Chx_RPF_39`, the offsets of
-  all read lengths (28-35 nt) are identical to those in `p_offsets/`.
-- `featurecounts`: for `Jang2021/WT1_RP_S1` and `Patraquim2020/S2_polysome`, the counts are identical to the authors' files.
-  It was not repeated for GSE99920.
-- For all libraries, the commands equal those recorded by the authors.
-- **Not tested:** the raw reads of the other libraries, `revcomp` on real data, and the installation of the tools with conda.
+Each test compares a new result with the authors' published files. All were **identical**.
 
-## What is missing
+| Step | Tested on |
+|---|---|
+| Raw reads to P-site counts, every nucleotide | one library of each of the nine data sets (for Pamudurti2017, only the "read 1" reads); this includes `revcomp` for GSE99920 |
+| `psite`: offsets for 28-35 nt | one library each of Dunn2013, Eichhorn2016, Jang2021 and Patraquim2020 |
+| `featurecounts` | one library each of Dunn2013, Jang2021 and Patraquim2020 |
 
-- The adapters were found with DNApi 1.1. That run was not recorded; the adapters are in `upstream_samples.tsv`.
+**Not tested:** the other libraries, `featurecounts` for GSE99920, a complete download with `fastq-dump`, and the installation of
+the tools with conda.
+
+**Not recorded:** the search for the adapters (DNApi 1.1). The adapters it found are in `upstream_samples.tsv`.

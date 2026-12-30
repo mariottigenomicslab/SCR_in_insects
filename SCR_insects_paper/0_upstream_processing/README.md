@@ -10,7 +10,7 @@ compares the results with the published values. It needs about 1 minute and no d
 | Folder | Question it answers | What it starts from |
 |---|---|---|
 | [`riboseq_reads/`](riboseq_reads/README.md) | How were the raw Ribo-seq reads cleaned and placed on the genome? | reads from public archives |
-| [`annotation/`](annotation/README.md) | How were the three regions of each gene defined, and one transcript chosen per gene? | FlyBase files, and three tables from the authors |
+| [`annotation/`](annotation/README.md) | How were the three regions of each gene defined, and one transcript chosen per gene? | FlyBase files, two tables in the folder, and the APPRIS table (ask the authors) |
 | [`metagene_profiles/`](metagene_profiles/README.md) | How were the average ribosome profiles of Figure 1F made? | the aligned reads (BAM files) that `riboseq_reads/` makes |
 | [`alignments/`](alignments/README.md) | How do I get the alignments of 23 fly species for each gene? | a download from UCSC (1.1 GB; 10 MB to start small) |
 | [`conservation/`](conservation/README.md) | How conserved is each gene across 23 fly species? | the files of `alignments/` |

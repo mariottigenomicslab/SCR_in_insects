@@ -38,7 +38,9 @@ python3 -I build_annotation.py --gff dmel-all-r5.57.gff.gz \
 
 `--ref-dir` is only used to compare the result with the published files.
 
-**3. Choose one transcript per gene.** First put the APPRIS table in the folder `inputs/` (see "What you also need").
+**3. Choose one transcript per gene.** This step reads three tables from `inputs/`. Two are there. The third,
+`appris_transcripts_data_Dmel.txt`, comes from the [APPRIS](https://appris.bioinfo.cnio.es) project and is not included: ask the
+authors for it and put it in the same folder.
 
 ```bash
 Rscript --vanilla select_one_transcript.R inputs my_annotation/derived \
@@ -59,24 +61,13 @@ python3 -I build_annotation.py --gff dmel-all-r5.57.gff.gz \
 **Did it work?** `my_annotation/final_vs_reference.tsv` compares each file with the published one. In every line, the number
 of entries of the rebuild and of the reference should be equal, and the two "only in" columns should be 0.
 
-## What you also need
-
-Step 3 reads three tables from the folder `inputs/`. Two are there. The third comes from another project and is **not**
-included: ask the authors for it.
-
-| File | What it is | Included? |
-|---|---|---|
-| `all_gene_counts_CDS_feature_counts_all_transcripts.tsv.gz` | reads per transcript in each library, used to pick the transcript with the best coverage | yes |
-| `main_orf_CDS_5.57_corrected_changed_gene_id_with_merged.gtf.gz` | CDS annotation with corrected gene IDs | yes |
-| `appris_transcripts_data_Dmel.txt` | APPRIS principal isoforms ([appris.bioinfo.cnio.es](https://appris.bioinfo.cnio.es)) | no |
-
 ## Files
 
 | File | Content |
 |---|---|
 | `build_annotation.py` | makes the three regions; `--help` shows all options |
 | `select_one_transcript.R` | chooses one transcript per gene |
-| `inputs/` | two tables for the choice of transcripts |
+| `inputs/` | for step 3: reads per transcript in each library, and the CDS annotation with corrected gene IDs |
 | `selenoproteins/` | three selenoprotein genes, whose lines were corrected by hand |
 
 ## What was tested
