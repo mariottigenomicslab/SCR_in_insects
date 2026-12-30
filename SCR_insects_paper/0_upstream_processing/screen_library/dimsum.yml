@@ -5,3 +5,7 @@ dependencies:
   - r-base=4.0
   - r-dimsum==1.3
   - fastqc=0.11
+  - python=3.7
+  - pip
+  - pip:
+      - cutadapt==2.8   # replaces version 2.4 of the conda package, which ignores the error rate for linked adapters

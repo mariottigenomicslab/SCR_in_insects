@@ -9,12 +9,20 @@
 # design_table.tsv tells which files belong to which sample; insert_sequences.tsv.gz lists the inserts (each one written
 # twice, as DiMSum needs it). Other files can be given with DESIGN= and BARCODES=.
 #
+# NUM_CORES=<n>: number of cores (default 3). DiMSum needs about 5-6 GB of memory per core: 3 cores = 16 GB, 12 cores = 70 GB.
+#
 # The result is the table of counts per insert and sample, which step 5 of the pipeline reads
 # (1_input_data/metadata/T9_inputs.tsv.gz). DiMSum: https://github.com/lehner-lab/DiMSum
 # =============================================================================
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 command -v DiMSum > /dev/null || { echo "STOP: DiMSum not found. Type: conda activate dimsum (see README.md)" >&2; exit 1; }
+if [ "${START_STAGE:-1}" -le 2 ]; then   # the adapters are removed at stage 2
+# cutadapt before 2.5 ignores the error rate for this kind of adapter (it uses 0.1 instead of 0.2): about a quarter of the reads is lost
+cutadapt_version=$(cutadapt --version 2> /dev/null) || { echo "STOP: cutadapt not found. Type: conda activate dimsum (see README.md)" >&2; exit 1; }
+[ "$(printf '%s\n' 2.5 "$cutadapt_version" | sort -V | head -n 1)" = 2.5 ] || {
+  echo "STOP: cutadapt $cutadapt_version is too old, it would lose reads. Type: pip install cutadapt==2.8 (see README.md)" >&2; exit 1; }
+fi
 
 fastqFileDir="${FASTQ_DIR:?set FASTQ_DIR to the folder with the unpacked FASTQ files}"
 experimentDesignPath="${DESIGN:-$here/design_table.tsv}"
@@ -34,7 +42,7 @@ sequenceType="noncoding"
 startStage="${START_STAGE:-1}"   # 1 = reads with adapters (as in ENA); 3 = reads already trimmed by DiMSum
 stopStage=5
 vsearchMinovlen=10
-numCores=12
+numCores="${NUM_CORES:-3}"
 retainItermediateFiles=T
 vsearchMinQual="10"
 mutagenesisType="random"

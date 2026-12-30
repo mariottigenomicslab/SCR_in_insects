@@ -37,12 +37,36 @@ Install [DiMSum](https://github.com/lehner-lab/DiMSum) 1.3 (Linux) once, in this
 conda env create -f dimsum.yml
 ```
 
+DiMSum also needs two programs in the right version. The file `dimsum.yml` installs cutadapt 2.8. For the exact counts of the
+paper, add VSEARCH 2.15.2:
+
+```bash
+curl -L https://github.com/torognes/vsearch/releases/download/v2.15.2/vsearch-2.15.2-linux-x86_64.tar.gz | tar xz
+export PATH=$PWD/vsearch-2.15.2-linux-x86_64/bin:$PATH      # after "conda activate dimsum", in every new terminal
+```
+
+| cutadapt | VSEARCH | Reads counted in `ultralow01` | Inserts with the same count as in the paper |
+|---|---|---|---|
+| 2.8 | 2.15.2 | 3,779,522 | all 9,937 |
+| 2.8 | 2.17 or newer | 3,849,275 | 97.9 % |
+| 2.4 (comes with the conda package of DiMSum 1.3) | 2.17 or newer | 2,970,165 | 11.6 % |
+
+- **cutadapt before 2.5** ignores the allowed error rate for these adapters (0.1 is used instead of 0.2), so reads with small
+  sequencing errors in the adapter are lost. `run_dimsum.sh` stops if it finds such a version.
+- **VSEARCH before 2.17** (2.15.2 was tested) joins fewer read pairs for about 2 % of the inserts, mostly inserts with repeats.
+
 Download the reads (see below), then start the counting:
 
 ```bash
 conda activate dimsum
 FASTQ_DIR=<folder with the unpacked reads> bash run_dimsum.sh
 ```
+
+**Memory:** DiMSum needs 5-6 GB per core. The script uses 3 cores (about 15 GB; 70 minutes for all samples). With more memory,
+write for example `NUM_CORES=8` before the command. If memory runs out, DiMSum stops with `Error in unserialize(node$con)`.
+
+**Trying it with a few samples:** keep the line `Unsorted02` in your design table. It is the input sample, and DiMSum does not run
+without one.
 
 DiMSum joins the two reads of each pair, finds which insert they come from and
 counts them, per sample. The settings of the paper are in the script: the two adapters, a minimum length of 90 nucleotides, an
@@ -75,7 +99,10 @@ done
 These reads still contain the adapters, so the script starts at stage 1 of DiMSum; stage 2 removes the adapters. If your reads
 are already trimmed by DiMSum, write `START_STAGE=3` before the command.
 
-**Not tested:** the installation from `dimsum.yml` (we only checked that conda finds all the programs in it).
+**What was tested:** with the settings of the script and the versions above, the complete sample `ultralow01` gives the published
+count for every insert (the trimming and joining commands of DiMSum, run directly). DiMSum itself was run on all 10 samples with
+cutadapt 2.4 and a newer VSEARCH; it finished, with the lower counts shown in the table. **Not tested:** installing the environment
+with cutadapt 2.8.
 
 **The two other input files are in this folder:**
 
