@@ -67,7 +67,7 @@ TRAP-seq: `trap_library`). The column `note` says how a library was used:
 | Aligned reads (BAM files) | step 2 starts from the counts per library. To start from reads you must download and align them yourself; that part has not been tested outside the authors' server |
 | Sequencing reads of the reporter screen: ENA study PRJEB132931 (not public yet, December 2026) | the screen analysis starts from the counts per insert |
 | Full table of the peptide search | Figure 4 starts from an extract of it. The script and the proteins for building the search database are in `SCR_insects_paper/0_upstream_processing/proteomics_database/` |
-| Scripts and tables of the entrapment test of the peptides | the false discovery proportions of this test **cannot be regenerated** from this release; the values are given only in the paper |
+| Tables of accepted peptides of the entrapment test | the script is in `SCR_insects_paper/0_upstream_processing/proteomics_database/`, but without these tables the false discovery proportions **cannot be regenerated**; the values are given only in the paper |
 | Scripts and variant calls of the search for stop codon variants (48 RNA-seq samples and DEST) | this result **cannot be regenerated** from this release; it is given only in the paper |
 
 The last two analyses were made by collaborators. Their files will not be added.

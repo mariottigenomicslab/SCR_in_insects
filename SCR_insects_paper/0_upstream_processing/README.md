@@ -10,8 +10,8 @@ already contain what they produce. They are here so that you can see, and repeat
 | [`metagene_profiles/`](metagene_profiles/README.md) | How were the average ribosome profiles of Figure 1F made? | only with the aligned reads (BAM files) |
 | [`conservation/`](conservation/README.md) | How conserved is each gene across 23 fly species? | no: the alignments are not included |
 | [`rna_structures/`](rna_structures/README.md) | Which RNA structures near the stop codon are conserved? | no: the alignments are not included; a test without data is included |
-| [`proteomics_database/`](proteomics_database/README.md) | How was the protein database of the peptide search built (Figure 4)? | yes |
+| [`proteomics_database/`](proteomics_database/README.md) | How was the protein database of the peptide search built (Figure 4), and how is the error rate of the search measured (entrapment)? | yes |
 | [`screen_library/`](screen_library/README.md) | How was the reporter library designed, and how were its reads counted? | no: the library inputs and the reads are not included |
 
-Analyses made by our collaborators are not here: the peptide search itself, its error-rate (entrapment) test, and the search for
+Analyses made by our collaborators are not here: the peptide search itself, its tables of accepted peptides, and the search for
 stop codon variants in 48 RNA-seq samples. See [`REPRODUCIBILITY.md`](../../REPRODUCIBILITY.md).
