@@ -5,8 +5,7 @@
 # Supplementary Figures S35, S36, S40, S41 - step 30: pooled-screen data (processing only; plots: l40_screen_suppl_plots.R).
 # Category: bioRxiv v1 original analysis (C18 screen; independent of the Ribo-seq catalogue version).
 # Change class: RECONSTRUCTION from the figure legends + published Suppl. Table T9. The original plotting code was not
-#   found (searched the authors' script folders, 2026-12-04; probably the
-#   screen collaborator's). Conventions shared with workflow/fig3_screen_luciferase/12_screen_panel_data.R (read only):
+#   found. Conventions shared with workflow/fig3_screen_luciferase/12_screen_panel_data.R (read only):
 #   symbol map, hit rule, control groups, log10(CPM + 1).
 # Input: results/fig3_screen_luciferase/data/T9_screen.tsv.gz (9,937 inserts), 1_input_data/metadata/screen_gene_symbols.tsv,
 #   config/suppl_wetlab/s27_s28_confidence.tsv (panel list + transcribed confidence symbols).

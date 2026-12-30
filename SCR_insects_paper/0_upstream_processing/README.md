@@ -18,5 +18,5 @@ compares the results with the published values. It needs about 1 minute and no d
 | [`proteomics_database/`](proteomics_database/README.md) | How was the protein database of the peptide search built (Figure 4), and how is the error rate of the search measured (entrapment)? | files in this repository |
 | [`screen_library/`](screen_library/README.md) | How was the reporter library designed, and how were its reads counted? | a record of what was done: its input files are not in this release |
 
-Analyses made by our collaborators are not here: the peptide search itself, its tables of accepted peptides, and the search for
+Not included here: the peptide search itself, its tables of accepted peptides, and the search for
 stop codon variants in 48 RNA-seq samples. See [`REPRODUCIBILITY.md`](../../REPRODUCIBILITY.md).

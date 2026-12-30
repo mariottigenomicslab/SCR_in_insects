@@ -3,7 +3,7 @@
 #   (data folder, stats folder, as-run DGM table for validation); the analysis code is unchanged (behaviour-preserving refactor).
 # Fig. 3 - step 11: screen NB-GLM, faithful port of the AS-RUN model (C18).
 # Category: bioRxiv v1 original analysis. Change class: faithful reproduction (behaviour-preserving port).
-# Source code: original/nb_glm.R (collaborator's `codon_rt_analysis` script; supplied by the user 2026-12-04),
+# Source code: original/nb_glm.R (the original `codon_rt_analysis` script),
 #   which wrote codon_rt_analysis_rep{1,2}.tsv -> combined into codon_rt_analysis_DGM.tsv -> Suppl. T9 statistics.
 # Port notes (every deviation is mechanical, none changes the model):
 #   * input `raw_counts.tsv` is rebuilt from published T9 (same columns: 8 bin counts, structure_id, species,

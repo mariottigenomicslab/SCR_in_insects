@@ -2922,7 +2922,7 @@ paper; panels E-J have the same letters.</p>
 <td>2</td>
 <td><code>2_screen_statistics.R</code></td>
 <td>negative binomial model per element, P values, FDR, hits; checks
-against the published T9 and the collaborator’s own output</td>
+against the published T9 and the original output</td>
 </tr>
 <tr class="odd">
 <td>3</td>
@@ -2983,7 +2983,7 @@ reproduction</h2>
 columns)</td>
 <td>given (processed input)</td>
 <td>sequencing reads of the sorted fractions, demultiplexing and
-counting (collaborator)</td>
+counting</td>
 </tr>
 <tr class="even">
 <td>CPM, fold changes, statistics, FDR, hits, panel data D-G</td>
@@ -3203,9 +3203,9 @@ only)</td>
 </tr>
 <tr class="even">
 <td><code>screen_asrun_DGM_codon_rt_analysis.tsv</code></td>
-<td>the screen collaborator’s own output of the statistics (for
+<td>the original output of the statistics (for
 comparison only)</td>
-<td>collaborator</td>
+<td>original analysis</td>
 </tr>
 <tr class="odd">
 <td><code>screen_T7_curation.tsv</code></td>
@@ -3315,7 +3315,7 @@ fit_replicate &lt;- function(replicate) {
   rep_counts$nt_seq &lt;- NULL
   if (replicate == 1) rep_counts[, 5:8] &lt;- NULL else rep_counts[, 1:4] &lt;- NULL
   colnames(rep_counts)[1:4] &lt;- c(&quot;ultra_low&quot;, &quot;low&quot;, &quot;medium&quot;, &quot;high&quot;)
-  ## filtering (verbatim logic of the collaborator&#39;s script)
+  ## filtering (verbatim logic of the original script)
   rep_counts &lt;- rep_counts %&gt;%
     arrange(structure_id) %&gt;%
     group_by(structure_id) %&gt;%
@@ -3426,13 +3426,13 @@ save_table(match_summary, &quot;screen_asrun_vs_published.tsv&quot;, raw = TRUE)
 <code>log2mfc_mean</code> and <code>p_refit</code> (the other forms) do
 not, which is how the published forms were identified.</p>
 </div>
-<div id="comparison-with-the-collaborators-own-output" class="section level2" number="5.4">
+<div id="comparison-with-the-original-output" class="section level2" number="5.4">
 <h2><span class="header-section-number">5.4</span> Comparison with the
-collaborator’s own output</h2>
-<pre class="r"><code>collaborator &lt;- read.delim(input_file(&quot;screen_asrun_DGM_codon_rt_analysis.tsv&quot;), colClasses = c(structure_id = &quot;character&quot;))
+original output</h2>
+<pre class="r"><code>original_output &lt;- read.delim(input_file(&quot;screen_asrun_DGM_codon_rt_analysis.tsv&quot;), colClasses = c(structure_id = &quot;character&quot;))
 asrun_text_ids  &lt;- asrun %&gt;% mutate(structure_id = as.character(structure_id))
-joined &lt;- inner_join(asrun_text_ids, collaborator, by = c(&quot;structure_id&quot;, &quot;comp&quot;, &quot;rep&quot;))
-collaborator_match &lt;- joined %&gt;% group_by(center, comp, rep) %&gt;% summarise(
+joined &lt;- inner_join(asrun_text_ids, original_output, by = c(&quot;structure_id&quot;, &quot;comp&quot;, &quot;rep&quot;))
+original_match &lt;- joined %&gt;% group_by(center, comp, rep) %&gt;% summarise(
   n_dgm = n(),
   log2mfc_match = sum(relative_difference(if_else(center == &quot;median&quot;, log2mfc_median, log2mfc.x), log2mfc.y) &lt; 1e-6, na.rm = TRUE),
   consfc_match  = sum(relative_difference(consfc.x, consfc.y) &lt; 1e-6, na.rm = TRUE),
@@ -3440,10 +3440,10 @@ collaborator_match &lt;- joined %&gt;% group_by(center, comp, rep) %&gt;% summar
   fdr_match     = sum(relative_difference(fdr_theta_fixed, fdr) &lt; 1e-6, na.rm = TRUE),
   p_na_mismatch = sum(is.na(p_theta_fixed) != is.na(p)), .groups = &quot;drop&quot;) %&gt;%
   mutate(n_port = sapply(seq_len(n()), function(i) sum(asrun$comp == comp[i] &amp; asrun$rep == rep[i])),
-         n_dgm_total = sapply(seq_len(n()), function(i) sum(collaborator$center == center[i] &amp; collaborator$comp == comp[i] &amp; collaborator$rep == rep[i])))
-save_table(collaborator_match, &quot;screen_asrun_vs_DGM_table.tsv&quot;, raw = TRUE); check_table(&quot;screen_asrun_vs_DGM_table.tsv&quot;)</code></pre>
+         n_dgm_total = sapply(seq_len(n()), function(i) sum(original_output$center == center[i] &amp; original_output$comp == comp[i] &amp; original_output$rep == rep[i])))
+save_table(original_match, &quot;screen_asrun_vs_DGM_table.tsv&quot;, raw = TRUE); check_table(&quot;screen_asrun_vs_DGM_table.tsv&quot;)</code></pre>
 <pre><code>✔ screen_asrun_vs_DGM_table.tsv : identical - 12 rows </code></pre>
-<pre class="r"><code>collaborator_match</code></pre>
+<pre class="r"><code>original_match</code></pre>
 <div data-pagedtable="false">
 <script data-pagedtable-source type="application/json">
 {"columns":[{"label":["center"],"name":[1],"type":["chr"],"align":["left"]},{"label":["comp"],"name":[2],"type":["chr"],"align":["left"]},{"label":["rep"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["n_dgm"],"name":[4],"type":["int"],"align":["right"]},{"label":["log2mfc_match"],"name":[5],"type":["int"],"align":["right"]},{"label":["consfc_match"],"name":[6],"type":["int"],"align":["right"]},{"label":["p_match"],"name":[7],"type":["int"],"align":["right"]},{"label":["fdr_match"],"name":[8],"type":["int"],"align":["right"]},{"label":["p_na_mismatch"],"name":[9],"type":["int"],"align":["right"]},{"label":["n_port"],"name":[10],"type":["int"],"align":["right"]},{"label":["n_dgm_total"],"name":[11],"type":["int"],"align":["right"]}],"data":[{"1":"mean","2":"highVSlow2","3":"1","4":"1153","5":"1143","6":"1143","7":"1147","8":"1147","9":"0","10":"1153","11":"1153"},{"1":"mean","2":"highVSlow2","3":"2","4":"1152","5":"1146","6":"1146","7":"1144","8":"1144","9":"0","10":"1152","11":"1152"},{"1":"mean","2":"highVSmedium","3":"1","4":"1153","5":"1147","6":"1147","7":"1142","8":"1142","9":"0","10":"1153","11":"1153"},{"1":"mean","2":"highVSmedium","3":"2","4":"1152","5":"1151","6":"1151","7":"1147","8":"852","9":"0","10":"1152","11":"1152"},{"1":"mean","2":"mediumVSlow2","3":"1","4":"1153","5":"1143","6":"1143","7":"1147","8":"1148","9":"0","10":"1153","11":"1153"},{"1":"mean","2":"mediumVSlow2","3":"2","4":"1152","5":"1146","6":"1146","7":"1147","8":"1147","9":"0","10":"1152","11":"1152"},{"1":"median","2":"highVSlow2","3":"1","4":"1153","5":"1151","6":"1143","7":"1147","8":"1147","9":"0","10":"1153","11":"1153"},{"1":"median","2":"highVSlow2","3":"2","4":"1152","5":"1150","6":"1146","7":"1144","8":"1144","9":"0","10":"1152","11":"1152"},{"1":"median","2":"highVSmedium","3":"1","4":"1153","5":"1150","6":"1147","7":"1142","8":"1142","9":"0","10":"1153","11":"1153"},{"1":"median","2":"highVSmedium","3":"2","4":"1152","5":"1150","6":"1151","7":"1147","8":"852","9":"0","10":"1152","11":"1152"},{"1":"median","2":"mediumVSlow2","3":"1","4":"1153","5":"1153","6":"1143","7":"1147","8":"1148","9":"0","10":"1153","11":"1153"},{"1":"median","2":"mediumVSlow2","3":"2","4":"1152","5":"1151","6":"1146","7":"1147","8":"1147","9":"0","10":"1152","11":"1152"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
@@ -3535,7 +3535,7 @@ precision (relative difference ~10^-14);</li>
 comparison and replicate (see the table
 <code>screen_asrun_vs_published</code> above: e.g. 1,147 of 1,151),
 which differ by at most 3.1 x 10^-5 (relative). The published values
-come from the screen collaborator’s own run; tiny differences in the
+come from the original run; tiny differences in the
 iterative model fit explain them. Because every FDR depends on all P
 values of its comparison, many FDR values move by the same tiny
 amount;</li>

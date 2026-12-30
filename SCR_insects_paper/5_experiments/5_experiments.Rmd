@@ -36,7 +36,7 @@ readthrough rate is the downstream / upstream luciferase signal, normalised to a
 
 **Input.** Static files in `1_input_data/metadata/`: raw screen read counts with the library design (Suppl. Table T5), the
 authors' record of the selected hits (T6) and raw luciferase readings (T11). The T5 counts per million, fold changes
-and statistics are recomputed here. The published Excel file is not read. The collaborator's as-run screen output is read only to
+and statistics are recomputed here. The published Excel file is not read. The original output of the screen statistics is read only to
 check the recomputation.
 
 | Panel | Shows | Numbers in `results/5_experiments/stats/` |
@@ -138,7 +138,7 @@ Layout differences from the published figure (values unchanged): panel I has no 
 # Reporter screen
 
 **Are the statistics those of the paper?** The re-run model is compared with the p-values published in Suppl. Table T5
-(number of elements that agree within 1e-6) and with the collaborator's as-run output table.
+(number of elements that agree within 1e-6) and with the original output table.
 
 ```{r screen-check}
 show(rd("stats/screen_asrun_vs_published.tsv"))

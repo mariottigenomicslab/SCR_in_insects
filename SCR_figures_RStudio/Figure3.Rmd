@@ -50,7 +50,7 @@ of this notebook uses the old numbers too. "Panel D" here (location of the eleme
 | Step | Production script (release `SCR_insects_paper/5_experiments/`) | What it computes |
 |---|---|---|
 | 1 | `1_build_screen_inputs.R` | counts per million (CPM) and fold changes from the raw counts (Suppl. Table T9), luciferase table (T12) |
-| 2 | `2_screen_statistics.R` | negative binomial model per element, P values, FDR, hits; checks against the published T9 and the collaborator's own output |
+| 2 | `2_screen_statistics.R` | negative binomial model per element, P values, FDR, hits; checks against the published T9 and the original output |
 | 3 | `2b_assemble_screen_tables.R` | the complete T9 table; checks that the hits equal the authors' record (T7) |
 | 4 | `3_screen_panel_data.R` | data of panels D, E, F, G |
 | 5 | `5_luciferase_statistics.R` | data and tests of panels H, I, J |
@@ -69,7 +69,7 @@ of the page; their look is close to, not identical with, the page.
 
 | Data | Level reached here | What would be needed to go further |
 |---|---|---|
-| Insert read counts per fraction (Suppl. Table T9, count columns) | given (processed input) | sequencing reads of the sorted fractions, demultiplexing and counting (collaborator) |
+| Insert read counts per fraction (Suppl. Table T9, count columns) | given (processed input) | sequencing reads of the sorted fractions, demultiplexing and counting |
 | CPM, fold changes, statistics, FDR, hits, panel data D-G | **recomputed** | - |
 | Luciferase readings Fluc / Rluc (Suppl. Table T12) | given (raw plate-reader values, as published) | - |
 | SCR rates normalised to sense (column of T12) | given | (the normalisation is described in the Methods; this notebook uses the published column, as the authors' script) |
@@ -116,7 +116,7 @@ save_panel_mm <- function(p, name, w_mm, h_mm) {
 | `screen_T9_raw_counts.tsv` | one insert per row: its sequence, element (`structure_id`), gene, species, stop codon, control type (`is_control`: no / negative = frameshift / positive = sense), location of the element (around stop, CDS, CDS & 3'UTR, 3'UTR), and the **read counts** in the 8 sorted fractions (`ultralow01`, `Low01`, `Medium01`, `high01`, same with `02` for replicate 2), unsorted cells and plasmid | published Suppl. Table T9 (count columns) |
 | `screen_T9_published.tsv` | the complete published Suppl. Table T9 (counts, CPM, fold changes and statistics), extracted from the paper's spreadsheet; used for the panels, as the accepted figure | published T9 |
 | `screen_T9_published_statistics.tsv` | the statistics columns of the published T9 (for comparison only) | published T9 |
-| `screen_asrun_DGM_codon_rt_analysis.tsv` | the screen collaborator's own output of the statistics (for comparison only) | collaborator |
+| `screen_asrun_DGM_codon_rt_analysis.tsv` | the original output of the statistics (for comparison only) | original analysis |
 | `screen_T7_curation.tsv` | the authors' record of selected hits and validations (Suppl. Table T7) | published T7 |
 | `luciferase_T12.tsv` | one luciferase reading per row: gene (`symbol`), stop codon (TGA/TAG/TAA, CGA/CAG = sense, TAAA = frameshift), `ATG_mutated`, cell line, experiment number, `Fluc`, `Rluc`, `SCR_rate_normalised_to_sense` | published Suppl. Table T12 |
 | `screen_gene_symbols.tsv` | gene symbol of each FlyBase gene ID of the library | Bioconductor org.Dm.eg.db 3.21.0; FlyBase r5.57 for the IDs not in it |
@@ -188,7 +188,7 @@ fit_replicate <- function(replicate) {
   rep_counts$nt_seq <- NULL
   if (replicate == 1) rep_counts[, 5:8] <- NULL else rep_counts[, 1:4] <- NULL
   colnames(rep_counts)[1:4] <- c("ultra_low", "low", "medium", "high")
-  ## filtering (verbatim logic of the collaborator's script)
+  ## filtering (verbatim logic of the original script)
   rep_counts <- rep_counts %>%
     arrange(structure_id) %>%
     group_by(structure_id) %>%
@@ -284,13 +284,13 @@ How to read it: for each comparison and replicate, `n_published` elements have p
 columns count how many of them are reproduced (relative difference < 10^-6). `log2mfc_median` and `p_fixed` match the
 published values; `log2mfc_mean` and `p_refit` (the other forms) do not, which is how the published forms were identified.
 
-## Comparison with the collaborator's own output
+## Comparison with the original output
 
 ```{r s2-dgm}
-collaborator <- read.delim(input_file("screen_asrun_DGM_codon_rt_analysis.tsv"), colClasses = c(structure_id = "character"))
+original_output <- read.delim(input_file("screen_asrun_DGM_codon_rt_analysis.tsv"), colClasses = c(structure_id = "character"))
 asrun_text_ids  <- asrun %>% mutate(structure_id = as.character(structure_id))
-joined <- inner_join(asrun_text_ids, collaborator, by = c("structure_id", "comp", "rep"))
-collaborator_match <- joined %>% group_by(center, comp, rep) %>% summarise(
+joined <- inner_join(asrun_text_ids, original_output, by = c("structure_id", "comp", "rep"))
+original_match <- joined %>% group_by(center, comp, rep) %>% summarise(
   n_dgm = n(),
   log2mfc_match = sum(relative_difference(if_else(center == "median", log2mfc_median, log2mfc.x), log2mfc.y) < 1e-6, na.rm = TRUE),
   consfc_match  = sum(relative_difference(consfc.x, consfc.y) < 1e-6, na.rm = TRUE),
@@ -298,9 +298,9 @@ collaborator_match <- joined %>% group_by(center, comp, rep) %>% summarise(
   fdr_match     = sum(relative_difference(fdr_theta_fixed, fdr) < 1e-6, na.rm = TRUE),
   p_na_mismatch = sum(is.na(p_theta_fixed) != is.na(p)), .groups = "drop") %>%
   mutate(n_port = sapply(seq_len(n()), function(i) sum(asrun$comp == comp[i] & asrun$rep == rep[i])),
-         n_dgm_total = sapply(seq_len(n()), function(i) sum(collaborator$center == center[i] & collaborator$comp == comp[i] & collaborator$rep == rep[i])))
-save_table(collaborator_match, "screen_asrun_vs_DGM_table.tsv", raw = TRUE); check_table("screen_asrun_vs_DGM_table.tsv")
-collaborator_match
+         n_dgm_total = sapply(seq_len(n()), function(i) sum(original_output$center == center[i] & original_output$comp == comp[i] & original_output$rep == rep[i])))
+save_table(original_match, "screen_asrun_vs_DGM_table.tsv", raw = TRUE); check_table("screen_asrun_vs_DGM_table.tsv")
+original_match
 ```
 
 ## The hits
@@ -375,7 +375,7 @@ The table just checked is T9 **recomputed from the raw counts**. It is compared 
 - counts per million and fold changes agree to floating-point precision (relative difference ~10^-14);
 - the P values of the model agree exactly for all but 4 elements per comparison and replicate (see the table
   `screen_asrun_vs_published` above: e.g. 1,147 of 1,151), which differ by at most 3.1 x 10^-5 (relative). The published
-  values come from the screen collaborator's own run; tiny differences in the iterative model fit explain them. Because
+  values come from the original run; tiny differences in the iterative model fit explain them. Because
   every FDR depends on all P values of its comparison, many FDR values move by the same tiny amount;
 - the hits (27 elements, 21 genes) are identical.
 

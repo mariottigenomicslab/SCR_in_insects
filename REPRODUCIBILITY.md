@@ -1,7 +1,7 @@
 # What can be reproduced, and what was tested
 
 **Short version.** From the shipped data you can recompute the gene list, the scores, the tiers and most figures.
-The step from raw reads was tested for one library only, and two results made by collaborators cannot be regenerated.
+The step from raw reads was tested for one library only, and two results cannot be regenerated.
 **All tests so far were done on the authors' own server. Nobody has yet reproduced the results on another computer.**
 
 ## Five levels
@@ -52,8 +52,8 @@ earlier version of the code. The current version was run twice, and the two runs
 
 | Result in the paper | Why |
 |---|---|
-| False discovery proportions of the readthrough peptides from entrapment sequences | the script is available (`0_upstream_processing/proteomics_database/entrapment_fdp.py`), but the tables of accepted peptides are not |
-| Search for stop codon variants in 48 RNA-seq samples and in DEST | the scripts and variant calls of our collaborators are not available |
+| False discovery proportions of the readthrough peptides from entrapment sequences | the script is available (`0_upstream_processing/proteomics_database/entrapment_fdp.py`), but the tables of accepted peptides are not included |
+| Search for stop codon variants in 48 RNA-seq samples and in DEST | the scripts and variant calls are not included |
 
 These two results are given only in the paper (the first one also in Supplementary Table T16). This is final, not a pending item.
 

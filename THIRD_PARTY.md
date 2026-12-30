@@ -23,7 +23,7 @@ redistributed.
 | Gene symbols (`screen_gene_symbols.tsv`, `gene_symbols_org.Dm.eg.db_3.21.0.tsv`) | Bioconductor package org.Dm.eg.db 3.21.0; FlyBase release 5.57 | see the package page; FlyBase as above |
 | Conservation tables (`info_about_positions_*`), RNAz results | computed by the authors from UCSC multiple alignments | https://www.genome.ucsc.edu/conditions.html |
 | Test alignment and chain (`SCR_insects_paper/0_upstream_processing/test_data/*.gz`) | small pieces of UCSC multiz27way (dm6, chromosome 4) and dm3ToDm6 | https://www.genome.ucsc.edu/conditions.html |
-| PhyloCSF table (`PhyloCSF3Frames.dmel5.57.dm3.tsv`) | provided by a collaborator | shared with the collaborator's agreement |
+| PhyloCSF table (`PhyloCSF3Frames.dmel5.57.dm3.tsv`) | PhyloCSF tracks for the fly genome | included with permission |
 | Localisation predictions (`deeploc_main_*.csv`) | computed by the authors with DeepLoc 2 (DTU Health Tech) | server free for all users; please cite DeepLoc |
 | Disorder predictions (`AiUPred_summary.tsv`) | computed by the authors with AIUPred | please cite AIUPred |
 | Counts and profiles from public Ribo-seq and RNA-seq | studies listed in Supplementary Table T1 | derived data; please cite the original studies |

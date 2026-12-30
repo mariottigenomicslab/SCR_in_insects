@@ -31,7 +31,7 @@ results/versions/V06_unique_without_Chen/compute/c03/all/features.tsv	file	3	fea
 results/versions/V06_unique_without_Chen/compute/c03/ultrastop/features.tsv	file	3	features_ultrastop (fallback)	release_duplicate	1	906680	bc9509cccb9465c38b7eef8e416aa34e	as above	code
 results/versions/V06_unique_without_Chen/compute/c08/SCR_supported_reads_all_genes.tsv	file	3	stop_spanning_reads (fallback)	release_duplicate	1	52793962	23a0b99664663809237fc30808a229d8	as above	code
 results/versions/V06_unique_without_Chen/compute/c08/peak_at_second_stop.txt	file	3	second_stop_peak (fallback)	release_duplicate	1	247792	efb515e3b75e0f2a5da21add6cb358f7	as above	code
-data/inputs/scr-fig4/input/codon_rt_analysis_DGM.tsv	file	5	SCREEN_ASRUN_TABLE	author_input	1	2812630	89b7b9f1fd846a7b20dcf18bed509b40	collaborator's as-run statistics (check only)	code
+data/inputs/scr-fig4/input/codon_rt_analysis_DGM.tsv	file	5	SCREEN_ASRUN_TABLE	author_input	1	2812630	89b7b9f1fd846a7b20dcf18bed509b40	original output of the statistics (check only)	code
 config/fig3_screen_luciferase/luciferase_constructs.tsv	file	5	CONSTRUCTS	project_config	1	447	33870079298cf874f3245dd7441d69dc		code
 config/suppl_wetlab/s27_s28_confidence.tsv	file	5	CONFIDENCE	project_config	1	1470	ce7afd0c3b778b1acdb3ed4333d30057	transcribed from the paper	code
 data/inputs/figures/amino_acids.tsv	file	5,7	AMINO_ACIDS; fig4_panels.R	author_input	1	1258	d44b5b57dc6e37874d9dc901465b63ae	codon -> amino acid	code

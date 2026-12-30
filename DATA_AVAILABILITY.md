@@ -70,7 +70,6 @@ TRAP-seq: `trap_library`). The column `note` says how a library was used:
 | Tables of accepted peptides of the entrapment test | the script is in `SCR_insects_paper/0_upstream_processing/proteomics_database/`, but without these tables the false discovery proportions **cannot be regenerated**; the values are given only in the paper |
 | Scripts and variant calls of the search for stop codon variants (48 RNA-seq samples and DEST) | this result **cannot be regenerated** from this release; it is given only in the paper |
 
-The last two analyses were made by collaborators. Their files will not be added.
 `score_components.tar.gz` contains another, separate list of stop codon variants, found in the Ribo-seq reads. The list
 and its script are in the release; the variant calls it starts from are not.
 

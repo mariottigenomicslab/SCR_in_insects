@@ -39,7 +39,7 @@ RS="Rscript --vanilla"; D=5_experiments
 O=$RESULTS/5_experiments; L=$RESULTS/logs
 # inputs (working project, temporary location)
 METADATA=1_input_data/metadata                    # static inputs (raw counts, luciferase readings, T7 record)
-SCREEN_ASRUN_TABLE=$WP/data/inputs/scr-fig4/input/codon_rt_analysis_DGM.tsv   # collaborator's as-run statistics (check only)
+SCREEN_ASRUN_TABLE=$WP/data/inputs/scr-fig4/input/codon_rt_analysis_DGM.tsv   # original output of the statistics (check only)
 GENE_SYMBOLS=$METADATA/screen_gene_symbols.tsv      # FlyBase gene ID -> gene symbol (made by 1_input_data/metadata/make_screen_gene_symbols.py)
 CONSTRUCTS=$WP/config/fig3_screen_luciferase/luciferase_constructs.tsv  # luciferase constructs, panel I order
 T3=$RESULTS/3_readthrough_prediction/catalogue/scored_candidates_T3.tsv

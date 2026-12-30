@@ -68,7 +68,7 @@ ENTRIES = [
     (V6 + "compute/c08/SCR_supported_reads_all_genes.tsv", "3", "stop_spanning_reads (fallback)", "release_duplicate", "as above", "code"),
     (V6 + "compute/c08/peak_at_second_stop.txt", "3", "second_stop_peak (fallback)", "release_duplicate", "as above", "code"),
     # ---- step 5: experiments (run_experiments.sh; maintained by another session) ------------------------------
-    ("data/inputs/scr-fig4/input/codon_rt_analysis_DGM.tsv", "5", "SCREEN_ASRUN_TABLE", "author_input", "collaborator's as-run statistics (check only)", "code"),
+    ("data/inputs/scr-fig4/input/codon_rt_analysis_DGM.tsv", "5", "SCREEN_ASRUN_TABLE", "author_input", "original output of the statistics (check only)", "code"),
     ("config/fig3_screen_luciferase/luciferase_constructs.tsv", "5", "CONSTRUCTS", "project_config", "", "code"),
     ("config/suppl_wetlab/s27_s28_confidence.tsv", "5", "CONFIDENCE", "project_config", "transcribed from the paper", "code"),
     (F + "amino_acids.tsv", "5,7", "AMINO_ACIDS; fig4_panels.R", "author_input", "codon -> amino acid", "code"),
