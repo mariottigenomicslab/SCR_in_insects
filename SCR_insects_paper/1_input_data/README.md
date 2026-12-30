@@ -37,6 +37,6 @@ hold the checksums. `make_manifest.py` and the `package_*.sh` scripts are for th
 ## How the data were checked
 
 - The whole pipeline was run from the downloaded files and gave the results of the paper
-  ([`REPRODUCIBILITY.md`](../../REPRODUCIBILITY.md)).
+  ([`REPRODUCIBILITY.md`](../docs/REPRODUCIBILITY.md)).
 - Four groups of files in `computed/` were made again with the scripts in `generators/` and compared with the included ones:
   see [`generators/README.md`](generators/README.md).

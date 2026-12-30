@@ -3,8 +3,8 @@
 Stop codon readthrough (SCR) means that a ribosome reads past a stop codon and makes a longer protein. This release
 holds the code and the processed data behind the figures, the supplementary tables and the numbers of the paper.
 
-The input data are on Zenodo: [10.5281/zenodo.25559985](https://doi.org/10.5281/zenodo.25559985). What was tested, and what
-cannot be reproduced, is listed in [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md).
+The input data are on Zenodo: [10.5281/zenodo.25559985](https://doi.org/10.5281/zenodo.25559985). Data that are not included are
+listed in [`DATA_AVAILABILITY.md`](DATA_AVAILABILITY.md#4-data-that-are-not-available-here).
 
 ## The analysis: steps, input files and result files
 
@@ -129,7 +129,7 @@ bash run_all.sh 4
 | The text in the figures looks a little different | The font Arial is not installed. The data are the same. |
 
 **What was tested.** The analysis was run from the public files on the authors' server. The R and Python installations of points B and C
-were tested there into an empty folder. The installation on a different computer has not been tested yet. Details: [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md).
+were tested there into an empty folder. The installation on a different computer has not been tested yet.
 
 ## Where is what?
 
@@ -141,7 +141,6 @@ were tested there into an empty folder. The installation on a different computer
 | `SCR_insects_paper/docs/GLOSSARY.md` | the technical words in plain language |
 | `download_data.sh` | gets and checks the input data of route B |
 | `DATA_AVAILABILITY.md`, `data_manifest.tsv` | where all data come from |
-| `REPRODUCIBILITY.md` | what can be reproduced, what was tested, what cannot be reproduced |
 | `THIRD_PARTY.md` | data and images of others |
 
 Scripts and output folders use the figure numbers of the paper. Some data files keep earlier numbers in their names.

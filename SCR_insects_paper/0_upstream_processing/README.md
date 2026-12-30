@@ -19,4 +19,4 @@ compares the results with the published values. It needs about 1 minute and no d
 | [`screen_library/`](screen_library/README.md) | How was the reporter library designed, and how were its reads counted? | a record of what was done: its input files are not in this release |
 
 Not included here: the peptide search itself, its tables of accepted peptides, and the search for
-stop codon variants in 48 RNA-seq samples. See [`REPRODUCIBILITY.md`](../../REPRODUCIBILITY.md).
+stop codon variants in 48 RNA-seq samples. See [`DATA_AVAILABILITY.md`](../../DATA_AVAILABILITY.md).

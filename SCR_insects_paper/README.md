@@ -5,7 +5,7 @@ This folder holds the code that makes the figures, tables and numbers of the pap
 
 - **Looking for one figure, table or number?** `PAPER_MAP.tsv` names the script that makes it.
 - **Do not know a word?** See the [glossary](docs/GLOSSARY.md).
-- **What was tested?** See [`REPRODUCIBILITY.md`](../REPRODUCIBILITY.md).
+- **What was tested?** See [`REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md).
 
 ## The steps
 
