@@ -37,6 +37,7 @@ map to one place.
 | `upstream_samples.tsv` | one line per library (151: 85 Ribo-seq, 63 RNA-seq, 3 TRAP): adapter, cutadapt options, strand |
 | `p_offsets/` | P-site offsets per library: `<project>__<sample>_p_offsets.txt_28_35` |
 | `p_offset_corrections.tsv` | P-site offsets corrected or excluded by hand |
+| `psite_start_codon_regions.txt` | regions around the start codons, for `psite` |
 | `featurecounts_annotation/` | the two annotation files for `featurecounts`: main ORF and readthrough extension; 114 nt after the second stop codon |
 | `upstream_tools.yml` | conda environment with the tool versions |
 
@@ -150,10 +151,9 @@ The published counts of the same library are in `1_input_data/computed_unpacked/
 **All libraries.** Repeat points 2, 4 and 5 for each library, set `BAM_ROOT` to your data folder and run
 `bash 2_riboseq_processing/run_step2.sh --from-bams 4`. It reads the BAM files of all 76 libraries, GSE99920 included.
 
-**Optional steps.** `psite` needs `PSITE_ROIS` (a file of regions around start codons, made with Plastid
-`metagene generate`), which is not part of the release (see the last section). `featurecounts` finds its annotation files
-in `featurecounts_annotation/`:
+**Optional steps.** `psite` and `featurecounts` find the files they need in this folder:
 
+    conda run -n scr_plastid bash 0_upstream_processing/riboseq_reads/riboseq_upstream.sh psite "$P" "$S"
     bash 0_upstream_processing/riboseq_reads/riboseq_upstream.sh featurecounts "$P" "$S"
 
 **GSE99920 (Chen2017) does not need `revcomp` here.** Its reads have the opposite orientation to the mRNA. `featureCounts`
@@ -168,6 +168,8 @@ before the alignment (`BAM_files_v2_reverse/`).
 - For a second library (`Dunn2013/ribo_s2_150_rep1`), the alignments, P-site offsets and gene counts are identical to the authors' files.
 - For `Pamudurti2017/ribo_lowdet_2`, the counts are identical to the published ones when only the "read 1" reads are used.
   These were taken from the ENA file; `fastq-dump --split-files` was tested on a small part of the reads.
+- `psite`: for `Jang2021/WT1_RP_S1`, `Patraquim2020/S2_polysome` and `Eichhorn2016/0-2_h_wisp_Chx_RPF_39`, the offsets of
+  all read lengths (28-35 nt) are identical to those in `p_offsets/`.
 - `featurecounts`: for `Jang2021/WT1_RP_S1` and `Patraquim2020/S2_polysome`, the counts are identical to the authors' files.
   It was not repeated for GSE99920.
 - For all libraries, the commands equal those recorded by the authors.
@@ -175,5 +177,4 @@ before the alignment (`BAM_files_v2_reverse/`).
 
 ## What is missing
 
-- The file with the start-codon regions for `psite`. You do not need it for the counts used in the paper.
 - The adapters were found with DNApi 1.1. That run was not recorded; the adapters are in `upstream_samples.tsv`.

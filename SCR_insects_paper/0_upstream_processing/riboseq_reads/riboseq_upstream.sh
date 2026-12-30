@@ -12,7 +12,8 @@
 # Tools: upstream_tools.yml (cutadapt 2.8, FASTX-Toolkit, STAR 2.7.3a, Subread 2.0.1); psite needs Plastid 0.5.1.
 # Directory layout: $DATA_ROOT/<project>/fastq_links/{fastq.part,fastq_trimmed,fastq_trimmed_reverse,
 #   STAR_aligned_v2,BAM_files_v2,metagene,gene_counts}
-# Variables you set: DATA_ROOT; STAR_INDEX (align); PSITE_ROIS (psite); THREADS (default 12)
+# Variables you set: DATA_ROOT; STAR_INDEX (align); THREADS (default 12)
+#   PSITE_ROIS (psite; default: psite_start_codon_regions.txt next to this script)
 #   GTF_DIR (featurecounts; default: the folder featurecounts_annotation/ next to this script)
 # =============================================================================
 set -euo pipefail
@@ -46,7 +47,7 @@ case "$STEP" in
       --outFilterMatchNmin 0 --outFilterMismatchNmax 3 --outSAMtype BAM SortedByCoordinate ;;
       # Next: link Aligned.sortedByCoord.out.bam as BAM_files_v2[_reverse]/<sample>.bam and index it (README.md, point 5)
   psite)      # read-length-specific P-site offsets; then inspected and corrected by hand (p_offset_corrections.tsv)
-    : "${PSITE_ROIS:?set PSITE_ROIS}"
+    PSITE_ROIS="$(realpath "${PSITE_ROIS:-$HERE/psite_start_codon_regions.txt}")"
     mkdir -p "$D/metagene"
     (cd "$D/BAM_files_v2" && psite "$PSITE_ROIS" "../metagene/$S" --min_length 26 --max_length 40 --require_upstream \
         --count_files "./$S.bam" --aggregate) ;;
