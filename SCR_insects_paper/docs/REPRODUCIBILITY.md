@@ -1,7 +1,8 @@
 # What can be reproduced, and what was tested
 
 **Short version.** From the shipped data you can recompute the gene list, the scores, the tiers and most figures.
-The step from raw reads was tested for one library of each data set only, and two results cannot be regenerated.
+The step from raw reads was tested for one Ribo-seq library of each data set only; the counts of the reporter screen were
+recomputed from the public reads for all 10 samples. Two results cannot be regenerated.
 **The whole pipeline (steps 2 to 8) was also run on a second computer. Its 17 supplementary tables agree with those of the paper, and all figure
 notebooks passed their checks there. The images of the figure pages were compared on the authors' own server only.**
 
@@ -12,7 +13,7 @@ check for each figure, table and main number.
 
 | Level | Starts from | Results | Status |
 |---|---|---|---|
-| **A** | raw reads | none | one library of each of the nine data sets was rebuilt from its raw reads, with identical counts (`SCR_insects_paper/0_upstream_processing/riboseq_reads/`). The others were not re-run. |
+| **A** | raw reads | the counts of the reporter screen | one Ribo-seq library of each of the nine data sets was rebuilt from its raw reads, with identical counts (`SCR_insects_paper/0_upstream_processing/riboseq_reads/`); the other Ribo-seq libraries were not re-run. The counts of the reporter screen were rebuilt from the public ENA reads for all 10 samples, with the published count for every one of the 9,937 inserts (`SCR_insects_paper/0_upstream_processing/screen_library/`). |
 | **B** | counts per library, raw assay readings | Ribo-seq features, classifiers, scores, tiers; reporter screen; luciferase; RT-qPCR | rerun and compared on the authors' server |
 | **C** | processed tables | most figures: Figures 1B-E, 2, 4, 5 and most supplementary figures | rerun and compared on the authors' server |
 | **D** | the result itself, shipped as data | Figure 1F, profiles by read length (S2), peptide identification | drawn from the shipped data; the result itself is not recomputed |
@@ -32,6 +33,7 @@ earlier version of the code. The current version was run twice, and the two runs
 | The run on the authors' server compared with the run of the day before | same numbers. Of 57 page images, 48 are identical and 9 differ only in the font |
 | The seven step notebooks of `SCR_insects_paper/` | all 7 run |
 | One Ribo-seq library from raw reads to P-site counts (`0_upstream_processing/riboseq_reads/`) | 27,474 + 2,247 regions identical at every nucleotide |
+| Reporter-screen counts from the public ENA reads (31 December, second computer): complete DiMSum 1.3 run, stages 1-5, unmodified `run_dimsum.sh`, environment from `dimsum.yml` (cutadapt 2.8), VSEARCH 2.15.2, 3 cores, 60 min | all 9,937 inserts have the same count as `T9_inputs.tsv.gz` in all 10 samples; no insert missing or extra |
 | All 24 figure notebooks | 24 of 24 agree with the paper's numbers |
 | Supplementary tables (29 December) | T1-T15, T17 and T18 agree with the authors' final tables in every cell (numbers compared with a relative tolerance of 0.0001). T16 is not in this release |
 | Figures 1, 2, 4 | pages identical |
@@ -51,7 +53,11 @@ earlier version of the code. The current version was run twice, and the two runs
 - the `apt` command of the README on a new computer: on the second computer the programs were installed in another way, without administrator rights;
 - the **Knit** button of RStudio on another computer: there the notebooks were run from the terminal;
 - Windows and macOS;
-- starting from raw or aligned reads (BAM files) for all libraries: only one library of each data set was tested.
+- starting from raw or aligned reads (BAM files) for all Ribo-seq libraries: only one library of each data set was tested (the
+  reporter screen, by contrast, was recounted from raw reads for all 10 samples);
+- on the second computer: the Ribo-seq raw-read step, the annotation, the metagene profiles, the complete UCSC alignments, the
+  proteomics database and the library design were not run, and the search for stop codon mutations was run for one sample
+  (`Brain_wDah_1`) only, not for all 48.
 
 ## What cannot be regenerated from this release
 

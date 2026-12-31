@@ -53,7 +53,8 @@ export PATH=$PWD/vsearch-2.15.2-linux-x86_64/bin:$PATH      # after "conda activ
 
 - **cutadapt before 2.5** ignores the allowed error rate for these adapters (0.1 is used instead of 0.2), so reads with small
   sequencing errors in the adapter are lost. `run_dimsum.sh` stops if it finds such a version.
-- **VSEARCH before 2.17** (2.15.2 was tested) joins fewer read pairs for about 2 % of the inserts, mostly inserts with repeats.
+- **VSEARCH 2.15.2 is the version that gives the exact counts of the paper.** From 2.17 on, VSEARCH joins more read pairs for
+  about 2 % of the inserts, mostly inserts with repeats, so those inserts end up with higher counts.
 
 Download the reads (see below), then start the counting:
 
@@ -100,10 +101,15 @@ These reads still contain the adapters, so the script starts at stage 1 of DiMSu
 are already trimmed by DiMSum, write `START_STAGE=3` before the command.
 
 **What was tested:** with the settings of the script and the versions above, all 10 samples give the published count for every one
-of the 9,937 inserts in the table of counts (the trimming and joining commands of DiMSum, run directly on the complete public read
-files). DiMSum itself was run on all 10 samples with cutadapt 2.4 and a newer VSEARCH; it finished, with the lower counts shown in the
-table. For the environment, conda finds a compatible set of programs, and `pip` replaces cutadapt 2.4 by 2.8. **Not tested:** the full
-installation of this environment, and a complete DiMSum run with the versions above.
+of the 9,937 inserts in the table of counts, with no insert missing and none extra. This was checked twice: first with the trimming
+and joining commands of DiMSum run directly on the complete public read files, and then (31 December, on a second computer: Ubuntu
+26.04, 16 cores, 30 GB of memory) with a **complete DiMSum 1.3 run, stages 1 to 5**, using the unmodified `run_dimsum.sh`, the
+environment installed from `dimsum.yml` (cutadapt 2.8), VSEARCH 2.15.2 and 3 cores; it took 60 minutes. DiMSum was also run on all 10
+samples with cutadapt 2.4 and a newer VSEARCH; it finished, with the lower counts shown in the table. For the environment, conda finds
+a compatible set of programs, and `pip` replaces cutadapt 2.4 by 2.8.
+
+**A message you can ignore:** the log can show `There were problems while running 'dimsum__diagnostics_report'`. The run still
+finishes and the counts are identical. The cause was not investigated.
 
 **The two other input files are in this folder:**
 
