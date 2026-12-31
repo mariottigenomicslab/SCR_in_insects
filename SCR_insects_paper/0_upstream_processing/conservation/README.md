@@ -5,7 +5,7 @@ sequence is conserved: identity of the nucleotides and of the protein, identity 
 third codon position, and the identity at each position 100 nucleotides before and after the stop codon.
 
 **Why.** A readthrough extension that is kept unchanged during evolution is probably useful to the fly. Four parts of the
-readthrough score and panels I and J of Figure 2 come from these numbers. The result tables are in the downloaded data
+readthrough score and panels F and G of Figure 2 come from these numbers. The result tables are in the downloaded data
 (`info_about_positions_main.tsv` and `info_about_positions_second.tsv`), so you do not need to run this step.
 
 ## How it works

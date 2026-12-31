@@ -102,7 +102,7 @@ bash run_all.sh 4
 **Did it work?** The last line says `done; results in ...`. Then check two numbers:
 
 ```bash
-ls results/7_figures/paper/*.pdf | wc -l        # 58 figures
+ls results/7_figures/paper/*.pdf | wc -l        # 58 files: the 57 figures of the paper + S52 (extra analysis)
 tail -n +2 results/8_tables/T13.tsv | wc -l     # 2377 genes
 ```
 

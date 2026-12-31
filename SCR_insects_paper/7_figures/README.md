@@ -2,7 +2,10 @@
 
 **To read the step:** open `7_main_figures.html`.
 
-**After `run_all.sh`, all 58 figures are in `results/7_figures/paper/`, under their paper numbers.** The list of the figures, with the
+**After `run_all.sh`, the 57 figures of the paper (Figures 1-6 and Supplementary Figures S1-S51) are in
+`results/7_figures/paper/`, under their paper numbers.** One further file, `S52`, is an additional robustness
+analysis that is not a figure of the paper; it is produced by the same step and kept here because Figure 5
+refers to it. The list of the figures, with the
 file behind each one, is `../config/paper_figures.tsv`.
 
 To make one group of figures (from `SCR_insects_paper/`):

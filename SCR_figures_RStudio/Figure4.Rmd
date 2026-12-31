@@ -66,7 +66,7 @@ them and verified with `identical()` that reading them back gives exactly the co
 | File | Rows | Columns | Used for |
 |---|---|---|---|
 | `fig4_peptides_all_rows.tsv` | all 3,474,572 | the 9 columns used by panels A-E | everything gene-level |
-| `fig4_peptides_stop_codon_rows.tsv` | the 397 rows with an amino acid at the stop | the 9 + `Peptide`, `Dataset`, `PeptideProphet_Probability` | stop-spanning peptide list, Suppl. Fig. S33 |
+| `fig4_peptides_stop_codon_rows.tsv` | the 397 rows with an amino acid at the stop | the 9 + `Peptide`, `Dataset`, `PeptideProphet_Probability` | stop-spanning peptide list, Suppl. Fig. S47 |
 
 Columns: `gene_ID`, `symbol` (gene name; NA when the annotation has none), `peptide_location` (`main_orf` = canonical
 CDS, `second_orf` = extension), `jungreis_detected` (`Jungreis` = conserved SCR gene), `Covers_Stop` (TRUE when the

@@ -1,5 +1,5 @@
 ---
-title: "Supplementary Figure S52 - How stable are the Figure 5 gene clusters?"
+title: "Additional analysis (not a figure of the paper) - How stable are the Figure 5 gene clusters?"
 subtitle: "Cluster recovery after adding noise to the matrix "
 date: "Notebook version 3 (2026-12-10)"
 output:

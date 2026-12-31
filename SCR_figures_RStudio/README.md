@@ -11,6 +11,10 @@ drawing. At the end it **compares your numbers with those of the paper**.
 `Figure1.Rmd` to `Figure6.Rmd` make the main figures (panel D of Figure 6 is a blot image). Notebooks, folders and files
 use the figure numbers of the paper (`S04` and `S08` are written with two digits).
 
+**Table numbers are the preprint's, not the paper's.** File names, column names and notebook text keep the old
+numbers: `T9` (the screen) is Table T5 of the paper, `T7` (selected hits) is T6, `T12` (luciferase readings) is
+T11, and `T3` (the readthrough catalogue) is T13.
+
 | Figure in the paper | Notebook |
 |---|---|
 | **S4** | `FigureS04.Rmd` |
@@ -30,7 +34,9 @@ use the figure numbers of the paper (`S04` and `S08` are written with two digits
 | **S47** | `FigureS47.Rmd` |
 | **S48** | `FigureS48.Rmd` |
 | **S49** | `FigureS49.Rmd` |
-| **S52** | `FigureS52.Rmd` |
+| S52* | `FigureS52.Rmd` |
+
+\* S52 is not a figure of the paper: it is an additional analysis of how stable the Figure 5 clusters are to noise.
 
 Run `Figure5.Rmd` before S11, S13, S48 and S52 (they use what it computes). The other supplementary figures have no notebook here;
 the pipeline `SCR_insects_paper/` lists where each one is made (`config/paper_figures.tsv`).

@@ -25,7 +25,7 @@ earlier version of the code. The current version was run twice, and the two runs
 
 | Test | Result |
 |---|---|
-| Whole pipeline as an outside reader: code from GitHub, data from Zenodo, `run_all.sh 4` | finished without error in 100 min; 2,377 genes; tiers 295, 704, 946 and 432; all 58 figures |
+| Whole pipeline as an outside reader: code from GitHub, data from Zenodo, `run_all.sh 4` | finished without error in 100 min; 2,377 genes; tiers 295, 704, 946 and 432; all 58 figure files (the 57 of the paper plus S52) |
 | Whole pipeline on a second computer (30 December; Ubuntu 26.04, 16 cores, 30 GB of memory, R 4.5.1 from conda-forge), `run_all.sh 8` | finished in about 1 hour, plus about 20 min of installation, after missing programs were added (GLPK, pdftk, inkscape); 58 figures; 2,377 genes; tiers 295, 704, 946 and 432 |
 | Supplementary tables made on the second computer, compared with the final tables of the paper | T1-T15, T17 and T18: all 911,000 cells agree. Only the fitted P and FDR values of the reporter screen (T5) differ, by at most 0.00003 (relative); no FDR value crosses the limit of 0.1 |
 | Figure notebooks (route A) on the second computer, with `render_all.R` | 25 of 25 pass |

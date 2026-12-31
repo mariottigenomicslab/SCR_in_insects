@@ -4,7 +4,7 @@
 stop codon and the second stop codon. Genes with readthrough should show ribosomes after the first stop codon, and a peak at the
 second one.
 
-**Why.** Figure 1F and Supplementary Figures S9 and S11. The averaged profiles are in the downloaded data, so you do not need to
+**Why.** Figure 1F and Supplementary Figures S22 and S24. The averaged profiles are in the downloaded data, so you do not need to
 run this step.
 
 ## How it works
@@ -37,7 +37,7 @@ python3 -I $M/metagene.py aggregate --in my_profiles \
 ```
 
 `python3 $M/metagene.py --help` shows all options. `metagene_groups.py` makes the same averages for other groups of genes
-(Supplementary Figures S9 and S11).
+(Supplementary Figures S22 and S24).
 
 ## What was tested
 
